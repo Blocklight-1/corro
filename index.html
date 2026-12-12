@@ -150,7 +150,10 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 #tour[hidden]{display:none}
 #tourHole{position:fixed;border-radius:4px;box-shadow:0 0 0 200vmax rgba(4,13,10,.76);outline:2px solid var(--laton);outline-offset:0;transition:left .28s ease,top .28s ease,width .28s ease,height .28s ease;pointer-events:none}
 #tourCard{position:fixed;width:min(390px,calc(100vw - 32px));background:var(--tiza);color:var(--pizarra);padding:18px 20px 16px;border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
-#tourN{font-size:12px;color:#5E7168}
+#tourN{font-size:12px;color:#5E7168;padding-right:96px}
+.tourLang{position:absolute;top:14px;right:16px;display:flex;border:1px solid #B9B5A6;border-radius:3px;overflow:hidden}
+#tourCard .tourLang button{font:600 13px var(--cond);padding:3px 10px;border:0;border-radius:0;background:transparent;color:#3E5249}
+#tourCard .tourLang button.on{background:var(--tapete);color:var(--tiza)}
 #tourCard h3{font:700 26px/1.05 var(--cond);margin:4px 0 8px}
 #tourCard p{margin:0;font-size:15px;line-height:1.5;max-width:62ch}
 .tourBtns{display:flex;align-items:center;gap:8px;margin-top:16px}
@@ -266,6 +269,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 <div id="tour" hidden>
   <div id="tourHole"></div>
   <div id="tourCard" class="nota" role="dialog" aria-modal="true" aria-labelledby="tourT">
+    <div class="tourLang" role="group" data-ta="langAria"><button data-l="es" lang="es">ES</button><button data-l="en" lang="en">EN</button></div>
     <div id="tourN"></div>
     <h3 id="tourT"></h3>
     <p id="tourB"></p>
@@ -1014,11 +1018,14 @@ function applyLang(){
   const cur=document.querySelector('#ngScn input:checked')?.value||'normal';
   $('ngScn').innerHTML=Object.keys(SCN).map(k=>`<label class="opc"><input type="radio" name="scn" value="${k}"${k===cur?' checked':''}><b>${t('scn')[k][0]}</b><span>${t('scn')[k][1]}</span></label>`).join('');
   $('loading').textContent=t('loading');
-  document.querySelectorAll('#langs button').forEach(b=>{b.classList.toggle('on',b.dataset.l===LANG);b.setAttribute('aria-pressed',b.dataset.l===LANG)});
+  document.querySelectorAll('#langs button, .tourLang button').forEach(b=>{b.classList.toggle('on',b.dataset.l===LANG);b.setAttribute('aria-pressed',b.dataset.l===LANG)});
   $('msg').textContent='';
   if(S){render(true); if(tourI>=0)tourShow(tourI);}
 }
-$('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;LANG=b.dataset.l;try{localStorage.setItem('corro.lang',LANG)}catch(_){}applyLang()};
+// el idioma se puede cambiar desde la cabecera o desde el propio tutorial
+const langClick=e=>{const b=e.target.closest('button[data-l]');if(!b)return;LANG=b.dataset.l;try{localStorage.setItem('corro.lang',LANG)}catch(_){}applyLang();
+  if(b.closest('.tourLang'))document.querySelector(`.tourLang button[data-l="${LANG}"]`).focus({preventScroll:true});};
+$('langs').onclick=langClick; document.querySelector('.tourLang').onclick=langClick;
 $('spd').onclick=e=>{const b=e.target.closest('button');if(b){S.speed=SPEEDS[b.dataset.i];render(true)}};
 $('views').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;render(true)}};
 const pickRow=sym=>{sel=sym;if(view==='acc')view='d6';$('oPx').value='';render(true)};
