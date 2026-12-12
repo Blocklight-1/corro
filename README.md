@@ -27,6 +27,10 @@ Abre `index.html` en cualquier navegador moderno. No hace falta instalar nada ni
 2. En el repositorio, ve a **Settings → Pages**, elige la rama `main` y la carpeta `/ (root)`.
 3. En un par de minutos estará en `https://<tu-usuario>.github.io/<repositorio>/`.
 
+## Licencia
+
+El código se publica con licencia MIT (ver `LICENSE`). Las tipografías Barlow de la carpeta `fonts` tienen su propia licencia, la SIL Open Font License 1.1 (ver `fonts/OFL.txt`).
+
 ---
 
 # Corro, stock market simulator
@@ -40,3 +44,5 @@ Open `index.html` in any modern browser; there's nothing to install. Your game s
 Features: realistic price dynamics, news that moves markets (rumours, contagion, multi-day crises), a calendar with consensus forecasts, takeovers, bankruptcies, IPOs and splits, realistic trading costs and order types, short selling, leverage with margin calls, interest and tax, an index fund, scenarios and shareable seeds.
 
 To publish on GitHub Pages: push `index.html`, the `fonts` folder and this README to a public repository, then enable **Settings → Pages** from the `main` branch, root folder.
+
+License: the code is MIT-licensed (see `LICENSE`); the Barlow fonts in `fonts` are under the SIL Open Font License 1.1 (see `fonts/OFL.txt`).
