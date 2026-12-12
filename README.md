@@ -18,6 +18,8 @@ Abre `index.html` en cualquier navegador moderno. No hace falta instalar nada ni
 - **Vida corporativa**: OPAs (que pueden fracasar), quiebras, salidas a bolsa y splits.
 - **Operativa real**: horquilla, comisiones, impacto de las órdenes grandes, órdenes limitadas, stop y de subasta de apertura y cierre, validez de un día, cortos con coste de préstamo, apalancamiento hasta 5× con llamadas de margen, intereses ligados al tipo del banco central e impuestos anuales con la normativa española (regla de los dos meses, compensación de pérdidas durante 4 años y retención de dividendos a cuenta).
 - **Fondo indexado** que replica el índice y reinvierte dividendos, y vista **Tu cuenta** para compararte con el índice.
+- **Historial**: rentabilidad de cada año frente al índice y registro de operaciones, exportable a CSV.
+- **Partidas en archivo**: descarga la partida y cárgala más tarde, en este navegador o en otro ordenador.
 - **Escenarios** (mercado normal, lunes negro, crisis financiera, burbuja tecnológica) y **semillas**: con la misma semilla, el mercado evoluciona igual para todos.
 - Español e inglés.
 

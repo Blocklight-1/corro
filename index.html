@@ -54,7 +54,7 @@ header{display:grid;grid-template-columns:auto auto 1fr auto;align-items:end;gap
 .seg button{border-radius:0;margin-left:-1px;font:600 15px var(--cond);padding:4px 12px;background:transparent}
 .seg button:first-child{border-radius:3px 0 0 3px}.seg button:last-child{border-radius:0 3px 3px 0}
 .seg button.on{background:var(--laton);border-color:var(--laton);color:var(--pizarra);position:relative}
-#bNew{background:transparent;color:var(--gris)}
+#bNew,.sutil{background:transparent;color:var(--gris)}
 
 /* ---------- cuerpo ---------- */
 main{flex:1;display:grid;grid-template-columns:380px 1fr minmax(320px,370px);grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
@@ -209,6 +209,19 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 .nota button.txt:hover{border-color:#B9B5A6}
 .nota .prim{background:var(--tapete);border-color:var(--tapete);color:var(--tiza)}
 .nota :focus-visible{outline-color:var(--tapete)}
+/* ---------- historial ---------- */
+#hist .nota{width:min(880px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px}
+#hist h3{font:700 28px/1.05 var(--cond);margin:0 0 4px}
+#hist h4{font:700 19px/1.1 var(--cond);margin:16px 0 6px}
+#hist .cabecera{display:flex;justify-content:space-between;align-items:end;gap:12px}
+#hist .cabecera button{padding:4px 10px}
+#hist .tabla{overflow:auto;border-top:1px solid #CFCABA}
+#hist .tabla.largo{max-height:44vh}
+#hist th{color:#5E7168;position:sticky;top:0;background:var(--tiza)}
+#hist td{font-size:13px;border-bottom:1px solid #E0DCCE}
+#hist td.n{font:600 15px var(--cond)}
+#hist .up{color:#2B7A4B}#hist .dn{color:#B0452C}#hist .mu,#hist .mu2{color:#5E7168}
+#hist .mu2{font-size:12px;margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -232,6 +245,10 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
     <span id="hSeed"></span>
     <button id="bTour" data-t="tutBtn"></button>
     <div class="seg" id="langs" role="group" data-ta="langAria"><button data-l="es" lang="es">ES</button><button data-l="en" lang="en">EN</button></div>
+    <button id="bHist" class="sutil" data-t="histBtn"></button>
+    <button id="bSave" class="sutil" data-t="saveBtn" data-tt="saveTitle"></button>
+    <button id="bLoad" class="sutil" data-t="loadBtn" data-tt="loadTitle"></button>
+    <input type="file" id="ldFile" accept=".json,application/json" hidden>
     <button id="bNew" data-t="newGame"></button>
   </div>
 </div>
@@ -283,6 +300,17 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
     <h3 id="tourT"></h3>
     <p id="tourB"></p>
     <div class="tourBtns"><button id="tourSkip" class="txt"></button><span></span><button id="tourPrev" class="txt"></button><button id="tourNext"></button></div>
+  </div>
+</div>
+<div id="hist" class="modal" hidden>
+  <div class="nota" role="dialog" aria-modal="true" aria-labelledby="histT">
+    <h3 id="histT" data-t="histT"></h3>
+    <h4 data-t="yrT"></h4>
+    <div class="tabla"><table id="yrTab"></table></div>
+    <div class="cabecera"><h4 data-t="trT"></h4><button class="txt" id="bCsv" data-t="csv"></button></div>
+    <div class="tabla largo"><table id="trTab"></table></div>
+    <p class="mu2" id="trNote"></p>
+    <div class="tourBtns"><span></span><button class="prim" id="histClose" data-t="close"></button></div>
   </div>
 </div>
 <div id="ng" class="modal" hidden>
@@ -445,6 +473,14 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  n_yearSum:a=>`Balance de ${a.y}: tu cuenta ${pct(a.r)}, el índice ${pct(a.i)} (diferencia ${pct(a.r-a.i)})`,
  n_taxRefund:a=>`Impuestos de ${a.y}: Hacienda te devuelve ${money(a.v)} de la retención de dividendos`,
  n_wash:a=>`Regla de los dos meses: recompras ${a.sym} y la pérdida de ${money(a.v)} se aplaza hasta que vendas esas acciones`,
+ histBtn:'Historial',saveBtn:'Guardar partida',loadBtn:'Cargar partida',
+ saveTitle:'Descarga un archivo con la partida para seguirla más tarde o en otro ordenador',loadTitle:'Abre un archivo de partida descargado antes',
+ histT:'Tu historial',yrT:'Rentabilidad por años',yrH:['Año','Tu cuenta','Índice SIM-15','Diferencia','Impuestos del año'],yrNow:'en curso',
+ trT:'Operaciones',trH:['Fecha','Valor','Operación','Acciones','Precio','Comisión','Resultado'],trEmpty:'Aún no has hecho ninguna operación.',
+ trW:{buy:'Compra',sell:'Venta',short:'Venta en corto',cover:'Recompra de corto',payout:'Liquidación'},trForced:'forzosa',
+ trNote:a=>`Se guardan las últimas ${a} operaciones. El resultado incluye las comisiones.`,csv:'Descargar CSV',close:'Cerrar',
+ ldConfirm:'¿Cargar esta partida? Sustituirá a la actual: si quieres conservarla, descárgala antes con «Guardar partida».',
+ ldBad:'El archivo no es una partida de Corro válida.',ldOk:'Partida cargada',m_saved:'Partida descargada',
  tutStep:a=>`Paso ${a.i} de ${a.n}`,tutNext:'Siguiente',tutPrev:'Anterior',tutSkip:'Saltar el recorrido',tutEnd:'Empezar a jugar',
  tut:[
   ['Bienvenido a Corro','Empiezas con 10.000 € para invertir en una bolsa simulada. Los precios son aleatorios, pero siguen las reglas de un mercado real: rachas de volatilidad, noticias, resultados y caídas bruscas. Es un juego: las empresas son ficticias y nada de esto es asesoramiento financiero.'],
@@ -541,6 +577,14 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  n_yearSum:a=>`${a.y} in review: your account ${pct(a.r)}, the index ${pct(a.i)} (difference ${pct(a.r-a.i)})`,
  n_taxRefund:a=>`${a.y} taxes: you get back ${money(a.v)} of dividend withholding`,
  n_wash:a=>`Two-month rule: you bought ${a.sym} back, so the ${money(a.v)} loss is deferred until you sell those shares`,
+ histBtn:'History',saveBtn:'Save game',loadBtn:'Load game',
+ saveTitle:'Download a file with your game to continue later or on another computer',loadTitle:'Open a game file you downloaded earlier',
+ histT:'Your history',yrT:'Return by year',yrH:['Year','Your account','SIM-15 index','Difference','Tax for the year'],yrNow:'to date',
+ trT:'Trades',trH:['Date','Stock','Trade','Shares','Price','Commission','Profit/loss'],trEmpty:'You haven’t made any trades yet.',
+ trW:{buy:'Buy',sell:'Sell',short:'Short sale',cover:'Short cover',payout:'Settlement'},trForced:'forced',
+ trNote:a=>`The last ${a} trades are kept. Profit/loss includes commissions.`,csv:'Download CSV',close:'Close',
+ ldConfirm:'Load this game? It will replace the current one: if you want to keep it, download it first with “Save game”.',
+ ldBad:'This file is not a valid Corro game.',ldOk:'Game loaded',m_saved:'Game downloaded',
  tutStep:a=>`Step ${a.i} of ${a.n}`,tutNext:'Next',tutPrev:'Back',tutSkip:'Skip the tour',tutEnd:'Start playing',
  tut:[
   ['Welcome to Corro','You start with €10,000 to invest in a simulated stock market. Prices are random, but they follow the rules of a real market: bursts of volatility, news, earnings and sudden crashes. It’s a game: the companies are fictional and none of this is financial advice.'],
@@ -616,7 +660,7 @@ function newGame(scn='normal',seed=newSeed()){
   S={day:0,minute:0,date:new Date(2025,0,2).getTime(),m:{x:0,g:1,pend:0},sp:{},stocks:UNIV.map(mkStock),
      cash:10000,start:10000,pos:{},orders:[],news:[],cb:0,halt:0,speed:0,fees:0,divs:0,oid:1,silent:true,lev:1,realized:0,fin:0,
      seed,scn,tilt:{m:0,s:{}},queue:[],story:null,crash:0,rate:3,infl:2.4,cbCons:'hold',cpiCons:2.4,eqH:[],
-     yr:{real:0,fees:0,int:0,div:0,wht:0},carry:0,carryL:[],wash:{},divsPaid:0,taxPaid:0,intE:0,autoPause:true,etfF:1,ipoUsed:[],avgDiv:.025};
+     yr:{real:0,fees:0,int:0,div:0,wht:0},carry:0,carryL:[],wash:{},divsPaid:0,trades:[],years:[],taxPaid:0,intE:0,autoPause:true,etfF:1,ipoUsed:[],avgDiv:.025};
   S.div=idxCap()/10000;
   S.idx={sym:'SIM15',daily:[],intra:[],o:1e4,h:1e4,l:1e4,c:1e4,pc:1e4,v:0};
   S.stocks.push(mkETF());
@@ -857,7 +901,8 @@ function delist(s,k,pay){
   const i=S.stocks.indexOf(s), before=idxCap();
   news(k,{name:s.name,px:pay},k==='tkoDone'?'up':'dn',true);
   const p=S.pos[s.sym];
-  if(p){const v=p.q*pay,g=p.q*(pay-p.avg);S.cash+=v;S.realized+=g;S.yr.real+=g;delete S.pos[s.sym];news('payout',{sym:s.sym,v},cls(g));}
+  if(p){const v=p.q*pay,g=p.q*(pay-p.avg);S.cash+=v;S.realized+=g;S.yr.real+=g;delete S.pos[s.sym];news('payout',{sym:s.sym,v},cls(g));
+    logTrade({sym:s.sym,w:'payout',q:Math.abs(p.q),p:pay,f:0,g,force:false});}
   S.orders=S.orders.filter(o=>{if(o.sym!==s.sym)return true;news('ordCancel',{sym:o.sym,e:{k:'e_delisted'}},'dn');return false;});
   const n=ipo(i); S.stocks[i]=n; S.div*=idxCap()/before;
   if(sel===s.sym)sel=n.sym;
@@ -896,7 +941,8 @@ function yearEnd(y){
   S.carry=S.carryL.reduce((a,c)=>a+c.v,0);
   S.yr={real:0,fees:0,int:0,div:0,wht:0};
   const b=[...S.eqH].reverse().find(e=>new Date(e.t).getFullYear()<y)||S.eqH[0];   // resumen del año frente al índice
-  if(b){const r=equity()/b.e-1,i=S.idx.c/b.i-1;news('yearSum',{y,r,i},cls(r-i),true);if(S.autoPause)S.speed=0;}
+  if(b){const r=equity()/b.e-1,i=S.idx.c/b.i-1;news('yearSum',{y,r,i},cls(r-i),true);if(S.autoPause)S.speed=0;
+    (S.years??=[]).push({y,r,i,tax});}
 }
 
 // ================== ÓRDENES ==================
@@ -922,8 +968,9 @@ function exec(side,s,q,price,force){
     const g=grossExp()-Math.abs(q0)*px(s)+Math.abs(nq)*price;
     if(g>(equity()-fee)*S.lev+1e-6)return {k:'e_bp',a:{bp:money(buyingPower()),lev:S.lev}};
   }
+  let gRec=null;
   if(q0&&Math.sign(d)!==Math.sign(q0)){const c=Math.min(q,Math.abs(q0)),g=c*(price-p.avg)*Math.sign(q0)-fee*c/q;  // la comisión de venta reduce la ganancia
-    S.realized+=g;S.yr.real+=g;if(g<0&&q0>0)washAdd(s,-g,c);}
+    S.realized+=g;S.yr.real+=g;gRec=g;if(g<0&&q0>0)washAdd(s,-g,c);}
   if(nq===0)delete S.pos[s.sym];
   else{
     const eff=price+Math.sign(d)*fee/q;                                     // la comisión de compra entra en el coste
@@ -935,6 +982,7 @@ function exec(side,s,q,price,force){
   S.cash-=d*price+fee; S.fees+=fee;
   const w=side==='buy'?(q0<0?'cover':'buy'):(nq<0?'short':'sell');
   news('trade',{force:!!force,w,q,sym:s.sym,p:price,f:fee},force?'dn':'');
+  logTrade({sym:s.sym,w,q,p:price,f:fee,g:gRec,force:!!force});
   return null;
 }
 // regla de los dos meses: una pérdida no computa si se recompran acciones del mismo valor en las 42 sesiones siguientes.
@@ -947,6 +995,9 @@ function washApply(s,p,n){
   const rest=L.filter(w=>w.q>0); if(rest.length)S.wash[s.sym]=rest; else if(S.wash)delete S.wash[s.sym];
   if(amt>.005){S.yr.real+=amt;S.realized+=amt;p.avg+=amt/p.q;news('wash',{sym:s.sym,v:amt},'wa');}
 }
+// historial de operaciones: se guardan las últimas TRMAX para no llenar el almacenamiento del navegador
+const TRMAX=2000;
+function logTrade(r){if(S.silent)return;(S.trades??=[]).push({t:S.date,mi:Math.min(S.minute,TPD-1),...r});if(S.trades.length>TRMAX)S.trades.splice(0,S.trades.length-TRMAX);}
 const mark=(s,q)=>{const v=quote(s);return q>0?v.bid:v.ask};               // valoración al precio de cierre de la posición
 function grossExp(){let g=0;for(const k in S.pos)g+=Math.abs(S.pos[k].q)*px(getObj(k));return g}
 const buyingPower=()=>Math.max(0,equity()*S.lev-grossExp());
@@ -1088,7 +1139,7 @@ function applyLang(){
   $('loading').textContent=t('loading');
   document.querySelectorAll('#langs button, .tourLang button').forEach(b=>{b.classList.toggle('on',b.dataset.l===LANG);b.setAttribute('aria-pressed',b.dataset.l===LANG)});
   $('msg').textContent='';
-  if(S){render(true); if(tourI>=0)tourShow(tourI);}
+  if(S){render(true); if(tourI>=0)tourShow(tourI); if(!$('hist').hidden)renderHist();}
 }
 // el idioma se puede cambiar desde la cabecera o desde el propio tutorial
 const langClick=e=>{const b=e.target.closest('button[data-l]');if(!b)return;LANG=b.dataset.l;try{localStorage.setItem('corro.lang',LANG)}catch(_){}applyLang();
@@ -1119,7 +1170,7 @@ $('ngGo').onclick=()=>{const scn=document.querySelector('#ngScn input:checked')?
   $('ng').hidden=true;try{localStorage.removeItem(KEY)}catch(_){}startGame(scn,seed)};
 $('ng').addEventListener('keydown',e=>{if(e.key==='Escape')$('ngCancel').click();});
 const cvs=$('chart');cvs.onmousemove=e=>{hover={x:e.offsetX};drawChart()};cvs.onmouseleave=()=>{hover=null;$('cHover').textContent='';drawChart()};
-addEventListener('keydown',e=>{if(!S||tourI>=0||!$('ng').hidden)return;if(e.code==='Space'&&!['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();S.speed=S.speed?0:1;render(true)}});
+addEventListener('keydown',e=>{if(!S||tourI>=0||!$('ng').hidden||!$('hist').hidden)return;if(e.code==='Space'&&!['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();S.speed=S.speed?0:1;render(true)}});
 addEventListener('resize',()=>{drawChart();if(tourI>=0)tourPlace()});
 
 function spark(o){
@@ -1260,6 +1311,66 @@ $('tour').addEventListener('keydown',e=>{
   else if(e.key==='Tab')trap($('tourCard'),e);
 });
 $('ng').addEventListener('keydown',e=>{if(e.key==='Tab')trap($('ng'),e)});
+
+// ================== HISTORIAL Y ARCHIVOS DE PARTIDA ==================
+const ymd=ms=>{const d=new Date(ms),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+const trLabel=r=>t('trW')[r.w]+(r.force?` (${t('trForced')})`:'');
+function yearRows(){
+  const rows=(S.years||[]).map(r=>({...r}));
+  const cur=new Date(S.date).getFullYear(), b=[...S.eqH].reverse().find(e=>new Date(e.t).getFullYear()<cur)||S.eqH[0];
+  if(b)rows.push({y:cur,r:equity()/b.e-1,i:S.idx.c/b.i-1,tax:null,now:true});
+  return rows;
+}
+function renderHist(){
+  const Y=t('yrH'), pc=v=>`<td class="n ${cls(v)}">${pct(v)}</td>`;
+  $('yrTab').innerHTML=`<thead><tr>${Y.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+yearRows().reverse().map(r=>
+    `<tr><td class="n">${r.y}${r.now?` <span class="mu">(${t('yrNow')})</span>`:''}</td>${pc(r.r)}${pc(r.i)}${pc(r.r-r.i)}<td>${r.tax==null?'<span class="mu">—</span>':money(r.tax)}</td></tr>`).join('')+'</tbody>';
+  const H=t('trH'), tr=S.trades||[];
+  $('trTab').innerHTML=`<thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+(tr.length?tr.slice().reverse().map(r=>
+    `<tr><td>${dstr(r.t)} ${tstr(r.mi)}</td><td class="n">${r.sym}</td><td class="${r.force?'dn':''}">${trLabel(r)}</td><td>${r.q}</td><td>${fmt(r.p,r.p<10?3:2)}</td><td>${money(r.f)}</td>`+
+    `<td class="n ${r.g==null?'mu':cls(r.g)}">${r.g==null?'—':money(r.g)}</td></tr>`).join(''):`<tr><td colspan="7" class="mu">${t('trEmpty')}</td></tr>`)+'</tbody>';
+  $('trNote').textContent=t('trNote',fmt(TRMAX,0));
+  $('bCsv').disabled=!tr.length;
+}
+function download(name,text,type){
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type}));
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+// CSV con el separador y los decimales que espera la hoja de cálculo en cada idioma
+function csvTrades(){
+  const es=LANG==='es',sep=es?';':',',num=(v,d=2)=>v==null?'':es?v.toFixed(d).replace('.',','):v.toFixed(d);
+  const q=x=>{x=String(x);return x.includes(sep)||/["\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+  const rows=[t('trH').map(q).join(sep)];
+  for(const r of S.trades||[])rows.push([`${ymd(r.t)} ${tstr(r.mi)}`,r.sym,trLabel(r),r.q,num(r.p,4),num(r.f),num(r.g)].map(q).join(sep));
+  download(`corro-${S.seed}-${t('trT').toLowerCase()}.csv`,'\ufeff'+rows.join('\r\n'),'text/csv;charset=utf-8');
+}
+function openHist(){S.speed=0;render(true);renderHist();$('hist').hidden=false;$('histClose').focus();}
+function closeHist(){$('hist').hidden=true;$('bHist').focus();}
+$('bHist').onclick=openHist; $('histClose').onclick=closeHist; $('bCsv').onclick=csvTrades;
+$('hist').addEventListener('keydown',e=>{if(e.key==='Escape')closeHist();else if(e.key==='Tab')trap($('hist'),e)});
+$('hist').onclick=e=>{if(e.target===$('hist'))closeHist()};
+// la partida se descarga como JSON y se puede cargar más tarde (aquí o en otro ordenador)
+$('bSave').onclick=()=>{S.speed=0;S.rs=RS;
+  download(`corro-${S.seed}-${ymd(S.date)}.json`,JSON.stringify({app:'corro',v:1,saved:new Date().toISOString(),state:S}),'application/json');
+  render(true);say('up','m_saved');};
+$('bLoad').onclick=()=>{S.speed=0;render(true);$('ldFile').value='';$('ldFile').click();};
+// un archivo de partida es texto ajeno: se comprueba su forma y se rechaza cualquier texto que pudiera colarse como HTML
+function gameFrom(o){
+  const st=o&&o.app==='corro'&&o.state;
+  if(!st||!Array.isArray(st.stocks)||!st.stocks.length||!st.idx||!Array.isArray(st.idx.daily)||!isFinite(st.cash)||!isFinite(st.day)||!isFinite(st.date)||typeof st.pos!=='object')return null;
+  if(Array.isArray(st.news))st.news=st.news.filter(n=>n&&n.k);
+  const bad=/[<>"'`&]/, ok=x=>{if(typeof x==='string')return !bad.test(x);if(x&&typeof x==='object'){for(const k in x)if(bad.test(k)||!ok(x[k]))return false}return true};
+  return ok(st)?st:null;
+}
+$('ldFile').onchange=async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  let st=null; try{if(f.size<50e6)st=gameFrom(JSON.parse(await f.text()))}catch(_){}
+  if(!st)return say('dn','ldBad');
+  if(!confirm(t('ldConfirm')))return;
+  S=st;S.speed=0;S.silent=false;migrate();
+  sel='SIM15';view='d6';breaking=null;calCache={day:-1,dates:[]};statDay=-1;$('oPx').value='';
+  save();render(true);renderStats();say('up','ldOk');
+};
 addEventListener('scroll',()=>{if(tourI>=0)tourPlace()},{passive:true});
 
 // ================== GUARDADO Y BUCLE ==================
@@ -1283,7 +1394,10 @@ function startGame(scn,seed,then){
 function migrate(){                                                         // partidas guardadas con versiones anteriores
   S.lev??=1;S.realized??=0;S.fin??=0;S.tilt??={m:0,s:{}};S.queue??=[];S.story??=null;S.crash??=0;S.rate??=3;S.infl??=2.4;S.cbCons??='hold';S.cpiCons??=2.4;
   S.yr??={real:0,fees:0,int:0};S.carry??=0;S.taxPaid??=0;S.intE??=0;S.autoPause??=true;S.etfF??=1;S.ipoUsed??=[];S.d0??=S.day;S.scn??='normal';S.seed??=newSeed();
-  S.m.pend??=0;S.sp??={};S.avgDiv??=.025;S.wash??={};S.divsPaid??=0;
+  S.m.pend??=0;S.sp??={};S.avgDiv??=.025;S.wash??={};S.divsPaid??=0;S.trades??=[];
+  if(!S.years){S.years=[];const last={};for(const e of S.eqH||[])last[new Date(e.t).getFullYear()]=e;   // años anteriores, reconstruidos con el gráfico de la cuenta
+    let prev=S.eqH?.[0];const cur=new Date(S.date).getFullYear();
+    for(const y of Object.keys(last).map(Number).sort((a,b)=>a-b)){if(y>=cur||!prev)break;const e=last[y];S.years.push({y,r:e.e/prev.e-1,i:e.i/prev.i-1,tax:null});prev=e;}}
   S.carryL??=(S.carry?[{y:new Date(S.date).getFullYear()-1,v:S.carry}]:[]);
   for(const s of S.stocks)if(s.tko&&s.tko.h===undefined){s.tko.h=1-Math.pow(.85,1/Math.max(1,s.tko.d-S.day));delete s.tko.fail;}
   RS=S.rs??hashSeed(S.seed);
