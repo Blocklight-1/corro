@@ -295,17 +295,18 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
     <div class="tourBtns"><span></span><button class="txt" id="ngCancel" data-t="ngCancel"></button><button class="prim" id="ngGo" data-t="ngStart"></button></div>
   </div>
 </div>
-<script>
+<script type="module">
 "use strict";
 // ================== PARÁMETROS ==================
 const TPD=390, DPY=252, TPY=TPD*DPY;     // 1 tick = 1 minuto, 9:30–16:00, 252 sesiones/año
-const MKT={mu:.08, vol:.14};             // base; régimen y saltos elevan la vol. realizada a ~16 %
+const MKT={mu:.08, vol:.14, evc:.045};   // base; régimen y saltos elevan la vol. realizada. evc compensa la media negativa de pánicos y crisis
 const TICKVAR=.8;                        // 80 % de la varianza diaria es intradía, 20 % gap nocturno
 const COM={pct:.001, min:2};             // comisión del bróker: 0,1 % (mín. 2 €)
 const DIVTAX=.19;                        // retención sobre dividendos
-const CASHRATE=.02;                      // remuneración del efectivo
-const MARGIN={rate:.06,closeOut:.5,levels:[1,2,3,5]}; // préstamo al 6 % anual; cierre forzoso al 50 % del margen exigido (ESMA, máx. 5×)
+const MARGIN={closeOut:.5,levels:[1,2,3,5]}; // cierre forzoso al 50 % del margen exigido (ESMA, máx. 5×)
 const TAX=[[6000,.19],[50000,.21],[200000,.23],[300000,.27],[Infinity,.28]]; // IRPF base del ahorro (España)
+// el fundamental persigue al precio (la noticia se acepta) y el precio apenas vuelve a él: casi un paseo aleatorio
+const MR={back:750,follow:25};
 const HIST=600;                          // sesiones de histórico que se guardan (gráfico 2 años + estadísticas)
 const SECT={
  'Tecnología':    {vol:.32,mu:.11, beta:1.28,col:'#8DB8E0'},
@@ -340,12 +341,14 @@ const IPOS=[['ORBN','Orbina Labs','Tecnología'],['KLDA','Kaleida Cloud','Tecnol
 const MACRO=[{m:.006},{m:-.008,x:.15},{m:.012},{m:.002,sec:{'Cripto-minería':.10}},{m:-.003,sec:{'Cripto-minería':-.12},x:.1},{m:-.006,sec:{'Energía':.025},x:.1}];
 // crisis que se desarrollan durante días. next: [probabilidad, días mín., días máx., paso siguiente]
 const STORIES={
- bank:[{m:-.01,sec:{'Banca':-.035},x:.4,next:[[.55,1,4,1],[.45,1,3,2]]},{m:.012,sec:{'Banca':.025},x:-.2},
-       {m:-.025,sec:{'Banca':-.06},x:.6,next:[[1,2,5,3]]},{m:.02,sec:{'Banca':.03},x:-.25}],
- oil:[{m:-.012,sec:{'Energía':.04},x:.35,next:[[.6,2,6,1],[.4,1,4,2]]},{m:.01,sec:{'Energía':-.035},x:-.15},{m:-.02,sec:{'Energía':.06,'Consumo':-.02},x:.4}],
- virus:[{m:-.012,sec:{'Salud':.02},x:.25,next:[[.65,3,8,1],[.35,3,8,2]]},{m:.01,x:-.15},
-        {m:-.045,sec:{'Salud':.03,'Consumo':-.03,'Energía':-.03},x:.9,next:[[1,5,15,3]]},{m:.035,sec:{'Salud':.02},x:-.3}],
- tariff:[{m:-.015,sec:{'Consumo':-.01},x:.3,next:[[.5,2,7,1],[.5,2,7,2]]},{m:.018,x:-.2},{m:-.02,sec:{'Consumo':-.02,'Tecnología':-.02},x:.35}],
+ bank:[{m:-.012,sec:{'Banca':-.04},x:.4,next:[[.55,1,4,1],[.45,1,3,2]]},{m:.012,sec:{'Banca':.025},x:-.2},
+       {m:-.04,sec:{'Banca':-.08},x:.6,next:[[.65,2,5,3],[.35,2,6,4]]},{m:.02,sec:{'Banca':.03},x:-.25},
+       {m:-.045,sec:{'Banca':-.09},x:.55,next:[[1,3,8,3]]}],                    // 4: el rescate no basta, nueva caída
+ oil:[{m:-.012,sec:{'Energía':.04},x:.35,next:[[.6,2,6,1],[.4,1,4,2]]},{m:.01,sec:{'Energía':-.035},x:-.15},{m:-.03,sec:{'Energía':.06,'Consumo':-.02},x:.4}],
+ virus:[{m:-.015,sec:{'Salud':.02},x:.25,next:[[.65,3,8,1],[.35,3,8,2]]},{m:.01,x:-.15},
+        {m:-.08,sec:{'Salud':.03,'Consumo':-.04,'Energía':-.05},x:.9,next:[[.6,5,15,3],[.4,5,12,4]]},{m:.04,sec:{'Salud':.02},x:-.3},
+        {m:-.05,sec:{'Consumo':-.03,'Energía':-.03},x:.6,next:[[1,8,20,3]]}],   // 4: segunda ola
+ tariff:[{m:-.015,sec:{'Consumo':-.01},x:.3,next:[[.5,2,7,1],[.5,2,7,2]]},{m:.018,x:-.2},{m:-.03,sec:{'Consumo':-.02,'Tecnología':-.02},x:.35}],
  exch:[{m:-.002,sec:{'Cripto-minería':-.15},x:.1,next:[[.5,1,3,1],[.5,1,3,2]]},{m:0,sec:{'Cripto-minería':.08}},{m:-.004,sec:{'Cripto-minería':-.2},x:.15}]};
 // escenarios: d = sesiones desde el inicio de la partida; n = titular; tilt = deriva anual añadida
 const SCN={
@@ -372,16 +375,16 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  autoPause:'Pausar con noticias de última hora',breaking:'Última hora',
  statPause:'En pausa (barra espaciadora)',statOpen:'Mercado abierto',statHalt:a=>`Negociación interrumpida, ${a} min`,
  idxName:'Índice SIM-15',idxRow:'Índice ponderado',etfName:'Fondo indexado SIM-15',
- badge:{halt:'subasta',tko:'OPA',dist:'concurso',ipo:'debut'},short:'corto',
+ badge:{halt:'subasta',tko:'OPA',dist:'concurso',rum:'rumor',ipo:'debut'},short:'corto',
  idxNoTrade:'El índice no se negocia: compra el fondo indexado que lo replica, justo debajo en la pizarra.',
  info:a=>`<span>${a.sec}</span><span>Beta <b>${a.beta}</b></span><span>Volatilidad prevista <b>${a.vol}</b></span><span>Dividendo <b>${a.div}</b></span><span>Posiciones cortas <b>${a.si}</b></span><span>Volumen hoy <b>${a.v}</b></span>${a.extra?`<span class="wa">${a.extra}</span>`:''}`,
  etfInfo:'Replica el índice y reinvierte los dividendos. Comisión de gestión: 0,07 % anual.',
- tkoInfo:a=>`OPA a ${money(a.px)} por acción; cierre previsto el ${a.d}`,distInfo:'En concurso de acreedores: dejará de cotizar en pocos días',
+ tkoInfo:a=>`OPA a ${money(a.px)} por acción; cierre previsto entre el ${a.a} y el ${a.b}`,distInfo:'En concurso de acreedores: dejará de cotizar en pocos días',
  est:a=>`Puedes abrir hasta <b>${a.bp}</b> con ${a.lev}× de apalancamiento.`,estOrd:a=>` Esta compra: ${a.v} más ${a.f} de comisión.`,
  estImp:a=>` Por su tamaño, tu orden moverá el precio un ${a} en tu contra.`,
  estShort:a=>`<br>Vender sin tener acciones abre un corto (préstamo de títulos: ${a} anual).`,
  pfEmpty:'Aún no tienes posiciones. Elige un valor en la pizarra y compra o vende.',
- sum:['Exposición','Resultado cerrado','Comisiones pagadas','Dividendos netos','Intereses cobrados','Intereses y préstamo de títulos','Impuestos pagados','Ganancia fiscal de este año'],
+ sum:['Exposición','Resultado cerrado','Comisiones pagadas','Dividendos netos cobrados','Dividendos pagados por cortos','Intereses cobrados','Intereses y préstamo de títulos','Impuestos pagados','Ganancia fiscal de este año'],
  oBuy:'Compra',oSell:'Venta',oLim:'límite',oStop:'stop',oMoo:'en la apertura',oMoc:'en el cierre',oDay:'solo hoy',cancel:'Cancelar',
  ordsEmpty:'Las órdenes limitadas, stop y de subasta esperan aquí hasta ejecutarse.',
  views:['Intradía 5m','6 meses','2 años','Tu cuenta'],speeds:['Pausa','1×','10×','1 h/s','1 día/s','Turbo','Ultra'],ma20:'Media 20',ma50:'Media 50',ohlc:['A','M','m','C','Vol'],
@@ -390,12 +393,12 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  calEmpty:'Nada previsto en las próximas semanas.',calToday:'Hoy',
  cbW:{hold:'mantener',hike:'subir 0,25',cut:'bajar 0,25'},
  cal_cb:a=>`Banco central decide los tipos. Consenso: ${t('cbW')[a.cons]}`,cal_cpi:a=>`Dato de inflación. Consenso: ${fmt(a.cons,1)} %`,
- cal_earn:a=>`${a.sym} presenta resultados`,cal_exdiv:a=>`${a.sym} paga dividendo (${money(a.d)} por acción)`,cal_tkoEnd:a=>`Fin del plazo de la OPA sobre ${a.sym}`,
+ cal_earn:a=>`${a.sym} presenta resultados`,cal_exdiv:a=>`${a.sym} paga dividendo (${money(a.d)} por acción)`,
  noData:'Sin datos suficientes todavía',stH:['Métrica','Simulado','Mercado real'],
- stL:['Volatilidad anual','Rentabilidad 1 año','Beta vs índice','Curtosis exceso (colas)','Asimetría','Autocorr. rentab.','Autocorr. |rentab.|','Días > 4σ','Máx. caída'],
- stR:['15–60 %','—','0,4–1,8','> 1 (colas gruesas)','≈ 0 o negativa','≈ 0 (no predecible)','0,1–0,3 (clusters)','1–4 / año','—'],
+ stL:['Volatilidad anual','Rentabilidad 1 año','Beta vs índice','Curtosis exceso (colas)','Asimetría','Autocorr. rentab.','Autocorr. |rentab.|','Cociente de varianzas 20 días','Cociente de varianzas 60 días','Días > 4σ','Máx. caída'],
+ stR:['15–60 %','—','0,4–1,8','> 1 (colas gruesas)','≈ 0 o negativa','≈ 0 (no predecible)','0,1–0,3 (clusters)','≈ 1 (0,8–1,2)','≈ 1 (varía mucho con pocos datos)','1–4 / año','—'],
  m_idx:'El índice no se puede comprar: usa el fondo indexado.',m_qty:'Indica un número entero de acciones',m_auction:'Valor en subasta: usa una orden limitada',
- m_halt:'Mercado interrumpido',m_done:'Ejecutada',m_px:'Indica un precio',m_placed:'Orden registrada',m_lev:'Reduce posiciones antes de bajar el apalancamiento',
+ m_halt:'Mercado interrumpido',m_done:'Ejecutada',m_px:'Indica un precio',m_placed:'Orden registrada',m_lev:'Reduce posiciones antes de bajar el apalancamiento',m_levLock:'No puedes subir el apalancamiento mientras tu margen está por debajo del exigido.',
  e_bp:a=>`Supera tu poder de compra (${a.bp} con ${a.lev}×)`,e_delisted:'el valor ha dejado de cotizar',
  loading:'Preparando el mercado…',
  ngT:'Nueva partida',ngP:'Elige cómo se comportará el mercado. Con la misma semilla y el mismo escenario el mercado evoluciona igual para todo el mundo, así que podéis compararos.',
@@ -406,9 +409,9 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  sec:{'ETF':'Fondo indexado'},
  macro:['Datos de empleo mejores de lo esperado','El PMI manufacturero entra en contracción','Acuerdo comercial entre grandes economías',
   'El bitcoin marca nuevos máximos históricos','El bitcoin se hunde un 15 % en horas','La OPEP recorta la producción de crudo'],
- story:{bank:['Un banco regional sufre una fuga de depósitos','Las autoridades garantizan los depósitos y rescatan al banco','El pánico se contagia: otros bancos se desploman','El banco central inyecta liquidez de emergencia'],
+ story:{bank:['Un banco regional sufre una fuga de depósitos','Las autoridades garantizan los depósitos y rescatan al banco','El pánico se contagia: otros bancos se desploman','El banco central inyecta liquidez de emergencia','El rescate no basta: los bancos vuelven a desplomarse'],
   oil:['Escalada militar en una región productora de petróleo','Alto el fuego: el precio del crudo se desinfla','Se cierra una ruta marítima clave y el crudo se dispara'],
-  virus:['Se detecta un nuevo virus respiratorio en varios países','El brote queda contenido','La OMS declara una pandemia: confinamientos en varios países','Aprobada una vacuna: la bolsa se dispara'],
+  virus:['Se detecta un nuevo virus respiratorio en varios países','El brote queda contenido','La OMS declara una pandemia: confinamientos en varios países','Aprobada una vacuna: la bolsa se dispara','Segunda ola: nuevos confinamientos'],
   tariff:['Amenaza de aranceles generalizados','Acuerdo de última hora: no habrá aranceles','Los aranceles entran en vigor'],
   exch:['Un gran exchange de criptomonedas congela las retiradas','El exchange reanuda las retiradas','El exchange se declara en quiebra']},
  scnNews:['Crecen las dudas: los inversores temen que la bolsa esté cara','Lunes negro: las ventas automáticas hunden la bolsa','El banco central promete toda la liquidez necesaria',
@@ -416,7 +419,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
   'Fiebre por la inteligencia artificial: todo el mundo quiere tecnológicas','Las valoraciones tecnológicas alcanzan niveles récord','Resultados decepcionantes: estalla la burbuja tecnológica','Las tecnológicas se estabilizan tras el desplome'],
  npos:['{n} gana un contrato millonario','{n} eleva sus previsiones anuales','Analistas mejoran la recomendación de {n}','{n} anuncia un plan de recompra de acciones','{n} negocia una alianza con un gigante del sector','{n} recibe una aprobación regulatoria clave'],
  nneg:['{n} recorta sus previsiones','Investigación regulatoria sobre {n}','Dimite por sorpresa el CEO de {n}','{n} sufre un ciberataque','Analistas rebajan {n} a "vender"','{n} pierde un cliente importante'],
- n_welcome:'Empiezas con 10.000 €. Comisión 0,1 % (mín. 2 €). El efectivo cobra un 2 % anual. Puedes ponerte corto y usar apalancamiento hasta 5×. La barra espaciadora pausa.',
+ n_welcome:'Empiezas con 10.000 €. Comisión 0,1 % (mín. 2 €). El efectivo cobra el tipo del banco central menos un punto (ahora, un 2 % anual). Puedes ponerte corto y usar apalancamiento hasta 5×. La barra espaciadora pausa.',
  n_resume:'Se reanuda la negociación',n_panic:'Pánico vendedor: ventas masivas en todo el mercado',
  n_secUp:a=>`Fuerte demanda en el sector ${secName(a.s)}`,n_secDn:a=>`Presión vendedora en el sector ${secName(a.s)}`,
  n_auctEnd:a=>`${a.sym}: termina la subasta de volatilidad`,n_auct:a=>`${a.sym} entra en subasta de volatilidad`,
@@ -427,7 +430,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  n_trade:a=>`${a.force?'Liquidación forzosa: ':''}${t('what')[a.w]} ${a.q} ${a.sym} a ${money(a.p)} (comisión ${money(a.f)})`,
  n_mcall:'Llamada de margen: tu garantía cayó por debajo del 50 % exigido',n_neg:'Patrimonio negativo: debes dinero al bróker',
  n_ordCancel:a=>`Orden de ${a.sym} cancelada: ${t(a.e.k,a.e.a)}`,
- n_rumor:a=>`Rumor sin confirmar: ${coTxt(a)}`,n_rumOk:a=>`Confirmado: ${coTxt(a)}`,n_rumNo:a=>`Desmentido: ${coTxt(a)}. La empresa lo niega`,
+ n_rumor:a=>`Rumor sin confirmar: ${coTxt(a)}${symTxt(a)}`,n_rumOk:a=>`Confirmado: ${coTxt(a)}${symTxt(a)}`,n_rumNo:a=>`Desmentido: ${coTxt(a)}${symTxt(a)}. La empresa lo niega`,
  n_squeeze:a=>`Estrangulamiento de cortos en ${a.sym}: los bajistas recompran en masa (${pct(a.r)})`,
  n_contagion:a=>`El desplome de ${a.name} arrastra al resto del sector ${secName(a.sec)}`,
  n_cb:a=>`Banco central: ${({hold:'mantiene',hike:'sube',cut:'baja'})[a.out]} los tipos, que quedan en el ${fmt(a.rate,2)} % (${a.sur?'por sorpresa':'como se esperaba'})`,
@@ -438,7 +441,10 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  n_payout:a=>`Se liquida tu posición en ${a.sym}: ${money(a.v)}`,n_ipo:a=>`Debuta en bolsa ${a.name} (${a.sym}) a ${money(a.px)}`,
  n_split:a=>a.k>1?`${a.sym} divide sus acciones: ${a.k} nuevas por cada una`:`${a.sym} agrupa sus acciones: 1 nueva por cada ${Math.round(1/a.k)}`,
  n_expired:a=>a.n===1?'Una orden de solo hoy caduca al cierre':`${a.n} órdenes de solo hoy caducan al cierre`,
- n_tax:a=>`Impuestos de ${a.y}: pagas ${money(a.tax)} por ${money(a.base)} de ganancias`,n_taxLoss:a=>`Cierras ${a.y} con ${money(a.v)} de pérdidas: podrás compensarlas con ganancias futuras`,
+ n_tax:a=>`Impuestos de ${a.y}: pagas ${money(a.tax)} por ${money(a.base)} de ganancias`,n_taxLoss:a=>`Cierras ${a.y} con ${money(a.v)} de pérdidas: podrás compensarlas con ganancias de los 4 años siguientes`,
+ n_yearSum:a=>`Balance de ${a.y}: tu cuenta ${pct(a.r)}, el índice ${pct(a.i)} (diferencia ${pct(a.r-a.i)})`,
+ n_taxRefund:a=>`Impuestos de ${a.y}: Hacienda te devuelve ${money(a.v)} de la retención de dividendos`,
+ n_wash:a=>`Regla de los dos meses: recompras ${a.sym} y la pérdida de ${money(a.v)} se aplaza hasta que vendas esas acciones`,
  tutStep:a=>`Paso ${a.i} de ${a.n}`,tutNext:'Siguiente',tutPrev:'Anterior',tutSkip:'Saltar el recorrido',tutEnd:'Empezar a jugar',
  tut:[
   ['Bienvenido a Corro','Empiezas con 10.000 € para invertir en una bolsa simulada. Los precios son aleatorios, pero siguen las reglas de un mercado real: rachas de volatilidad, noticias, resultados y caídas bruscas. Es un juego: las empresas son ficticias y nada de esto es asesoramiento financiero.'],
@@ -448,7 +454,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
   ['Tu orden','Elige cuántas acciones y pulsa Comprar o Vender. A mercado se ejecuta al momento. Limitada, solo a tu precio o mejor; Stop, cuando el precio cruza tu nivel, para cortar pérdidas. Las de subasta se ejecutan a un único precio en la apertura o el cierre. Si vendes acciones que no tienes, abres un corto: ganas si el precio baja.'],
   ['Tu dinero y el apalancamiento','Patrimonio es lo que vale tu cuenta ahora mismo. Con apalancamiento puedes invertir hasta 5 veces tu patrimonio, pero las pérdidas también se multiplican. Si el nivel de margen baja del 50 %, el bróker cierra tus posiciones automáticamente.'],
   ['El tiempo','El mercado está en pausa hasta que elijas una velocidad. 1× avanza un minuto de mercado por segundo; Turbo y Ultra pasan sesiones enteras en un instante. La barra espaciadora pausa y reanuda, y el juego se detiene solo con las noticias de última hora si dejas marcada esa casilla.'],
-  ['Tu cartera','Aquí ves tus posiciones y cuánto ganas o pierdes con cada una, además de comisiones, intereses e impuestos. El efectivo sin invertir cobra un 2 % anual, y al cerrar cada año pagas impuestos por tus ganancias según la normativa española.'],
+  ['Tu cartera','Aquí ves tus posiciones y cuánto ganas o pierdes con cada una, además de comisiones, intereses e impuestos. El efectivo sin invertir cobra intereses, que suben y bajan con el tipo del banco central (el dinero de los cortos queda como garantía y no cobra nada), y al cerrar cada año pagas impuestos por tus ganancias según la normativa española.'],
   ['Calendario y noticias','El calendario anuncia resultados, dividendos, datos de inflación y reuniones del banco central, con lo que espera el mercado: solo mueve la bolsa lo que sorprende. El teletipo trae el resto: rumores que se confirman o se desmienten, OPAs, quiebras y crisis que se desarrollan durante días. Arriba, el índice del miedo mide lo nervioso que está el mercado.'],
   ['¿Es realista?','Este panel compara el valor elegido con el comportamiento de acciones reales: volatilidad, colas gruesas y rachas de volatilidad. Así puedes comprobarlo tú mismo.'],
   ['A jugar','Prueba esto: elige un valor en la pizarra, compra 10 acciones y pulsa 1×. Con «Empezar una partida nueva» puedes elegir escenarios como el lunes negro o una burbuja, y compartir la semilla para jugar el mismo mercado que otra persona.']]},
@@ -465,16 +471,16 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  autoPause:'Pause on breaking news',breaking:'Breaking',
  statPause:'Paused (space bar)',statOpen:'Market open',statHalt:a=>`Trading halted, ${a} min`,
  idxName:'SIM-15 index',idxRow:'Weighted index',etfName:'SIM-15 index fund',
- badge:{halt:'halted',tko:'bid',dist:'bankrupt',ipo:'new'},short:'short',
+ badge:{halt:'halted',tko:'bid',dist:'bankrupt',rum:'rumour',ipo:'new'},short:'short',
  idxNoTrade:'The index can’t be traded: buy the index fund that tracks it, just below on the board.',
  info:a=>`<span>${a.sec}</span><span>Beta <b>${a.beta}</b></span><span>Expected volatility <b>${a.vol}</b></span><span>Dividend yield <b>${a.div}</b></span><span>Short interest <b>${a.si}</b></span><span>Volume today <b>${a.v}</b></span>${a.extra?`<span class="wa">${a.extra}</span>`:''}`,
  etfInfo:'Tracks the index and reinvests dividends. Management fee: 0.07% a year.',
- tkoInfo:a=>`Takeover bid at ${money(a.px)} per share; expected to close on ${a.d}`,distInfo:'In bankruptcy proceedings: it will be delisted in a few days',
+ tkoInfo:a=>`Takeover bid at ${money(a.px)} per share; expected to close between ${a.a} and ${a.b}`,distInfo:'In bankruptcy proceedings: it will be delisted in a few days',
  est:a=>`You can open up to <b>${a.bp}</b> at ${a.lev}× leverage.`,estOrd:a=>` This purchase: ${a.v} plus ${a.f} commission.`,
  estImp:a=>` Because of its size, your order will move the price ${a} against you.`,
  estShort:a=>`<br>Selling shares you don’t own opens a short position (borrowing fee: ${a} a year).`,
  pfEmpty:'You have no positions yet. Pick a stock on the board, then buy or sell.',
- sum:['Exposure','Realized profit/loss','Commissions paid','Net dividends','Interest earned','Interest and borrowing fees','Tax paid (Spanish rules)','Taxable gain this year'],
+ sum:['Exposure','Realized profit/loss','Commissions paid','Net dividends received','Dividends paid on shorts','Interest earned','Interest and borrowing fees','Tax paid (Spanish rules)','Taxable gain this year'],
  oBuy:'Buy',oSell:'Sell',oLim:'limit',oStop:'stop',oMoo:'at the open',oMoc:'at the close',oDay:'today only',cancel:'Cancel',
  ordsEmpty:'Limit, stop and auction orders wait here until they fill.',
  views:['Intraday 5m','6 months','2 years','Your account'],speeds:['Pause','1×','10×','1 h/s','1 day/s','Turbo','Ultra'],ma20:'20-day average',ma50:'50-day average',ohlc:['O','H','L','C','Vol'],
@@ -483,12 +489,12 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  calEmpty:'Nothing scheduled in the coming weeks.',calToday:'Today',
  cbW:{hold:'hold',hike:'hike 0.25',cut:'cut 0.25'},
  cal_cb:a=>`Central bank rate decision. Consensus: ${t('cbW')[a.cons]}`,cal_cpi:a=>`Inflation data. Consensus: ${fmt(a.cons,1)}%`,
- cal_earn:a=>`${a.sym} reports earnings`,cal_exdiv:a=>`${a.sym} pays a dividend (${money(a.d)} per share)`,cal_tkoEnd:a=>`Takeover of ${a.sym} due to close`,
+ cal_earn:a=>`${a.sym} reports earnings`,cal_exdiv:a=>`${a.sym} pays a dividend (${money(a.d)} per share)`,
  noData:'Not enough data yet',stH:['Metric','Simulated','Real market'],
- stL:['Annual volatility','1-year return','Beta vs index','Excess kurtosis (tails)','Skewness','Return autocorrelation','|Return| autocorrelation','Days beyond 4σ','Max drawdown'],
- stR:['15–60%','—','0.4–1.8','> 1 (fat tails)','≈ 0 or negative','≈ 0 (unpredictable)','0.1–0.3 (clustering)','1–4 a year','—'],
+ stL:['Annual volatility','1-year return','Beta vs index','Excess kurtosis (tails)','Skewness','Return autocorrelation','|Return| autocorrelation','Variance ratio, 20 days','Variance ratio, 60 days','Days beyond 4σ','Max drawdown'],
+ stR:['15–60%','—','0.4–1.8','> 1 (fat tails)','≈ 0 or negative','≈ 0 (unpredictable)','0.1–0.3 (clustering)','≈ 1 (0.8–1.2)','≈ 1 (very noisy with little data)','1–4 a year','—'],
  m_idx:'You can’t trade the index: use the index fund.',m_qty:'Enter a whole number of shares',m_auction:'This stock is halted: use a limit order',
- m_halt:'Trading is halted',m_done:'Filled',m_px:'Enter a price',m_placed:'Order placed',m_lev:'Reduce your positions before lowering leverage',
+ m_halt:'Trading is halted',m_done:'Filled',m_px:'Enter a price',m_placed:'Order placed',m_lev:'Reduce your positions before lowering leverage',m_levLock:'You can’t raise leverage while your margin is below the requirement.',
  e_bp:a=>`Exceeds your buying power (${a.bp} at ${a.lev}×)`,e_delisted:'the stock was delisted',
  loading:'Preparing the market…',
  ngT:'New game',ngP:'Choose how the market will behave. With the same seed and scenario, the market plays out the same for everyone, so you can compare results.',
@@ -499,9 +505,9 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  sec:{'Tecnología':'Technology','Banca':'Banking','Energía':'Energy','Salud':'Healthcare','Consumo':'Consumer','Utilities':'Utilities','Cripto-minería':'Crypto mining','ETF':'Index fund'},
  macro:['Jobs data beats expectations','Manufacturing PMI falls into contraction','Major economies sign a trade deal',
   'Bitcoin hits a new all-time high','Bitcoin plunges 15% in hours','OPEC cuts oil output'],
- story:{bank:['A regional bank suffers a run on deposits','Authorities guarantee deposits and rescue the bank','Panic spreads: other banks plunge','The central bank injects emergency liquidity'],
+ story:{bank:['A regional bank suffers a run on deposits','Authorities guarantee deposits and rescue the bank','Panic spreads: other banks plunge','The central bank injects emergency liquidity','The rescue falls short: banks slump again'],
   oil:['Military escalation in an oil-producing region','Ceasefire: oil prices deflate','A key shipping route closes and oil soars'],
-  virus:['A new respiratory virus is detected in several countries','The outbreak is contained','WHO declares a pandemic: lockdowns in several countries','A vaccine is approved: stocks soar'],
+  virus:['A new respiratory virus is detected in several countries','The outbreak is contained','WHO declares a pandemic: lockdowns in several countries','A vaccine is approved: stocks soar','Second wave: new lockdowns'],
   tariff:['Threat of sweeping tariffs','Last-minute deal: no tariffs','The tariffs take effect'],
   exch:['A major crypto exchange freezes withdrawals','The exchange resumes withdrawals','The exchange files for bankruptcy']},
  scnNews:['Doubts grow: investors fear stocks are overpriced','Black Monday: automated selling sends stocks into freefall','The central bank promises all the liquidity needed',
@@ -509,7 +515,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
   'AI fever: everyone wants tech stocks','Tech valuations hit record highs','Disappointing earnings: the tech bubble bursts','Tech stocks stabilise after the crash'],
  npos:['{n} wins a major contract','{n} raises its full-year guidance','Analysts upgrade {n}','{n} announces a share buyback','{n} in talks over an alliance with an industry giant','{n} wins a key regulatory approval'],
  nneg:['{n} cuts its guidance','Regulators open an investigation into {n}','{n} CEO resigns unexpectedly','{n} hit by a cyberattack','Analysts downgrade {n} to "sell"','{n} loses a major customer'],
- n_welcome:'You start with €10,000. Commission is 0.1% (min. €2). Cash earns 2% a year. You can sell short and use up to 5× leverage. The space bar pauses.',
+ n_welcome:'You start with €10,000. Commission is 0.1% (min. €2). Cash earns the central bank rate minus one point (2% a year for now). You can sell short and use up to 5× leverage. The space bar pauses.',
  n_resume:'Trading resumes',n_panic:'Panic selling across the whole market',
  n_secUp:a=>`Strong buying in ${secName(a.s)}`,n_secDn:a=>`Selling pressure in ${secName(a.s)}`,
  n_auctEnd:a=>`${a.sym}: volatility halt ends`,n_auct:a=>`${a.sym} halted for volatility`,
@@ -520,7 +526,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  n_trade:a=>`${a.force?'Forced liquidation: ':''}${t('what')[a.w]} ${a.q} ${a.sym} at ${money(a.p)} (commission ${money(a.f)})`,
  n_mcall:'Margin call: your collateral fell below 50% of the requirement',n_neg:'Negative net worth: you owe the broker money',
  n_ordCancel:a=>`${a.sym} order cancelled: ${t(a.e.k,a.e.a)}`,
- n_rumor:a=>`Unconfirmed rumour: ${coTxt(a)}`,n_rumOk:a=>`Confirmed: ${coTxt(a)}`,n_rumNo:a=>`Denied: ${coTxt(a)}. The company says it is untrue`,
+ n_rumor:a=>`Unconfirmed rumour: ${coTxt(a)}${symTxt(a)}`,n_rumOk:a=>`Confirmed: ${coTxt(a)}${symTxt(a)}`,n_rumNo:a=>`Denied: ${coTxt(a)}${symTxt(a)}. The company says it is untrue`,
  n_squeeze:a=>`Short squeeze in ${a.sym}: short sellers rush to buy back (${pct(a.r)})`,
  n_contagion:a=>`${a.name}’s plunge drags down the rest of ${secName(a.sec)}`,
  n_cb:a=>`Central bank ${({hold:'holds',hike:'raises',cut:'cuts'})[a.out]} rates; the rate is now ${fmt(a.rate,2)}% (${a.sur?'a surprise':'as expected'})`,
@@ -531,7 +537,10 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  n_payout:a=>`Your ${a.sym} position is settled: ${money(a.v)}`,n_ipo:a=>`${a.name} (${a.sym}) debuts on the exchange at ${money(a.px)}`,
  n_split:a=>a.k>1?`${a.sym} splits its shares ${a.k}-for-1`:`${a.sym} does a 1-for-${Math.round(1/a.k)} reverse split`,
  n_expired:a=>a.n===1?'One day order expires at the close':`${a.n} day orders expire at the close`,
- n_tax:a=>`${a.y} taxes: you pay ${money(a.tax)} on ${money(a.base)} of gains`,n_taxLoss:a=>`You close ${a.y} with ${money(a.v)} of losses, which can offset future gains`,
+ n_tax:a=>`${a.y} taxes: you pay ${money(a.tax)} on ${money(a.base)} of gains`,n_taxLoss:a=>`You close ${a.y} with ${money(a.v)} of losses, which can offset gains over the next 4 years`,
+ n_yearSum:a=>`${a.y} in review: your account ${pct(a.r)}, the index ${pct(a.i)} (difference ${pct(a.r-a.i)})`,
+ n_taxRefund:a=>`${a.y} taxes: you get back ${money(a.v)} of dividend withholding`,
+ n_wash:a=>`Two-month rule: you bought ${a.sym} back, so the ${money(a.v)} loss is deferred until you sell those shares`,
  tutStep:a=>`Step ${a.i} of ${a.n}`,tutNext:'Next',tutPrev:'Back',tutSkip:'Skip the tour',tutEnd:'Start playing',
  tut:[
   ['Welcome to Corro','You start with €10,000 to invest in a simulated stock market. Prices are random, but they follow the rules of a real market: bursts of volatility, news, earnings and sudden crashes. It’s a game: the companies are fictional and none of this is financial advice.'],
@@ -541,7 +550,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
   ['Your order','Choose how many shares, then press Buy or Sell. Market fills immediately. Limit only fills at your price or better; Stop triggers when the price crosses your level, to cut losses. Auction orders fill at a single price at the open or the close. If you sell shares you don’t own, you open a short: you profit if the price falls.'],
   ['Your money and leverage','Net worth is what your account is worth right now. Leverage lets you invest up to 5 times your net worth, but losses are multiplied too. If your margin level drops below 50%, the broker closes your positions automatically.'],
   ['Time','The market stays paused until you choose a speed. 1× moves one market minute per second; Turbo and Ultra run whole sessions in an instant. The space bar pauses and resumes, and the game stops on its own for breaking news if you leave that box ticked.'],
-  ['Your portfolio','Your positions and how much each one is making or losing appear here, along with commissions, interest and tax. Uninvested cash earns 2% a year, and at the end of each year you pay tax on your gains under Spanish rules.'],
+  ['Your portfolio','Your positions and how much each one is making or losing appear here, along with commissions, interest and tax. Uninvested cash earns interest that rises and falls with the central bank rate (proceeds from short sales are held as collateral and earn nothing), and at the end of each year you pay tax on your gains under Spanish rules.'],
   ['Calendar and news','The calendar announces earnings, dividends, inflation data and central bank meetings, with what the market expects: only surprises move prices. The newswire brings the rest: rumours that are confirmed or denied, takeovers, bankruptcies and crises that unfold over days. At the top, the fear index shows how nervous the market is.'],
   ['Is it realistic?','This panel compares the selected stock with how real shares behave: volatility, fat tails and volatility clustering. You can check it for yourself.'],
   ['Your turn','Try this: pick a stock on the board, buy 10 shares and press 1×. “Start a new game” lets you choose scenarios such as Black Monday or a bubble, and share the seed to play the same market as someone else.']]}};
@@ -573,6 +582,7 @@ const dstr=ms=>new Date(ms).toLocaleDateString(LOC(),{day:'2-digit',month:'short
 const tstr=m=>{const v=570+m;return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')};
 const px=s=>Math.exp(s.lp);
 const coTxt=a=>(t(a.up?'npos':'nneg')[a.i]||'').replace('{n}',a.name);
+const symTxt=a=>a.sym?` (${a.sym})`:'';
 
 // ================== ESTADO ==================
 let S, sel='SIM15', view='d6', SH={m:0,sec:{}};
@@ -589,21 +599,24 @@ function mkStock([sym,name,sec,p,cap,div],i){
     daily:[],intra:[],ring:[],halt:0,o:p,h:p,l:p,pc:p,v:0};
 }
 function mkETF(){const p=S.idx.c/100;return {sym:'SIMX',etf:true,name:'',sec:'ETF',vol:.16,beta:1,div:0,mu:.08,ss:0,si:0,lp:Math.log(p),lf:Math.log(p),g:1,x:0,pend:0,
-  shares:0,sint:.01,sint0:.01,spb:1,V0:3e6,earn:-1,daily:[],intra:[],ring:[],halt:0,o:p,h:p,l:p,pc:p,v:0}}
+  shares:0,sint:.01,sint0:.01,spb:3,V0:3e6,earn:-1,daily:[],intra:[],ring:[],halt:0,o:p,h:p,l:p,pc:p,v:0}}
 const etf=()=>S.stocks.find(s=>s.etf);
 const nm=s=>s.etf?t('etfName'):s.name;
 const idxCap=()=>S.stocks.reduce((a,s)=>a+px(s)*s.shares,0);
 const idxVal=()=>idxCap()/S.div;
+// los intereses siguen al tipo oficial del banco central
+const cashRate=()=>Math.max(0,S.rate-1)/100;          // depósito: tipo oficial − 1 punto
+const loanRate=()=>(S.rate+3)/100;                    // préstamo: tipo oficial + 3 puntos
 const getObj=sym=>sym==='SIM15'?S.idx:S.stocks.find(s=>s.sym===sym);
 const lastOf=o=>o===S.idx?S.idx.c:px(o);
-const borrowFee=s=>Math.min(.5,.003+3*s.sint*s.sint+(s.spb>=45?.01:0));   // caro de pedir prestado si hay muchos cortos
+const borrowFee=s=>Math.min(.5,.005+3*s.sint*s.sint+(s.spb>=45?.01:0));   // caro de pedir prestado si hay muchos cortos
 
 function newGame(scn='normal',seed=newSeed()){
   RS=hashSeed(seed);
   S={day:0,minute:0,date:new Date(2025,0,2).getTime(),m:{x:0,g:1,pend:0},sp:{},stocks:UNIV.map(mkStock),
      cash:10000,start:10000,pos:{},orders:[],news:[],cb:0,halt:0,speed:0,fees:0,divs:0,oid:1,silent:true,lev:1,realized:0,fin:0,
      seed,scn,tilt:{m:0,s:{}},queue:[],story:null,crash:0,rate:3,infl:2.4,cbCons:'hold',cpiCons:2.4,eqH:[],
-     yr:{real:0,fees:0,int:0},carry:0,taxPaid:0,intE:0,autoPause:true,etfF:1,ipoUsed:[],avgDiv:.025};
+     yr:{real:0,fees:0,int:0,div:0,wht:0},carry:0,carryL:[],wash:{},divsPaid:0,taxPaid:0,intE:0,autoPause:true,etfF:1,ipoUsed:[],avgDiv:.025};
   S.div=idxCap()/10000;
   S.idx={sym:'SIM15',daily:[],intra:[],o:1e4,h:1e4,l:1e4,c:1e4,pc:1e4,v:0};
   S.stocks.push(mkETF());
@@ -621,7 +634,7 @@ function news(k,a=null,c='',big=false){
   if(S.silent)return;
   const n={ms:S.date,mi:Math.min(S.minute,TPD-1),k,a,c};
   S.news.unshift(n); if(S.news.length>80)S.news.pop();
-  if(big){breaking={n,until:performance.now()+12000}; if(S.autoPause&&S.speed>=10)S.speed=0; setTimeout(()=>render(true),12100);}
+  if(big){breaking={n,until:performance.now()+12000}; if(S.autoPause&&S.speed)S.speed=0; setTimeout(()=>render(true),12100);}
 }
 
 // ================== MOTOR DE PRECIOS ==================
@@ -640,18 +653,21 @@ function events(){
   }
   S.queue=[];
   if(rng()<6/TPY){const i=pickI(MACRO.length),e=MACRO[i];shock(e,.5+rng());news('macro',{i},e.m<0?'dn':'up');}
-  if(rng()<.4/TPY){shock({m:-.04+randn()*.02,x:.6});news('panic',null,'dn',true);}   // pánico vendedor (~1 cada 2,5 años)
+  if(rng()<.4/TPY){shock({m:-.06+randn()*.02,x:.6});news('panic',null,'dn',true);}   // pánico vendedor (~1 cada 2,5 años)
   if(!S.story&&rng()<3/TPY){const ks=Object.keys(STORIES);S.story={id:ks[pickI(ks.length)],st:0};storyStep();}
-  else if(S.story&&S.day>=S.story.due&&S.minute===S.story.min)storyStep();
-  if(S.day%32===5&&S.minute===270)cbMeeting();                              // reunión del banco central a las 14:00
+  else if(S.story&&S.day>=S.story.due&&S.minute>=S.story.min){             // >= por si el mercado estaba parado a esa hora
+    if(S.story.from!==undefined){const nx=STORIES[S.story.id][S.story.from].next;   // la rama se sortea ahora, no al anunciar el paso anterior
+      let r=rng(),b=nx[0];for(const n of nx){if(r<n[0]){b=n;break}r-=n[0]}S.story={id:S.story.id,st:b[3]};}
+    storyStep();}
+  if(S.day%32===5&&S.minute>=270&&S.cbDay!==S.day){S.cbDay=S.day;cbMeeting();}  // reunión a las 14:00 (o al reanudar)
 }
 function storyStep(){
   const {id,st}=S.story, step=STORIES[id][st];
   shock(step);
   const tot=(step.m||0)+Object.values(step.sec||{}).reduce((a,b)=>a+b,0);
   news('story',{id,st},tot<0?'dn':'up',true);
-  if(step.next){let r=rng(),b=step.next[0];for(const n of step.next){if(r<n[0]){b=n;break}r-=n[0]}
-    S.story={id,st:b[3],due:S.day+b[1]+pickI(b[2]-b[1]+1),min:pickI(TPD-60)};}
+  if(step.next){const lo=Math.min(...step.next.map(n=>n[1])),hi=Math.max(...step.next.map(n=>n[2]));
+    S.story={id,from:st,due:S.day+lo+pickI(hi-lo+1),min:pickI(TPD-60)};}
   else S.story=null;
 }
 function cbMeeting(){
@@ -672,7 +688,10 @@ function cpiRelease(){
 // noticia de empresa: puede llegar como rumor, absorberse poco a poco, contagiar al sector o disparar un estrangulamiento de cortos
 function companyNews(s){
   const j=-.003+randt()*.035*(s.vol/.3), up=j>0, i=pickI(6); s.g+=4;
-  if(Math.abs(j)>.02&&rng()<.25){const imm=j*.4;s.rum={j:j-imm,imm,d:S.day+1+pickI(3),ok:rng()<.7,up,i};news('rumor',{up,i,name:s.name},cls(j));return imm;}
+  if(Math.abs(j)>.02&&rng()<.25){
+    const p=.4+.5*rng(), imm=j*p;                                   // el mercado descuenta la probabilidad de que sea cierto
+    s.rum={j:j-imm,imm,p,d:S.day+1+pickI(3),min:15+pickI(TPD-30),up,i};
+    news('rumor',{up,i,name:s.name,sym:s.sym},cls(j));return imm;}
   const fi=.6+.6*rng(); let imm=j*fi; s.pend+=j*(1-fi);
   news('co',{up,i,name:s.name,sym:s.sym,r:Math.exp(j)-1},cls(j),Math.abs(j)>.08);
   if(Math.abs(j)>.06)for(const p of S.stocks)if(p!==s&&p.sec===s.sec&&!p.etf)p.pend+=j*(.15+.2*rng());
@@ -691,7 +710,7 @@ function tick(){
   M.g=.02+.05*zm*zm+.93*M.g;                                              // GARCH(1,1) intradía
   M.x+=-M.x/(TPD*25)+.006*randn()-.0035*zm;                              // efecto apalancamiento: caídas → más volatilidad
   if(S.crash>0){S.crash--;rm-=.00036;SH.m-=.00036;}                       // desplome del escenario «lunes negro»
-  SH.m+=S.tilt.m/TPY; for(const k in S.tilt.s)SH.sec[k]=(SH.sec[k]||0)+S.tilt.s[k]/TPY;
+  SH.m+=(S.tilt.m+MKT.evc)/TPY; for(const k in S.tilt.s)SH.sec[k]=(SH.sec[k]||0)+S.tilt.s[k]/TPY;
   const pm=M.pend*.02; M.pend-=pm; SH.m+=pm;                              // parte del choque que llega con retraso
   for(const k in S.sp){const p=S.sp[k]*.02;S.sp[k]-=p;SH.sec[k]=(SH.sec[k]||0)+p;}
   const fs={};
@@ -702,26 +721,28 @@ function tick(){
   const sr=Math.sqrt(reg), mj=SH.m;
   for(const s of S.stocks){
     if(s.etf)continue;
-    if(s.halt>0){s.halt--;if(!s.halt)news('auctEnd',{sym:s.sym},'wa');continue;}
+    if(s.halt>0){s.halt--;                                                 // al terminar la subasta se fija un nuevo precio
+      if(!s.halt){s.lp+=s.vol/Math.sqrt(TPY)*Math.sqrt(5)*randt();upd(s,px(s),Math.round(s.V0*.02));s.ring=[px(s)];news('auctEnd',{sym:s.sym},'wa');}
+      continue;}
     const z=randt(), xs=Math.exp(s.x-.113);
     let J=0;
     if(!s.tko){
       J=s.beta*mj+(SH.sec[s.sec]||0)*(.6+.8*rng());
       if(s.pend){const p=s.pend*.025;s.pend-=p;J+=p;if(Math.abs(s.pend)<1e-5)s.pend=0;}
       if(!s.dist&&rng()<4/TPY)J+=companyNews(s);                            // ~4 noticias por empresa y año
-      if(s.rum&&S.day>=s.rum.d&&S.minute===60){                            // el rumor se confirma o se desmiente
+      if(s.rum&&S.day>=s.rum.d&&S.minute>=(s.rum.min??60)){                // el rumor se confirma o se desmiente (se sortea ahora)
         const R=s.rum;s.rum=null;
-        if(R.ok){J+=R.j;news('rumOk',{up:R.up,i:R.i,name:s.name},cls(R.j));}else{J-=R.imm;news('rumNo',{up:R.up,i:R.i,name:s.name},cls(-R.imm));}
+        if(rng()<(R.p??(R.ok?1:0))){J+=R.j;news('rumOk',{up:R.up,i:R.i,name:s.name,sym:s.sym},cls(R.j));}else{J-=R.imm;news('rumNo',{up:R.up,i:R.i,name:s.name,sym:s.sym},cls(-R.imm));}
       }
     }
     const drift=(s.mu-.5*s.vol*s.vol)/TPY;
     const noise=s.beta*rm+s.ss*sr*sq*fs[s.sec]+s.si*Math.sqrt(s.g*(.5+.5*reg))*xs*sq*z;
     let r;
-    if(s.tko){const k=Math.min(1,(S.day-s.tko.d0)/Math.max(1,s.tko.d-s.tko.d0));r=.2*noise+(Math.log(s.tko.px*(.96+.035*k))-s.lp)/(TPD*.5);} // pegada al precio de la OPA
-    else r=drift+(s.dist?2.5:1)*noise+J-(s.lp-s.lf)/(TPD*40);
+    if(s.tko){r=.4*noise+(Math.log(s.tko.h?tkoFair(s):s.tko.px*.98)-s.lp)/(TPD*.5);} // pegada al precio justo de la OPA
+    else r=drift+(s.dist?2.5:1)*noise+J-(s.lp-s.lf)/(TPD*MR.back);
     s.g=.02+.05*z*z+.93*s.g;
     s.x+=-s.x/(TPD*20)+.005*randn()-.002*z;
-    s.lp+=r; s.lf+=s.tko?r:drift+J+(s.lp-s.lf)/(TPD*60);
+    s.lp+=r; s.lf+=s.tko?r:drift+J+(s.lp-s.lf)/(TPD*MR.follow);
     const P=px(s);
     const v=Math.round(s.V0/TPD*um*(1+2.5*Math.abs(z)+(Math.abs(J)>.005?40:0))*(.5+rng())); // volumen: curva en U + reacción a movimientos grandes
     upd(s,P,v);
@@ -758,17 +779,19 @@ function endDay(){
     if(o.daily.length>HIST)o.daily.splice(0,o.daily.length-HIST);
   }
   if(!S.silent){
-    let c=Math.max(0,-S.cash)*MARGIN.rate/DPY;                             // intereses del préstamo y de los títulos prestados
+    let shortVal=0;for(const k in S.pos){const p=S.pos[k];if(p.q<0)shortVal+=-p.q*px(getObj(k))}
+    const free=S.cash-shortVal;                                              // el dinero de los cortos queda como garantía
+    let c=Math.max(0,-free)*loanRate()/DPY;                                  // intereses del préstamo y de los títulos prestados
     for(const k in S.pos){const p=S.pos[k];if(p.q<0){const s=getObj(k);c+=-p.q*px(s)*borrowFee(s)/DPY}}
     if(c>0){S.cash-=c;S.fin+=c}
-    if(S.cash>0){const g=S.cash*CASHRATE/DPY;S.cash+=g;S.intE+=g;S.yr.int+=g;}  // remuneración del efectivo
+    if(free>0){const g=free*cashRate()/DPY;S.cash+=g;S.intE+=g;S.yr.int+=g;}  // remuneración del efectivo libre
     const n=S.orders.filter(o=>o.tif==='day').length;
     if(n){S.orders=S.orders.filter(o=>o.tif!=='day');news('expired',{n},'wa');}
-    S.eqH.push({t:S.date,e:r2(equity()),i:r2(S.idx.c)}); if(S.eqH.length>3000)S.eqH.shift();
   }
-  const y0=new Date(S.date).getFullYear();
-  S.day++; S.date=nextBiz(S.date);
-  if(!S.silent&&new Date(S.date).getFullYear()!==y0)yearEnd(y0);
+  const y0=new Date(S.date).getFullYear(), nd=nextBiz(S.date);
+  if(!S.silent&&new Date(nd).getFullYear()!==y0)yearEnd(y0);                // impuestos antes de registrar el cierre del año
+  if(!S.silent){S.eqH.push({t:S.date,e:r2(equity()),i:r2(S.idx.c)}); if(S.eqH.length>3000)S.eqH.shift();}
+  S.day++; S.date=nd;
   startDay(); if(!S.silent)saveSoon();
 }
 function startDay(){
@@ -782,10 +805,10 @@ function startDay(){
     if(s.etf)continue;
     s.lp+=s.beta*gm+Math.sqrt((s.ss*s.ss+s.si*s.si)*TPD)*on*Math.sqrt(reg)*randt();
     s.sint=Math.min(.45,Math.max(.005,s.sint+(s.sint0-s.sint)*.02+randn()*.003));
-    if(s.tko&&S.day>=s.tko.d){
-      if(s.tko.fail){news('tkoFail',{name:s.name},'dn',true);s.lp=s.lf=Math.log(s.tko.pre*(.92+.12*rng()));s.tko=null;s.g+=4;}
-      else{delist(s,'tkoDone',s.tko.px);continue;}
-    }else if(s.dist&&S.day>=s.dist.d){delist(s,'bkDone',px(s)*.3);continue;}
+    if(s.tko&&s.tko.h&&rng()<s.tko.h){                                // el fracaso puede llegar cualquier día
+      news('tkoFail',{name:s.name},'dn',true);s.lp=s.lf=Math.log(s.tko.pre*(.92+.12*rng()));s.tko=null;s.g+=4;
+    }else if(s.tko&&S.day>=s.tko.d){delist(s,'tkoDone',s.tko.px);continue;}
+    else if(s.dist&&S.day>=s.dist.d){delist(s,'bkDone',px(s)*(.02+.08*rng()));continue;}   // en una quiebra apenas se recupera nada
     else if(!s.tko&&!s.dist){
       const cap=px(s)*s.shares/1e9;
       if(rng()<(cap<60?.06:.02)/DPY)takeover(s);
@@ -798,8 +821,9 @@ function startDay(){
     if(s.div>0&&!s.dist&&!s.tko&&q===(s.earn+10)%63){                     // fecha ex-dividendo
       const P=px(s), D=P*s.div/4; s.lp=Math.log(P-D); s.lf+=Math.log(1-s.div/4);
       const p=S.pos[s.sym];
-      if(p&&!S.silent){if(p.q>0){const net=p.q*D*(1-DIVTAX);S.cash+=net;S.divs+=net;news('divIn',{v:net,sym:s.sym},'up');}
-        else{const c=-p.q*D;S.cash-=c;S.divs-=c;news('divOut',{v:c,sym:s.sym},'dn');}}
+      if(p&&!S.silent){if(p.q>0){const gross=p.q*D,net=gross*(1-DIVTAX);S.cash+=net;S.divs+=net;S.taxPaid+=gross*DIVTAX;
+          S.yr.div=(S.yr.div||0)+gross;S.yr.wht=(S.yr.wht||0)+gross*DIVTAX;news('divIn',{v:net,sym:s.sym},'up');}
+        else{const c=-p.q*D;S.cash-=c;S.divsPaid=(S.divsPaid||0)+c;news('divOut',{v:c,sym:s.sym},'dn');}}
     }
     const P=px(s);
     if(!s.tko&&!s.dist&&(P>400||P<.5))split(s,P>400?4:.1);
@@ -807,16 +831,22 @@ function startDay(){
     capW+=P2*s.shares; divW+=P2*s.shares*s.div;
   }
   S.avgDiv=capW?divW/capW:.02;
-  S.etfF*=Math.exp((S.avgDiv-.0007)/DPY);                                  // el fondo reinvierte dividendos y cobra su comisión
+  S.etfF*=Math.exp((S.avgDiv-.0007)/DPY+randn()*.0002);                    // el fondo reinvierte dividendos y cobra su comisión; pequeño error de seguimiento
   const I=idxVal(); Object.assign(S.idx,{o:I,h:I,l:I,c:I,v:0,intra:[]});
   const e=etf(); if(e){const P=I/100*S.etfF;e.lp=e.lf=Math.log(P);e.o=e.h=e.l=P;e.v=0;e.intra=[];e.ring=[P];}
   if(!S.silent)runAuction('moo');
 }
 function takeover(s){
   const P=px(s), prem=.2+.25*rng(), bid=P*(1+prem);
-  s.tko={px:bid,pre:P,d0:S.day,d:S.day+20+pickI(26),fail:rng()<.15};
-  s.lp=s.lf=Math.log(bid*(.93+.03*rng()));
+  const len=20+pickI(26), pf=.15;                                   // 15 % de fracaso total durante la operación
+  s.tko={px:bid,pre:P,d0:S.day,d:S.day+len,h:1-Math.pow(1-pf,1/len)}; // h = riesgo de fracaso por sesión
+  s.lp=s.lf=Math.log(tkoFair(s));
   news('tko',{name:s.name,px:bid,prem},'up',true);
+}
+// precio justo de una acción en OPA: media ponderada entre la oferta (si sale) y el precio previo (si fracasa)
+function tkoFair(s){
+  const n=Math.max(0,s.tko.d-S.day), pf=1-Math.pow(1-s.tko.h,n);   // probabilidad de fracaso en lo que queda
+  return (1-pf)*s.tko.px*.995+pf*s.tko.pre;
 }
 function bankrupt(s){
   const r=-(.6+.25*rng()); s.lp=s.lf=Math.log(px(s)*(1+r)); s.dist={d:S.day+5}; s.g+=8;
@@ -851,13 +881,22 @@ function split(s,k){
   for(const o of S.orders)if(o.sym===s.sym){o.q=Math.max(1,Math.round(o.q*k));if(o.px)o.px=r2(o.px/k);}
   news('split',{sym:s.sym,k},'');
 }
+const taxBase=()=>S.yr.real+S.yr.int+(S.yr.div||0);                      // comisiones ya incluidas en cada operación; dividendos brutos
 function yearEnd(y){
-  const base=S.yr.real-S.yr.fees+S.yr.int;
-  if(base<=0){if(base<0){S.carry+=-base;news('taxLoss',{y,v:-base},'wa');}}
-  else{const net=Math.max(0,base-S.carry);S.carry=Math.max(0,S.carry-base);
-    let tax=0,lo=0;for(const [hi,r] of TAX){if(net>lo)tax+=(Math.min(net,hi)-lo)*r;lo=hi;}
-    if(tax>0){S.cash-=tax;S.taxPaid+=tax;news('tax',{y,base:net,tax},'dn');}}
-  S.yr={real:0,fees:0,int:0};
+  const base=taxBase(), wht=S.yr.wht||0;
+  S.carryL=(S.carryL||[]).filter(c=>y-c.y<=4);                              // las pérdidas se compensan durante 4 años
+  let tax=0,net=0;
+  if(base<0){S.carryL.push({y,v:-base});news('taxLoss',{y,v:-base},'wa');}
+  else if(base>0){let rest=base;for(const c of S.carryL){const u=Math.min(c.v,rest);c.v-=u;rest-=u;}   // primero las más antiguas
+    S.carryL=S.carryL.filter(c=>c.v>0);net=rest;
+    let lo=0;for(const [hi,r] of TAX){if(net>lo)tax+=(Math.min(net,hi)-lo)*r;lo=hi;}}
+  const due=tax-wht;                                                        // la retención de los dividendos es a cuenta
+  if(due>.005){S.cash-=due;S.taxPaid+=due;news('tax',{y,base:net,tax:due},'dn');}
+  else if(due<-.005){S.cash-=due;S.taxPaid+=due;news('taxRefund',{y,v:-due},'up');}   // se devuelve la retención sobrante
+  S.carry=S.carryL.reduce((a,c)=>a+c.v,0);
+  S.yr={real:0,fees:0,int:0,div:0,wht:0};
+  const b=[...S.eqH].reverse().find(e=>new Date(e.t).getFullYear()<y)||S.eqH[0];   // resumen del año frente al índice
+  if(b){const r=equity()/b.e-1,i=S.idx.c/b.i-1;news('yearSum',{y,r,i},cls(r-i),true);if(S.autoPause)S.speed=0;}
 }
 
 // ================== ÓRDENES ==================
@@ -883,17 +922,30 @@ function exec(side,s,q,price,force){
     const g=grossExp()-Math.abs(q0)*px(s)+Math.abs(nq)*price;
     if(g>(equity()-fee)*S.lev+1e-6)return {k:'e_bp',a:{bp:money(buyingPower()),lev:S.lev}};
   }
-  if(q0&&Math.sign(d)!==Math.sign(q0)){const c=Math.min(q,Math.abs(q0)),g=c*(price-p.avg)*Math.sign(q0);S.realized+=g;S.yr.real+=g;}
+  if(q0&&Math.sign(d)!==Math.sign(q0)){const c=Math.min(q,Math.abs(q0)),g=c*(price-p.avg)*Math.sign(q0)-fee*c/q;  // la comisión de venta reduce la ganancia
+    S.realized+=g;S.yr.real+=g;if(g<0&&q0>0)washAdd(s,-g,c);}
   if(nq===0)delete S.pos[s.sym];
   else{
-    if(!q0||Math.sign(nq)!==Math.sign(q0))p.avg=price;
-    else if(Math.abs(nq)>Math.abs(q0))p.avg=(p.avg*Math.abs(q0)+price*q)/Math.abs(nq);
+    const eff=price+Math.sign(d)*fee/q;                                     // la comisión de compra entra en el coste
+    if(!q0||Math.sign(nq)!==Math.sign(q0))p.avg=eff;
+    else if(Math.abs(nq)>Math.abs(q0))p.avg=(p.avg*Math.abs(q0)+eff*q)/Math.abs(nq);
     p.q=nq; S.pos[s.sym]=p;
+    if(d>0&&nq>0)washApply(s,p,Math.min(q,nq));                             // acciones compradas en largo
   }
-  S.cash-=d*price+fee; S.fees+=fee; S.yr.fees+=fee;
+  S.cash-=d*price+fee; S.fees+=fee;
   const w=side==='buy'?(q0<0?'cover':'buy'):(nq<0?'short':'sell');
   news('trade',{force:!!force,w,q,sym:s.sym,p:price,f:fee},force?'dn':'');
   return null;
+}
+// regla de los dos meses: una pérdida no computa si se recompran acciones del mismo valor en las 42 sesiones siguientes.
+// Se difiere la parte proporcional a las acciones recompradas, que pasa al coste de las nuevas y se aplicará al venderlas.
+// Si la recompra cae en el año siguiente, la pérdida ya restó el año anterior: se revierte en este, y el total sale igual.
+function washAdd(s,loss,c){S.wash??={};(S.wash[s.sym]??=[]).push({day:S.day,l:loss/c,q:c})}
+function washApply(s,p,n){
+  const L=(S.wash?.[s.sym]||[]).filter(w=>S.day-w.day<=42&&w.q>0); let amt=0;
+  for(const w of L){if(!n)break;const k=Math.min(n,w.q);amt+=k*w.l;w.q-=k;n-=k;}
+  const rest=L.filter(w=>w.q>0); if(rest.length)S.wash[s.sym]=rest; else if(S.wash)delete S.wash[s.sym];
+  if(amt>.005){S.yr.real+=amt;S.realized+=amt;p.avg+=amt/p.q;news('wash',{sym:s.sym,v:amt},'wa');}
 }
 const mark=(s,q)=>{const v=quote(s);return q>0?v.bid:v.ask};               // valoración al precio de cierre de la posición
 function grossExp(){let g=0;for(const k in S.pos)g+=Math.abs(S.pos[k].q)*px(getObj(k));return g}
@@ -948,7 +1000,7 @@ function place(side){
 
 // ================== ESTADÍSTICAS DE REALISMO ==================
 function stats(o){
-  const d=o.daily.slice(-253); if(d.length<40)return null;
+  const dAll=o.daily, d=dAll.slice(-253); if(d.length<40)return null;
   const ix=S.idx.daily.slice(-d.length);
   const r=[],ri=[];for(let i=1;i<d.length;i++){r.push(Math.log(d[i].c/d[i-1].c));ri.push(Math.log(ix[i].c/ix[i-1].c));}
   const n=r.length, mean=a=>a.reduce((x,y)=>x+y,0)/a.length, m=mean(r), mi=mean(ri);
@@ -956,12 +1008,19 @@ function stats(o){
   v/=n;m3/=n;m4/=n;
   const acf=a=>{const mm=mean(a);let num=0,den=0;for(let i=0;i<a.length;i++){den+=(a[i]-mm)**2;if(i)num+=(a[i]-mm)*(a[i-1]-mm)}return num/den};
   let pk=d[0].c,dd=0;for(const c of d){if(c.c>pk)pk=c.c;dd=Math.min(dd,c.c/pk-1)}
-  return {vol:Math.sqrt(v*252),ret:d[d.length-1].c/d[0].c-1,skew:m3/v**1.5,kurt:m4/v/v-3,acf:acf(r),acfa:acf(r.map(Math.abs)),beta:vi?cv/vi:1,dd,
+  // cociente de varianzas (Lo y MacKinlay, corregido del sesgo de muestra corta) con todo el histórico:
+  // ≈ 1 en un paseo aleatorio, < 1 si hay vuelta a la media
+  const r1=[];for(let i=1;i<dAll.length;i++)r1.push(Math.log(dAll[i].c/dAll[i-1].c));
+  const N=r1.length, m1=mean(r1), v1=r1.reduce((a,x)=>a+(x-m1)**2,0)/(N-1);
+  const vr=k=>{if(N<k*4)return null;let sc=0;for(let i=k;i<=N;i++){const x=Math.log(dAll[i].c/dAll[i-k].c)-k*m1;sc+=x*x}
+    return sc/(k*(N-k+1)*(1-k/N))/v1};
+  return {vr20:vr(20),vr60:vr(60),vol:Math.sqrt(v*252),ret:d[d.length-1].c/d[0].c-1,skew:m3/v**1.5,kurt:m4/v/v-3,acf:acf(r),acfa:acf(r.map(Math.abs)),beta:vi?cv/vi:1,dd,
           big:r.filter(x=>Math.abs(x)>4*Math.sqrt(v)).length};
 }
 function renderStats(){
   const o=getObj(sel), st=stats(o); if(!st){$('stats').textContent=t('noData');return;}
-  const vals=[pctA(st.vol),pct(st.ret),fmt(st.beta),fmt(st.kurt),fmt(st.skew),fmt(st.acf),fmt(st.acfa),st.big,pct(st.dd)];
+  const vr=v=>v===null?'—':fmt(v);
+  const vals=[pctA(st.vol),pct(st.ret),fmt(st.beta),fmt(st.kurt),fmt(st.skew),fmt(st.acf),fmt(st.acfa),vr(st.vr20),vr(st.vr60),st.big,pct(st.dd)];
   const H=t('stH'),L=t('stL'),R=t('stR');
   $('stats').innerHTML=`<table><tr><th>${H[0]}</th><th>${H[1]}</th><th>${H[2]}</th></tr>`+vals.map((v,i)=>`<tr><td>${L[i]}</td><td>${v}</td><td class="mu">${R[i]}</td></tr>`).join('')+'</table>';
 }
@@ -1048,7 +1107,10 @@ $('oBuy').onclick=()=>place('buy'); $('oSell').onclick=()=>place('sell');
 $('oMax').onclick=()=>{const s=getObj(sel);if(s===S.idx)return;const {ask}=quote(s),p=S.pos[s.sym],cover=p&&p.q<0?-p.q:0;
   let n=Math.max(0,Math.floor((buyingPower()-COM.min)/(ask*(1+COM.pct))));n=Math.floor(n*(1-impact(s,n)*1.2));$('oQty').value=cover+n;render(true)};
 $('hLev').innerHTML=MARGIN.levels.map(l=>`<option value="${l}">${l}×</option>`).join('');
-$('hLev').onchange=e=>{const l=+e.target.value;if(grossExp()>equity()*l+1e-6){say('wa','m_lev');e.target.value=S.lev;return}S.lev=l;render(true)};
+$('hLev').onchange=e=>{const l=+e.target.value,g=grossExp();
+  if(g>equity()*l+1e-6){say('wa','m_lev');e.target.value=S.lev;return}
+  if(l>S.lev&&g>0&&equity()<g/S.lev){say('wa','m_levLock');e.target.value=S.lev;return}   // no se puede subir con el margen en peligro
+  S.lev=l;render(true)};
 $('autoP').onchange=e=>{S.autoPause=e.target.checked};
 $('oQty').oninput=()=>render(true);
 $('bNew').onclick=()=>{$('ngSeed').value='';$('ng').hidden=false;S.speed=0;render(true);(document.querySelector('#ngScn input:checked')||document.querySelector('#ngScn input')).focus()};
@@ -1080,20 +1142,20 @@ let calCache={day:-1,dates:[]};
 function upcoming(){
   if(calCache.day!==S.day){const a=[S.date];for(let i=1;i<=42;i++)a.push(nextBiz(a[i-1]));calCache={day:S.day,dates:a}}
   const out=[];
-  for(let dd=0;dd<=42&&out.length<7;dd++){
+  for(let dd=0;dd<=42&&out.length<12;dd++){
     const d=S.day+dd;
     if(dd>0&&d%21===12)out.push({dd,k:'cpi',a:{cons:S.cpiCons},hm:'09:30'});
-    if(d%32===5&&(dd>0||S.minute<270))out.push({dd,k:'cb',a:{cons:S.cbCons},hm:'14:00'});
+    if(d%32===5&&(dd>0||S.cbDay!==S.day))out.push({dd,k:'cb',a:{cons:S.cbCons},hm:'14:00'});
     if(dd>0)for(const s of S.stocks){
       if(s.etf||s.dist)continue;const q=d%63;
-      if(s.tko){if(s.tko.d===d)out.push({dd,k:'tkoEnd',a:{sym:s.sym}});continue;}
+      if(s.tko)continue;                                                    // la fecha de cierre de la OPA no se anuncia
       if(q===s.earn)out.push({dd,k:'earn',a:{sym:s.sym}});
       if(s.div>0&&q===(s.earn+10)%63)out.push({dd,k:'exdiv',a:{sym:s.sym,d:px(s)*s.div/4}});
     }
   }
-  return out.slice(0,7).map(e=>({...e,date:calCache.dates[e.dd]}));
+  return out.slice(0,12).map(e=>({...e,date:calCache.dates[e.dd]}));
 }
-const badge=s=>s.halt?'halt':s.tko?'tko':s.dist?'dist':s.ipo!==undefined&&S.day-s.ipo<5?'ipo':'';
+const badge=s=>s.halt?'halt':s.tko?'tko':s.dist?'dist':s.rum?'rum':s.ipo!==undefined&&S.day-s.ipo<5?'ipo':'';
 let lastUI=0;
 function render(force){
   const now=performance.now(); if(!force&&now-lastUI<100){drawChart();return} lastUI=now;
@@ -1126,7 +1188,7 @@ function render(force){
     $('cName').innerHTML=o===S.idx?t('idxName'):`${o.sym}<span>${nm(o)}</span>`;
     $('cPx').textContent=fmt(last,last<10?3:2); $('cChg').innerHTML=`<span class="${cls(ch)}">${pct(ch)}</span>`;
     if(o===S.idx)$('cInfo').innerHTML=`<span>${t('idxNoTrade')}</span>`;
-    else{const extra=o.etf?t('etfInfo'):o.tko?t('tkoInfo',{px:o.tko.px,d:dstr(calDate(o.tko.d))}):o.dist?t('distInfo'):'';
+    else{const extra=o.etf?t('etfInfo'):o.tko?t('tkoInfo',{px:o.tko.px,a:dstr(calDate(Math.max(S.day+1,o.tko.d0+20))),b:dstr(calDate(o.tko.d0+45))}):o.dist?t('distInfo'):'';
       $('cInfo').innerHTML=t('info',{sec:secName(o.sec),beta:fmt(o.beta),vol:pctA(o.vol),div:pctA(o.etf?S.avgDiv:o.div),si:pctA(o.sint),v:fmt(o.v,0),extra});}
   }
   // orden
@@ -1138,7 +1200,7 @@ function render(force){
   let tv=0;
   $('pf').innerHTML=Object.entries(S.pos).map(([k,p])=>{const s=getObj(k);if(!s)return '';const m=mark(s,p.q),v=p.q*m,g=p.q*(m-p.avg);tv+=Math.abs(v);
     return `<tr data-s="${k}" style="cursor:pointer"><td><b>${k}</b>${p.q<0?`<span class="marca-sub corto">${t('short')}</span>`:''}</td><td>${p.q}</td><td>${fmt(p.avg)}</td><td>${fmt(v)}</td><td class="${cls(g)}">${fmt(g)}<br><small>${pct(g/Math.abs(p.q*p.avg))}</small></td></tr>`}).join('')||`<tr><td class="mu" colspan="5" style="font:400 13px var(--texto)">${t('pfEmpty')}</td></tr>`;
-  $('pfSum').innerHTML=[tv,S.realized,S.fees,S.divs,S.intE,S.fin,S.taxPaid,S.yr.real-S.yr.fees+S.yr.int].map((v,i)=>`<span>${t('sum')[i]}</span><b>${money(v)}</b>`).join('');
+  $('pfSum').innerHTML=[tv,S.realized,S.fees,S.divs,S.divsPaid||0,S.intE,S.fin,S.taxPaid,taxBase()].map((v,i)=>`<span>${t('sum')[i]}</span><b>${money(v)}</b>`).join('');
   const ol=o=>o.type==='lim'?`${t('oLim')} ${fmt(o.px)}`:o.type==='stop'?`${t('oStop')} ${fmt(o.px)}`:o.type==='moo'?t('oMoo'):t('oMoc');
   $('ords').innerHTML=S.orders.map(o=>`<div class="o"><span>${o.side==='buy'?`<span class="up">${t('oBuy')}</span>`:`<span class="dn">${t('oSell')}</span>`} ${o.q} ${o.sym} ${ol(o)}${o.tif==='day'?`, ${t('oDay')}`:''}</span><button data-c="${o.id}">${t('cancel')}</button></div>`).join('')||`<span class="mu" style="font-size:13px">${t('ordsEmpty')}</span>`;
   const ev=upcoming(), ds=d=>new Date(d).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
@@ -1221,7 +1283,9 @@ function startGame(scn,seed,then){
 function migrate(){                                                         // partidas guardadas con versiones anteriores
   S.lev??=1;S.realized??=0;S.fin??=0;S.tilt??={m:0,s:{}};S.queue??=[];S.story??=null;S.crash??=0;S.rate??=3;S.infl??=2.4;S.cbCons??='hold';S.cpiCons??=2.4;
   S.yr??={real:0,fees:0,int:0};S.carry??=0;S.taxPaid??=0;S.intE??=0;S.autoPause??=true;S.etfF??=1;S.ipoUsed??=[];S.d0??=S.day;S.scn??='normal';S.seed??=newSeed();
-  S.m.pend??=0;S.sp??={};S.avgDiv??=.025;
+  S.m.pend??=0;S.sp??={};S.avgDiv??=.025;S.wash??={};S.divsPaid??=0;
+  S.carryL??=(S.carry?[{y:new Date(S.date).getFullYear()-1,v:S.carry}]:[]);
+  for(const s of S.stocks)if(s.tko&&s.tko.h===undefined){s.tko.h=1-Math.pow(.85,1/Math.max(1,s.tko.d-S.day));delete s.tko.fail;}
   RS=S.rs??hashSeed(S.seed);
   for(const k in S.pos){const p=S.pos[k];if(p.avg===undefined){p.avg=p.cost/p.q;delete p.cost}}
   for(const o of S.orders)o.tif??='gtc';
@@ -1229,6 +1293,7 @@ function migrate(){                                                         // p
   if(S.idx.daily.length>HIST)S.idx.daily.splice(0,S.idx.daily.length-HIST);
   if(!etf()){const e=mkETF();e.daily=S.idx.daily.map(d=>({o:r4(d.o/100),h:r4(d.h/100),l:r4(d.l/100),c:r4(d.c/100),v:0,t:d.t}));e.pc=S.idx.pc/100;S.stocks.push(e);}
   S.eqH??=[{t:S.date,e:r2(equity()),i:r2(S.idx.c)}];
+  etf().spb=Math.max(etf().spb,3);
 }
 let seen=false;try{seen=!!localStorage.getItem('corro.tour')}catch(_){}
 try{S=JSON.parse(localStorage.getItem(KEY));if(S){S.speed=0;S.silent=false}}catch(e){S=null}

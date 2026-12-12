@@ -16,7 +16,7 @@ Abre `index.html` en cualquier navegador moderno. No hace falta instalar nada ni
 - **Noticias que agitan el mercado**: rumores que se confirman o se desmienten, reacciones graduales o exageradas, contagio sectorial, estrangulamientos de cortos y crisis que se desarrollan durante días con desenlaces distintos.
 - **Calendario con consenso**: resultados, dividendos, datos de inflación y reuniones del banco central. Solo mueve la bolsa lo que sorprende.
 - **Vida corporativa**: OPAs (que pueden fracasar), quiebras, salidas a bolsa y splits.
-- **Operativa real**: horquilla, comisiones, impacto de las órdenes grandes, órdenes limitadas, stop y de subasta de apertura y cierre, validez de un día, cortos con coste de préstamo, apalancamiento hasta 5× con llamadas de margen, intereses del efectivo e impuestos anuales con la normativa española.
+- **Operativa real**: horquilla, comisiones, impacto de las órdenes grandes, órdenes limitadas, stop y de subasta de apertura y cierre, validez de un día, cortos con coste de préstamo, apalancamiento hasta 5× con llamadas de margen, intereses ligados al tipo del banco central e impuestos anuales con la normativa española (regla de los dos meses, compensación de pérdidas durante 4 años y retención de dividendos a cuenta).
 - **Fondo indexado** que replica el índice y reinvierte dividendos, y vista **Tu cuenta** para compararte con el índice.
 - **Escenarios** (mercado normal, lunes negro, crisis financiera, burbuja tecnológica) y **semillas**: con la misma semilla, el mercado evoluciona igual para todos.
 - Español e inglés.
