@@ -57,7 +57,8 @@ header{display:grid;grid-template-columns:auto auto 1fr auto;align-items:end;gap
 #bNew{background:transparent;color:var(--gris)}
 
 /* ---------- cuerpo ---------- */
-main{flex:1;display:grid;grid-template-columns:380px 1fr minmax(320px,370px);min-height:0}
+main{flex:1;display:grid;grid-template-columns:380px 1fr minmax(320px,370px);grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
+main>*{min-height:0}
 .zona{padding:16px 20px;overflow:auto;min-height:0}
 h2{font:600 19px/1.1 var(--cond);margin:0 0 10px;letter-spacing:.01em}
 h2 .mu{font:400 13px var(--texto);margin-left:8px}
@@ -83,7 +84,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 .marca-sub{display:inline-block;font:600 12px/1 var(--texto);padding:2px 5px;border-radius:2px;margin-left:6px;vertical-align:2px;color:var(--pizarra);background:var(--laton)}
 .marca-sub.corto{background:var(--baja)}
 
-#centro{display:flex;flex-direction:column;gap:0;padding:0;min-width:0}
+#centro{display:flex;flex-direction:column;gap:0;padding:0;min-width:0;overflow-y:auto}
 #chartBox{flex:1;display:flex;flex-direction:column;min-height:320px;padding:16px 20px 8px}
 .titulo{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 #cName{font:700 30px/1 var(--cond)}
@@ -117,7 +118,12 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 
 #lado{background:var(--hondo);border-left:1px solid var(--raya);display:flex;flex-direction:column;padding:0}
 #lado section{padding:16px 20px;border-bottom:1px solid var(--raya)}
-#lado section:last-child{flex:1;overflow:auto;border:0}
+#lado section:last-child{flex:1;min-height:140px;overflow:auto;border:0}
+/* cada panel de la columna derecha tiene su propio scroll: la columna nunca crece */
+#lado section{flex:none}
+#pfSec{max-height:31%;overflow:auto}
+#lado section:has(#ords){max-height:15%;overflow:auto}
+#calSec{max-height:27%;overflow:auto}
 #pf td{font-size:13px}
 #pf td[colspan]{white-space:normal;padding-top:4px}
 #pf td:first-child{font:700 16px var(--cond)}
@@ -138,7 +144,10 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
   main{display:block}
   .zona{overflow:visible}
   .bajo{grid-template-columns:1fr}.bajo>.zona+.zona{border-left:0;border-top:1px solid var(--raya)}
-  #lado{border-left:0}
+  #lado{border-left:0;overflow:visible}
+  main{overflow:visible}#centro{overflow:visible}
+  #pfSec{max-height:460px}#lado section:has(#ords){max-height:260px}#calSec{max-height:none}
+  #lado section:last-child{flex:none}#news{max-height:420px;overflow:auto}
   #chartBox{min-height:420px}
 }
 @media (max-width:600px){header{grid-template-columns:1fr 1fr;padding:14px 16px}.marca{grid-column:1/-1}.cuenta{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}body{overflow-x:hidden}.titulo>div:first-child{flex-basis:100%}#wl td:nth-child(4),#pizarra th:nth-child(4){display:none}.dato.grande{font-size:26px}
@@ -173,7 +182,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gris);cursor:pointer}
 .chk input{accent-color:var(--laton);width:16px;height:16px;margin:0}
 #hSeed{font-size:12px;color:var(--gris);user-select:all}
-#lado{overflow:auto}
+#lado{overflow:hidden}
 #cal .ev{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:4px 0;font-size:13px;line-height:1.35}
 #cal .t{color:var(--gris);font-size:12px}
 #loading{position:fixed;inset:0;z-index:70;background:var(--tapete);display:flex;align-items:center;justify-content:center;font:600 28px var(--cond);color:var(--tiza)}
