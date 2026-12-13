@@ -1908,13 +1908,13 @@ function actSay(h){
   const b=$('actv'),d=document.createElement('div');d.className='act';d.innerHTML=h;b.append(d);
   while(b.children.length>3)b.firstChild.remove();setTimeout(()=>d.remove(),6000);
 }
-let onPrev=null;                                                  // quién estaba conectado en el pulso anterior y qué votaba
+let onPrev=null;                                                  // quién estaba conectado en el pulso anterior (por id: el nick puede cambiar) y qué votaba
 function presence(L){
-  const now=new Map((L||[]).map(x=>[x.n,x.vel]));
+  const now=new Map((L||[]).map(x=>[x.id,x]));
   if(onPrev){
-    for(const [n,v] of now)if(!onPrev.has(n))actSay(t('actIn',esc(n)));
-      else if(onPrev.get(n)!==v){actSay(t('actVel',{n:esc(n),v:esc(velLbl(v))}));if(!miVel)notify(t('ntVel',{n,v:velLbl(v)}),'vel')}
-    for(const n of onPrev.keys())if(!now.has(n))actSay(t('actOut',esc(n)));
+    for(const [id,{n,vel}] of now)if(!onPrev.has(id))actSay(t('actIn',esc(n)));
+      else if(onPrev.get(id).vel!==vel){actSay(t('actVel',{n:esc(n),v:esc(velLbl(vel))}));if(!miVel)notify(t('ntVel',{n,v:velLbl(vel)}),'vel')}
+    for(const [id,{n}] of onPrev)if(!now.has(id))actSay(t('actOut',esc(n)));
   }
   onPrev=now;
 }

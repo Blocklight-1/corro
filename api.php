@@ -176,7 +176,7 @@ case 'pulso':
     }
     $conectados = [];                                   // quién más está y qué velocidad vota
     foreach ($pres as $k => $x) if ($k !== $uid && time() - $x['t'] <= EN_LINEA && !($sala['personas'][$k]['vetado'] ?? true))
-        $conectados[] = ['n' => nombre_de($sala, (string)$k), 'vel' => $x['vel'] ?? 0];
+        $conectados[] = ['id' => (string)$k, 'n' => nombre_de($sala, (string)$k), 'vel' => $x['vel'] ?? 0];
     salir(200, ['partida' => $part, 'ahora' => ms(), 'conectados' => $conectados, 'msg' => $msgs ? end($msgs)['id'] : 0, 'yo' => yo_publico($sala, $uid),
                 'aj' => $aj, 'gente' => gente($sala), 'votos' => $pend, 'votosOk' => $aprobadas, 'men' => $men, 'notas' => $aj['notas'] ? leer("$dir/notas.php") : []]);
 
