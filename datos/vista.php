@@ -48,6 +48,8 @@ button:hover{filter:brightness(1.08)}
 .ok{color:var(--sube);margin:0 0 14px}
 .cambio{display:block;text-align:center;margin-top:18px;color:var(--gris)}
 .cambio:hover{color:var(--tiza)}
+.partidas{margin-bottom:22px}.partidas form{margin:0}.partidas button{margin-top:8px;text-align:left;display:flex;justify-content:space-between;gap:12px}
+.partidas small{font-weight:400;opacity:.75}
 .ojo{position:relative;display:block}
 .ojo input{padding-right:44px}
 .ojoBtn{position:absolute;right:2px;top:2px;bottom:2px;width:40px;margin:0;padding:0;background:transparent;color:var(--gris);display:grid;place-items:center}

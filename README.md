@@ -33,14 +33,14 @@ Abre `index.html` en cualquier navegador moderno. No hace falta instalar nada ni
 
 En la rama `cooperativa`, el juego se sirve desde un hosting con PHP 8 y varias personas juegan la misma partida:
 
-- **Partidas con nombre y temática** (uno de los escenarios y una descripción). Para crear una hace falta el código Dev; quien la crea es su admin.
-- **Para entrar** hay que saber el nombre de la partida y tener usuario en ella. El admin añade a cada persona, puede vetarla y le da permisos: *jugar* (avanzar el tiempo), *operar*, *reiniciar* y *gestionar*. Cada navegador recuerda la sesión un año.
+- **Cuentas**: cada persona se registra con un código de invitación de un solo uso que crea el Dev, entra con su usuario y contraseña y elige en «Mis partidas». Cada navegador recuerda la sesión un año.
+- **Partidas con nombre y temática** (uno de los escenarios y una descripción). Las crean las cuentas que el Dev autoriza; quien la crea es su admin. El admin añade a cada persona por su usuario o comparte un código de unión, puede vetarla y le da permisos: *jugar* (avanzar el tiempo), *operar*, *reiniciar* y *gestionar*.
 - **Turnos**: quien tiene el tiempo en marcha tiene el turno; los demás ven la partida actualizarse sola, pero no pueden jugar ni operar hasta que pare.
 - **Ventana «Sala»**: mensajes entre jugadores, diario de sesiones (quién jugó, cuándo y con qué resultado), resultado de las operaciones de cada uno, personas y permisos, copias de seguridad comprimidas (una al día durante 7 días y una antes de cada reinicio) y cambio de contraseña. El historial de operaciones indica quién hizo cada una.
-
-Para instalarlo: copia `datos/config.example.php` como `datos/config.php` y rellena `SECRETO`, `DEV_CODIGO` (para crear partidas), `DEV_ACCESO` y `DEV_PANEL` (los dos códigos del panel Dev, en `?dev`); guarda los datos del FTP en `%USERPROFILE%\_netrc` y ejecuta `.\subir.ps1`, que lo sube a `public/corro/` sin tocar las partidas guardadas.
 - **Ajustes de la partida** (Sala > Ajustes, para quien tiene *gestionar*): el admin activa o desactiva el resumen al entrar, la votación de operaciones grandes (desde un importe, y opcionalmente al subir el apalancamiento), los avisos de precio, las notas en los valores, las carteras individuales con clasificación, los retos (patrimonio objetivo, no bajar de un porcentaje, diversificar, ganar al índice), el registro de acciones de admin y gestores, el aviso en el título de la pestaña y las menciones con @.
-- **Panel Dev**: además de restablecer contraseñas, vetar, cambiar el admin y borrar, descarga cualquier partida (se puede cargar con «Cargar partida») y muestra las últimas acciones de admin y Dev. Lo que hace el Dev queda siempre en el registro de la partida.
+- **Panel Dev**: crea y anula invitaciones; restablece contraseñas, bloquea cuentas y decide cuáles crean partidas; en cada partida veta, cambia el admin, borra o la descarga (se puede cargar con «Cargar partida») y muestra las últimas acciones de admin y Dev. Lo que hace el Dev queda siempre en el registro de la partida.
+
+Para instalarlo: copia `datos/config.example.php` como `datos/config.php` y rellena `SECRETO`, `DEV_ACCESO` y `DEV_PANEL` (los dos códigos del panel Dev, en `?dev`); guarda los datos del FTP en `%USERPROFILE%\_netrc` y ejecuta `.\subir.ps1`, que lo sube a `public/corro/` sin tocar las partidas guardadas.
 
 ## Licencia
 

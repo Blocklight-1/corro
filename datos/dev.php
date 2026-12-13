@@ -1,5 +1,5 @@
 <?php
-// Panel Dev (index.php?dev): todas las partidas y sus personas, para dar soporte.
+// Panel Dev (index.php?dev): invitaciones, cuentas y todas las partidas, para dar soporte.
 // Para entrar hacen falta los dos códigos del panel (DEV_ACCESO y DEV_PANEL); la sesión dura 2 horas.
 // Las contraseñas no se pueden ver (se guardan cifradas sin vuelta atrás): el Dev las restablece.
 declare(strict_types=1);
@@ -49,6 +49,26 @@ if (!es_dev()) {
 $csrf = firma('csrf.' . $_COOKIE[COOKIE_DEV]);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($csrf, $campo('csrf'))) $volver('token');
+    // invitaciones y cuentas
+    $cid = $campo('cuenta');
+    switch ($campo('accion')) {
+    case 'invitar':
+        editar(F_INVITACIONES, function (array &$i) { $i[codigo_nuevo()] = ['t' => time(), 'usada' => null]; });
+        $volver('invitacion');
+    case 'anular':
+        editar(F_INVITACIONES, function (array &$i) use ($campo) { if (!($i[$campo('codigo')]['usada'] ?? true)) unset($i[$campo('codigo')]); });
+        $volver('anulada');
+    case 'cclave':
+        if (strlen($_POST['clave'] ?? '') < 8) $volver('corta');
+        editar_cuenta($cid, function (array &$c) { $c['hash'] = password_hash((string)$_POST['clave'], PASSWORD_DEFAULT); $c['ver']++; });   // cierra sus sesiones
+        $volver('clave');
+    case 'bloquear':
+        editar_cuenta($cid, function (array &$c) { $c['bloqueada'] = !$c['bloqueada']; $c['ver']++; });
+        $volver('bloqueo');
+    case 'crear':
+        editar_cuenta($cid, function (array &$c) { $c['crear'] = !$c['crear']; });
+        $volver('crear');
+    }
     $sid = $campo('sala'); $uid = $campo('persona'); $s = sala($sid);
     if (!$s) $volver('nosala');
     $existe = isset($s['personas'][$uid]);
@@ -64,21 +84,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Content-Disposition: attachment; filename="corro-' . preg_replace('/[^a-z0-9]+/', '-', minus($s['nombre'])) . '-' . date('Ymd-His') . '.json"');
         echo '{"app":"corro","v":1,"saved":"' . date('c') . '","state":' . $estado . '}';
         exit;
-    case 'clave':
-        if (!$existe) $volver('nopersona', $sid);
-        if (strlen($_POST['clave'] ?? '') < 8) $volver('corta', $sid);
-        editar_sala($sid, function (array &$x) use ($uid) {
-            $x['personas'][$uid]['hash'] = password_hash((string)$_POST['clave'], PASSWORD_DEFAULT);
-            $x['personas'][$uid]['ver']++;                       // cierra sus sesiones abiertas
-        });
-        registrar($sid, $s, 'Dev', 'restablecer', $quien, true);
-        $volver('clave', $sid);
     case 'vetar':
         if (!$existe) $volver('nopersona', $sid);
-        editar_sala($sid, function (array &$x) use ($uid) {
-            $x['personas'][$uid]['vetado'] = !$x['personas'][$uid]['vetado'];
-            $x['personas'][$uid]['ver']++;
-        });
+        editar_sala($sid, function (array &$x) use ($uid) { $x['personas'][$uid]['vetado'] = !$x['personas'][$uid]['vetado']; });
         registrar($sid, $s, 'Dev', $s['personas'][$uid]['vetado'] ? 'readmision' : 'veto', $quien, true);
         $volver('veto', $sid);
     case 'admin':
@@ -96,13 +104,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // ---------- datos de todas las partidas ----------
-$MSG = ['clave' => ['ok', 'Contraseña restablecida. Sus sesiones abiertas se han cerrado.'], 'veto' => ['ok', 'Hecho: vetado o readmitido.'],
+$MSG = ['clave' => ['ok', 'Contraseña restablecida. Sus sesiones abiertas se han cerrado.'], 'invitacion' => ['ok', 'Invitación creada: está arriba en la lista.'],
+        'anulada' => ['ok', 'Invitación anulada.'], 'bloqueo' => ['ok', 'Hecho: cuenta bloqueada o desbloqueada.'], 'crear' => ['ok', 'Hecho: ya puede o ya no puede crear partidas.'], 'veto' => ['ok', 'Hecho: vetado o readmitido.'],
         'admin' => ['ok', 'Admin cambiado.'], 'borrada' => ['ok', 'Partida borrada.'], 'corta' => ['error', 'La contraseña debe tener al menos 8 caracteres.'],
         'confirmar' => ['error', 'Para borrar, escribe el nombre exacto de la partida.'], 'token' => ['error', 'El formulario ha caducado. Prueba otra vez.'],
         'nosala' => ['error', 'Esa partida ya no existe.'], 'nopersona' => ['error', 'Esa persona ya no existe.'],
         'vacia' => ['error', 'Esa partida todavía no tiene nada guardado.']];
 $ACCION = ['alta' => 'Da de alta a', 'permisos' => 'Cambia los permisos de', 'veto' => 'Veta a', 'readmision' => 'Readmite a', 'restablecer' => 'Pone contraseña nueva a',
-           'restaurar' => 'Recupera la copia', 'reinicio' => 'Empieza otra partida', 'ajustes' => 'Cambia los ajustes:', 'admin' => 'Hace admin a', 'descarga' => 'Descarga la partida'];
+           'restaurar' => 'Recupera la copia', 'union' => 'Pone código de unión con permisos:', 'unionNo' => 'Quita el código de unión', 'unido' => 'Se une con el código', 'reinicio' => 'Empieza otra partida', 'ajustes' => 'Cambia los ajustes:', 'admin' => 'Hace admin a', 'descarga' => 'Descarga la partida'];
 $AJN = ['resumen' => 'resumen al entrar', 'votos' => 'votaciones', 'votoMin' => 'importe de las votaciones', 'votoLev' => 'votar el apalancamiento', 'avisos' => 'avisos de precio',
         'notas' => 'notas', 'carteras' => 'carteras individuales', 'retos' => 'retos', 'listaRetos' => 'lista de retos', 'registro' => 'registro', 'pestana' => 'aviso en la pestaña', 'menciones' => 'menciones'];
 $fecha = fn($t) => $t ? date('d/m/Y H:i', (int)$t) : '—';
@@ -124,7 +133,10 @@ foreach (leer(DIR_SALAS . '/indice.php') as $sid) {
                 'copias' => count($copias), 'kb' => round($kb / 1024)];
 }
 usort($salas, fn($a, $b) => ($b['meta']['t'] ?? $b['s']['creada']) <=> ($a['meta']['t'] ?? $a['s']['creada']));
-$personas = array_sum(array_map(fn($x) => count($x['s']['personas']), $salas));
+$cuentas = cuentas();
+$invitaciones = array_reverse(leer(F_INVITACIONES), true);
+$enSalas = [];                                           // cuenta -> nombres de sus partidas
+foreach ($salas as $x) foreach ($x['s']['personas'] as $k => $p) $enSalas[(string)$k][] = $x['s']['nombre'] . ($p['vetado'] ? ' (vetado)' : '');
 $token = '<input type="hidden" name="csrf" value="' . h($csrf) . '">';
 $m = $MSG[(string)($_GET['m'] ?? '')] ?? null;
 
@@ -134,8 +146,51 @@ cabeza(false, '1100px', 'Corro · Panel Dev'); ?>
     <form method="get" action="./"><input type="hidden" name="dev" value=""><input type="hidden" name="salir" value=""><button class="peq sec">Salir del panel</button></form>
   </div>
   <?php if ($m): ?><p class="<?= $m[0] ?>" role="status"><?= h($m[1]) ?></p><?php endif ?>
-  <div class="cifras"><span><b><?= count($salas) ?></b> partidas</span><span><b><?= $personas ?></b> personas</span>
+  <div class="cifras"><span><b><?= count($salas) ?></b> partidas</span><span><b><?= count($cuentas) ?></b> cuentas</span>
     <span>Las contraseñas no se pueden ver: están cifradas sin vuelta atrás. Si alguien la olvida, ponle una nueva y dísela.</span></div>
+
+  <h2>Invitaciones</h2>
+  <p class="mu">Cada código sirve para crear una sola cuenta en «Tengo una invitación».</p>
+  <form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="invitar"><button class="peq">Crear invitación</button></form>
+  <?php if ($invitaciones): ?>
+  <table>
+    <thead><tr><th>Código</th><th>Creada</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+<?php foreach ($invitaciones as $cod => $i): $cod = (string)$cod; ?>
+      <tr><td><b><?= h($cod) ?></b></td><td class="mu"><?= $fecha($i['t']) ?></td>
+        <td><?= $i['usada'] ? 'Usada por <b>' . h($cuentas[$i['usada']]['nombre'] ?? '?') . '</b> el ' . $fecha($i['tu'] ?? null) : '<span class="wa">Libre</span>' ?></td>
+        <td><?php if (!$i['usada']): ?><form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="anular"><input type="hidden" name="codigo" value="<?= h($cod) ?>"><button class="peq sec">Anular</button></form><?php endif ?></td></tr>
+<?php endforeach ?>
+    </tbody>
+  </table>
+  <?php endif ?>
+
+  <h2>Cuentas</h2>
+  <?php if ($cuentas): ?>
+  <table>
+    <thead><tr><th>Usuario</th><th>Alta</th><th>Partidas</th><th>Nueva contraseña</th><th>Acciones</th></tr></thead>
+    <tbody>
+<?php foreach ($cuentas as $cid => $c): $cid = (string)$cid; ?>
+      <tr>
+        <td><b><?= h($c['nombre']) ?></b><?= $c['crear'] ? ' <span class="wa">crea partidas</span>' : '' ?><?= $c['bloqueada'] ? ' <span class="dn">bloqueada</span>' : '' ?></td>
+        <td class="mu"><?= $fecha($c['alta']) ?></td>
+        <td class="mu"><?= h(implode(', ', $enSalas[$cid] ?? []) ?: '—') ?></td>
+        <td><form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="cclave"><input type="hidden" name="cuenta" value="<?= h($cid) ?>">
+          <?= campo_clave('c-' . $cid, 'clave', 'minlength="8" required autocomplete="new-password" aria-label="Nueva contraseña para ' . h($c['nombre']) . '" placeholder="Mín. 8"', false) ?>
+          <button class="peq">Poner</button></form></td>
+        <td><div class="acciones">
+          <form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="crear"><input type="hidden" name="cuenta" value="<?= h($cid) ?>">
+            <button class="peq sec"><?= $c['crear'] ? 'Quitar crear partidas' : 'Dejar crear partidas' ?></button></form>
+          <form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="bloquear"><input type="hidden" name="cuenta" value="<?= h($cid) ?>">
+            <button class="peq <?= $c['bloqueada'] ? 'sec' : 'peligro' ?>"><?= $c['bloqueada'] ? 'Desbloquear' : 'Bloquear' ?></button></form>
+        </div></td>
+      </tr>
+<?php endforeach ?>
+    </tbody>
+  </table>
+  <?php else: ?><p>Todavía no hay cuentas: crea una invitación y regístrate con ella.</p><?php endif ?>
+
+  <h2>Partidas</h2>
 
 <?php foreach ($salas as $x): $s = $x['s']; $sid = $x['id']; ?>
   <details id="s-<?= h($sid) ?>"<?= count($salas) === 1 ? ' open' : '' ?>>
@@ -156,7 +211,7 @@ cabeza(false, '1100px', 'Corro · Panel Dev'); ?>
       <span>Ocupa: <?= $x['kb'] ?> kB</span>
     </div>
     <table>
-      <thead><tr><th>Persona</th><th>Permisos</th><th>Alta</th><th>Última conexión</th><th>Nueva contraseña</th><th>Acciones</th></tr></thead>
+      <thead><tr><th>Persona</th><th>Permisos</th><th>En la partida desde</th><th>Última conexión</th><th>Acciones</th></tr></thead>
       <tbody>
 <?php foreach ($s['personas'] as $uid => $p): $uid = (string)$uid; $adm = $s['admin'] === $uid; ?>
         <tr>
@@ -164,12 +219,6 @@ cabeza(false, '1100px', 'Corro · Panel Dev'); ?>
           <td class="mu"><?= $adm ? 'Todos' : (implode(', ', array_map(fn($k) => $PERM[$k], $p['permisos'])) ?: 'Ninguno (solo mirar)') ?></td>
           <td class="mu"><?= $fecha($p['alta']) ?></td>
           <td class="mu"><?= $fecha($x['visto'][$uid]['t'] ?? null) ?></td>
-          <td>
-            <form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="clave">
-              <input type="hidden" name="sala" value="<?= h($sid) ?>"><input type="hidden" name="persona" value="<?= h($uid) ?>">
-              <?= campo_clave('c-' . $uid, 'clave', 'minlength="8" required autocomplete="new-password" aria-label="Nueva contraseña para ' . h($p['nombre']) . '" placeholder="Mín. 8"', false) ?>
-              <button class="peq">Poner</button></form>
-          </td>
           <td><div class="acciones">
             <form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="vetar">
               <input type="hidden" name="sala" value="<?= h($sid) ?>"><input type="hidden" name="persona" value="<?= h($uid) ?>">

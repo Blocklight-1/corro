@@ -548,17 +548,20 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  resNote:'Suma de las operaciones cerradas por cada uno, con comisiones. Lo que ocurre solo (liquidaciones por margen, pagos de OPA) no cuenta para nadie.',
  perm:{jugar:'Jugar',operar:'Operar',reiniciar:'Reiniciar',gestionar:'Gestionar'},
  permV:{jugar:'avanzar el tiempo',operar:'comprar ni vender',reiniciar:'empezar otra partida ni cargar una',gestionar:'gestionar a las personas'},
- perH:'Persona',perAdmin:'admin',perVetado:'vetado',perVetar:'Vetar',perReadmitir:'Readmitir',perClave:'Nueva contraseña',
- perClavePrompt:a=>`Nueva contraseña para ${a} (mín. 8)`,perGuardar:'Guardar',ojoVer:'Mostrar contraseña',ojoOcultar:'Ocultar contraseña',perVetarConfirm:a=>`¿Vetar a ${a}? Perderá el acceso a la partida al momento.`,
- perAdd:'Añadir a una persona',perNombre:'Usuario',perClaveNueva:'Contraseña (mín. 8)',perAddBtn:'Añadir',perOk:'Hecho',
- perNote:'Jugar: avanzar el tiempo. Operar: comprar, vender, órdenes y apalancamiento. Reiniciar: empezar otra partida, cargar un archivo o recuperar una copia. Gestionar: añadir y vetar personas y cambiar sus permisos; solo el admin puede darlo. A cada persona dale el nombre de la partida, su usuario y su contraseña.',
- err:{voto:'Esa propuesta ya no está abierta.',datos:'Datos no válidos.',texto:'El texto es demasiado largo.',nombre:'El usuario debe tener de 2 a 24 letras, números o espacios.',clave:'La contraseña debe tener al menos 8 caracteres.',existe:'Ya hay una persona con ese nombre.',permiso:'No tienes permiso para hacer eso.',actual:'La contraseña actual no es correcta.'},
+ perH:'Persona',perAdmin:'admin',perVetado:'vetado',perVetar:'Vetar',perReadmitir:'Readmitir',
+ perGuardar:'Guardar',ojoVer:'Mostrar contraseña',ojoOcultar:'Ocultar contraseña',perVetarConfirm:a=>`¿Vetar a ${a}? Perderá el acceso a la partida al momento.`,
+ perAdd:'Añadir a una persona',perNombre:'Usuario',perAddBtn:'Añadir',perOk:'Hecho',
+ perNote:'Jugar: avanzar el tiempo. Operar: comprar, vender, órdenes y apalancamiento. Reiniciar: empezar otra partida, cargar un archivo o recuperar una copia. Gestionar: añadir y vetar personas y cambiar sus permisos; solo el admin puede darlo. Para añadir a alguien, escribe el usuario de su cuenta de Corro.',
+ unT:'Código para unirse',unSi:a=>`Código: <b>${a}</b>. Quien lo escriba en «Mis partidas» entra con los permisos marcados.`,unNo:'No hay código: solo entra quien añadas tú.',
+ unCrear:'Crear código',unOtro:'Cambiar código',unGuardar:'Guardar permisos',unQuitar:'Quitar código',
+ cuCambiar:'Cambiar de partida',cuCambiarP:'Vuelve a «Mis partidas» sin salir de tu cuenta.',
+ err:{cuenta:'No hay ninguna cuenta con ese usuario.',voto:'Esa propuesta ya no está abierta.',datos:'Datos no válidos.',texto:'El texto es demasiado largo.',nombre:'El usuario debe tener de 2 a 24 letras, números o espacios.',clave:'La contraseña debe tener al menos 8 caracteres.',existe:'Esa persona ya está en la partida.',permiso:'No tienes permiso para hacer eso.',actual:'La contraseña actual no es correcta.'},
  errGen:'No se ha podido hacer. Prueba otra vez.',
  cpH:['Guardada','Tipo','En la partida','Patrimonio','Tamaño',''],cpDia:'Diaria',cpAntes:'Antes de reiniciar',cpRestaurar:'Recuperar',cpEmpty:'Todavía no hay copias.',cpOk:'Copia recuperada',
  cpConfirm:'¿Recuperar esta copia? Sustituye a la partida actual para todos, aunque antes se guarda una copia de ella.',
  cpNote:'Cada día se guarda una copia comprimida (se conservan las de los últimos 7 días) y otra cada vez que alguien empieza otra partida o recupera una copia (las 5 últimas).',
  cuT:'Cambiar mi contraseña',cuActual:'Contraseña actual',cuNueva:'Contraseña nueva (mín. 8)',cuBtn:'Cambiar',cuOk:'Contraseña cambiada. Las demás sesiones abiertas con tu usuario se han cerrado.',
- cuSalir:'Salir de la partida',cuSalirP:'Para entrar en otra partida, sal de esta.',trWho:'Quién',m_saved:'Partida descargada',
+ cuSalir:'Salir de la cuenta',trWho:'Quién',m_saved:'Partida descargada',
  noteMark:'nota',noteT:'Nota:',noteEdit:'Editar nota',noteAdd:'Añadir nota',notePh:'Nota para todos sobre este valor (vacía para borrarla)',
  alT:'Avisar si',alOpAria:'Condición del aviso',alUp:'sube a',alDn:'baja a',alPxAria:'Precio del aviso',alAdd:'Avisar',alOk:'Aviso guardado',alYa:'El precio ya está ahí: elige otro nivel',
  alItem:a=>`Aviso si ${a.op==='up'?'sube a':'baja a'} ${fmt(a.px)}${a.u?` · ${esc(a.u)}`:''}`,
@@ -584,7 +587,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  reT:'Reto',reEstado:'Estado',reEmpty:'No hay retos.',reNote:'Los retos los pone el admin de la partida.',reNoteAdm:'Los retos se ponen y se quitan en «Ajustes».',
  regH:['Cuándo','Quién','Qué'],regEmpty:'Todavía no hay nada apuntado.',regNote:'Se guardan las últimas 300 acciones. Lo que hace el Dev se apunta siempre.',
  regA:{alta:'Da de alta a',permisos:'Cambia los permisos de',veto:'Veta a',readmision:'Readmite a',restablecer:'Pone contraseña nueva a',restaurar:'Recupera la copia',
-  reinicio:'Empieza otra partida',ajustes:'Cambia los ajustes:',admin:'Hace admin a',descarga:'Descarga la partida'},
+  reinicio:'Empieza otra partida',union:'Pone código de unión con permisos:',unionNo:'Quita el código de unión',unido:'Se une con el código',ajustes:'Cambia los ajustes:',admin:'Hace admin a',descarga:'Descarga la partida'},
  ajN:{resumen:'Resumen al entrar',votos:'Votación de operaciones grandes',avisos:'Avisos de precio',notas:'Notas en los valores',carteras:'Carteras individuales',
   retos:'Retos',registro:'Registro de acciones',pestana:'Aviso en la pestaña',menciones:'Menciones con @',votoMin:'importe mínimo',votoLev:'apalancamiento',listaRetos:'lista de retos'},
  ajD:{resumen:'Al entrar, cada persona ve lo que han hecho los demás desde su última visita.',
@@ -715,17 +718,20 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  resNote:'Total of the trades each person closed, including commissions. What happens on its own (margin liquidations, takeover payouts) counts for nobody.',
  perm:{jugar:'Play',operar:'Trade',reiniciar:'Restart',gestionar:'Manage'},
  permV:{jugar:'move time forward',operar:'buy or sell',reiniciar:'start another game or load one',gestionar:'manage people'},
- perH:'Person',perAdmin:'admin',perVetado:'banned',perVetar:'Ban',perReadmitir:'Readmit',perClave:'New password',
- perClavePrompt:a=>`New password for ${a} (min. 8)`,perGuardar:'Save',ojoVer:'Show password',ojoOcultar:'Hide password',perVetarConfirm:a=>`Ban ${a}? They will lose access to the game at once.`,
- perAdd:'Add a person',perNombre:'User',perClaveNueva:'Password (min. 8)',perAddBtn:'Add',perOk:'Done',
- perNote:'Play: move time forward. Trade: buy, sell, orders and leverage. Restart: start another game, load a file or restore a backup. Manage: add and ban people and change their permissions; only the admin can grant it. Give each person the game name, their user and their password.',
- err:{voto:'That proposal is no longer open.',datos:'Invalid data.',texto:'The text is too long.',nombre:'The user name must be 2 to 24 letters, numbers or spaces.',clave:'The password must be at least 8 characters.',existe:'There is already a person with that name.',permiso:'You aren’t allowed to do that.',actual:'The current password is not correct.'},
+ perH:'Person',perAdmin:'admin',perVetado:'banned',perVetar:'Ban',perReadmitir:'Readmit',
+ perGuardar:'Save',ojoVer:'Show password',ojoOcultar:'Hide password',perVetarConfirm:a=>`Ban ${a}? They will lose access to the game at once.`,
+ perAdd:'Add a person',perNombre:'User',perAddBtn:'Add',perOk:'Done',
+ perNote:'Play: move time forward. Trade: buy, sell, orders and leverage. Restart: start another game, load a file or restore a backup. Manage: add and ban people and change their permissions; only the admin can grant it. To add someone, type the user of their Corro account.',
+ unT:'Join code',unSi:a=>`Code: <b>${a}</b>. Anyone who types it in “My games” joins with the ticked permissions.`,unNo:'No code: only people you add can join.',
+ unCrear:'Create code',unOtro:'Change code',unGuardar:'Save permissions',unQuitar:'Remove code',
+ cuCambiar:'Switch game',cuCambiarP:'Go back to “My games” without signing out.',
+ err:{cuenta:'There is no account with that user.',voto:'That proposal is no longer open.',datos:'Invalid data.',texto:'The text is too long.',nombre:'The user name must be 2 to 24 letters, numbers or spaces.',clave:'The password must be at least 8 characters.',existe:'That person is already in the game.',permiso:'You aren’t allowed to do that.',actual:'The current password is not correct.'},
  errGen:'That didn’t work. Try again.',
  cpH:['Saved','Type','In the game','Equity','Size',''],cpDia:'Daily',cpAntes:'Before restart',cpRestaurar:'Restore',cpEmpty:'No backups yet.',cpOk:'Backup restored',
  cpConfirm:'Restore this backup? It replaces the current game for everyone, though a backup of it is saved first.',
  cpNote:'A compressed backup is saved every day (the last 7 days are kept) and another one whenever someone starts another game or restores a backup (the last 5).',
  cuT:'Change my password',cuActual:'Current password',cuNueva:'New password (min. 8)',cuBtn:'Change',cuOk:'Password changed. Your other open sessions have been closed.',
- cuSalir:'Leave the game',cuSalirP:'To join another game, leave this one.',trWho:'Who',m_saved:'Game downloaded',
+ cuSalir:'Sign out',trWho:'Who',m_saved:'Game downloaded',
  noteMark:'note',noteT:'Note:',noteEdit:'Edit note',noteAdd:'Add note',notePh:'Note for everyone about this stock (empty to delete it)',
  alT:'Alert if it',alOpAria:'Alert condition',alUp:'rises to',alDn:'falls to',alPxAria:'Alert price',alAdd:'Alert me',alOk:'Alert saved',alYa:'The price is already there: pick another level',
  alItem:a=>`Alert if it ${a.op==='up'?'rises to':'falls to'} ${fmt(a.px)}${a.u?` · ${esc(a.u)}`:''}`,
@@ -751,7 +757,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  reT:'Challenge',reEstado:'Status',reEmpty:'No challenges.',reNote:'Challenges are set by the game admin.',reNoteAdm:'Challenges are added and removed in “Settings”.',
  regH:['When','Who','What'],regEmpty:'Nothing recorded yet.',regNote:'The last 300 actions are kept. Dev actions are always recorded.',
  regA:{alta:'Adds',permisos:'Changes the permissions of',veto:'Bans',readmision:'Readmits',restablecer:'Sets a new password for',restaurar:'Restores backup',
-  reinicio:'Starts another game',ajustes:'Changes settings:',admin:'Makes admin',descarga:'Downloads the game'},
+  reinicio:'Starts another game',union:'Sets a join code with permissions:',unionNo:'Removes the join code',unido:'Joins with the code',ajustes:'Changes settings:',admin:'Makes admin',descarga:'Downloads the game'},
  ajN:{resumen:'Summary on entry',votos:'Votes on large trades',avisos:'Price alerts',notas:'Notes on stocks',carteras:'Individual portfolios',
   retos:'Challenges',registro:'Action log',pestana:'Browser tab notice',menciones:'@mentions',votoMin:'minimum amount',votoLev:'leverage',listaRetos:'challenge list'},
  ajD:{resumen:'On entry, each person sees what the others have done since their last visit.',
@@ -1899,31 +1905,28 @@ async function renderSala(keepMsg){
       }else B.innerHTML='';
       B.innerHTML+=table(t('resH'),Object.keys(u).sort((a,b)=>u[b].g-u[a].g).map(k=>`<tr><td><b>${esc(k)}</b></td><td>${u[k].n}</td><td>${money(u[k].f)}</td><td class="n ${cls(u[k].g)}">${signed(u[k].g)}</td></tr>`),t('resEmpty'))+`<p class="mu2">${t('resNote')}</p>`;
     }else if(salaTab==='pers'){
-      const L=await load('personas');
+      const [L,{union:U}]=await Promise.all([load('personas'),load('union')]);
       const fixed=p=>p.admin||p.id===ME.id||(!ME.admin&&p.permisos.includes('gestionar'));
       B.innerHTML=table([t('perH'),...PERMS.map(k=>t('perm')[k]),''],L.map(p=>`<tr data-id="${p.id}"><td><b>${esc(p.nombre)}</b>${p.admin?` <span class="mu">${t('perAdmin')}</span>`:''}${p.vetado?` <span class="dn">${t('perVetado')}</span>`:''}</td>`+
           PERMS.map(k=>`<td><input type="checkbox" data-p="${k}" aria-label="${esc(t('perm')[k]+': '+p.nombre)}"${p.permisos.includes(k)?' checked':''}${fixed(p)||(k==='gestionar'&&!ME.admin)?' disabled':''}></td>`).join('')+
-          `<td>${fixed(p)?'':`<button class="txt" data-act="clave">${t('perClave')}</button><button class="txt" data-act="vetar">${p.vetado?t('perReadmitir'):t('perVetar')}</button>`}</td></tr>`),'')+
-        `<h4>${t('perAdd')}</h4><form id="perForm" class="fila2"><input id="perN" maxlength="24" autocomplete="off" aria-label="${t('perNombre')}" placeholder="${t('perNombre')}">${ojo('perC',t('perClaveNueva'),'new-password')}`+
+          `<td>${fixed(p)?'':`<button class="txt" data-act="vetar">${p.vetado?t('perReadmitir'):t('perVetar')}</button>`}</td></tr>`),'')+
+        `<h4>${t('perAdd')}</h4><form id="perForm" class="fila2"><input id="perN" maxlength="24" autocomplete="off" aria-label="${t('perNombre')}" placeholder="${t('perNombre')}">`+
         PERMS.map(k=>`<label class="chk2"><input type="checkbox" data-np="${k}"${k==='jugar'||k==='operar'?' checked':''}${k==='gestionar'&&!ME.admin?' disabled':''}> ${t('perm')[k]}</label>`).join('')+
-        `<button class="prim">${t('perAddBtn')}</button></form><p class="mu2">${t('perNote')}</p>`;
+        `<button class="prim">${t('perAddBtn')}</button></form><p class="mu2">${t('perNote')}</p>`+
+        `<h4>${t('unT')}</h4><p class="mu2">${U?t('unSi',esc(U.codigo)):t('unNo')}</p><div class="fila2">`+
+        ['jugar','operar','reiniciar'].map(k=>`<label class="chk2"><input type="checkbox" data-up="${k}"${(U?U.permisos:['jugar','operar']).includes(k)?' checked':''}> ${t('perm')[k]}</label>`).join('')+
+        `<button class="prim" id="unNuevo">${t(U?'unOtro':'unCrear')}</button>${U?`<button class="txt" id="unGuardar">${t('unGuardar')}</button><button class="txt" id="unQuitar">${t('unQuitar')}</button>`:''}</div>`;
+      const un=async o=>{const r=await srvPost('union',{...o,permisos:[...B.querySelectorAll('[data-up]:checked')].map(x=>x.dataset.up)});r.ok?salaSay('up','perOk'):errSay(r);renderSala(true)};
+      $('unNuevo').onclick=()=>un({nuevo:1});if(U){$('unGuardar').onclick=()=>un({});$('unQuitar').onclick=()=>un({quitar:1})}
       const P=id=>L.find(p=>p.id===id);
       B.querySelectorAll('tr[data-id] input').forEach(i=>i.onchange=async()=>{const tr=i.closest('tr');
         const r=await srvPost('permisos',{id:tr.dataset.id,permisos:[...tr.querySelectorAll('input:checked')].map(x=>x.dataset.p)});
         r.ok?salaSay('up','perOk'):errSay(r);renderSala(true)});
-      B.querySelectorAll('button[data-act]').forEach(b=>b.onclick=async()=>{const p=P(b.closest('tr').dataset.id);let r;
-        if(b.dataset.act==='vetar'){if(!p.vetado&&!confirm(t('perVetarConfirm',p.nombre)))return;r=await srvPost('vetar',{id:p.id,vetado:!p.vetado})}
-        else{   // fila debajo de la persona con un campo para la contraseña nueva
-          B.querySelector('tr.reset')?.remove();const tr=b.closest('tr');
-          tr.insertAdjacentHTML('afterend',`<tr class="reset"><td colspan="6"><form class="fila2">${ojo('rsC',t('perClavePrompt',p.nombre),'new-password')}`+
-            `<button class="prim">${t('perGuardar')}</button><button type="button" class="txt">${t('ngCancel')}</button></form></td></tr>`);
-          const f=tr.nextElementSibling.querySelector('form');$('rsC').focus();
-          f.querySelector('button.txt').onclick=()=>f.closest('tr').remove();
-          f.onsubmit=async e=>{e.preventDefault();const r=await srvPost('restablecer',{id:p.id,clave:$('rsC').value});r.ok?salaSay('up','perOk'):errSay(r);if(r.ok)renderSala(true)};
-          return}
+      B.querySelectorAll('button[data-act]').forEach(b=>b.onclick=async()=>{const p=P(b.closest('tr').dataset.id);
+        if(!p.vetado&&!confirm(t('perVetarConfirm',p.nombre)))return;const r=await srvPost('vetar',{id:p.id,vetado:!p.vetado});
         r.ok?salaSay('up','perOk'):errSay(r);renderSala(true)});
       $('perForm').onsubmit=async e=>{e.preventDefault();
-        const r=await srvPost('persona',{nombre:$('perN').value.trim(),clave:$('perC').value,permisos:[...B.querySelectorAll('[data-np]:checked')].map(x=>x.dataset.np)});
+        const r=await srvPost('persona',{nombre:$('perN').value.trim(),permisos:[...B.querySelectorAll('[data-np]:checked')].map(x=>x.dataset.np)});
         if(r.ok){salaSay('up','perOk');renderSala(true)}else errSay(r)};
     }else if(salaTab==='copias'){
       const L=await load('copias');
@@ -1935,10 +1938,11 @@ async function renderSala(keepMsg){
         if(r.ok){S.speed=0;await srvPull('cpOk');salaSay('up','cpOk');renderSala(true)}else if(r.st===423)salaSay('wa','srvTurn',esc(r.turno));else errSay(r)});
     }else{
       B.innerHTML=`<h4>${t('cuT')}</h4><form id="cuForm" class="fila2">${ojo('cuA',t('cuActual'),'current-password')}${ojo('cuN',t('cuNueva'),'new-password')}<button class="prim">${t('cuBtn')}</button></form>`+
-        `<h4>${t('cuSalir')}</h4><p class="mu2">${t('cuSalirP')}</p><div class="fila2"><button id="cuOut">${t('cuSalir')}</button></div>`;
+        `<h4>${t('cuCambiar')}</h4><p class="mu2">${t('cuCambiarP')}</p><div class="fila2"><button id="cuOtra">${t('cuCambiar')}</button><button id="cuOut">${t('cuSalir')}</button></div>`;
       $('cuForm').onsubmit=async e=>{e.preventDefault();const r=await srvPost('clave',{actual:$('cuA').value,nueva:$('cuN').value});
         if(r.ok){$('cuA').value=$('cuN').value='';salaSay('up','cuOk')}else errSay(r)};
-      $('cuOut').onclick=()=>{S.speed=0;clearTimeout(srvT);srvPush().finally(()=>location.href='?salir')};
+      const irA=u=>{S.speed=0;clearTimeout(srvT);srvPush().finally(()=>location.href=u)};
+      $('cuOut').onclick=()=>irA('?salir');$('cuOtra').onclick=()=>irA('?partidas');
     }
   }catch(_){if(renderSala.tok===tok)salaSay('dn','errGen')}
 }

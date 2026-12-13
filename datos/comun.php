@@ -2,8 +2,10 @@
 // Código compartido por index.php y api.php. La carpeta datos/ no se sirve por web (ver datos/.htaccess) y,
 // por si el servidor ignorase .htaccess, todos los archivos de datos empiezan por CABECERA y no muestran nada.
 //
+// datos/cuentas.php                cuentas: nombre, contraseña cifrada, si puede crear partidas, si está bloqueada
+// datos/invitaciones.php           códigos de un solo uso para registrarse (los crea el Dev)
 // datos/salas/indice.php           nombre de partida en minúsculas -> id
-// datos/salas/<id>/sala.php        nombre, temática, personas (contraseña cifrada, permisos, vetos)
+// datos/salas/<id>/sala.php        nombre, temática, código de unión, personas (cuenta -> permisos y veto)
 // datos/salas/<id>/partida.php     la partida: CABECERA, línea de metadatos y estado del juego en JSON
 // datos/salas/<id>/diario.php      quién jugó, cuándo y con qué resultado
 // datos/salas/<id>/mensajes.php    notas entre jugadores
@@ -31,7 +33,7 @@ if (is_file(__DIR__ . '/config.php')) require __DIR__ . '/config.php';
 
 function configurado(): bool
 {
-    return defined('SECRETO') && strlen(SECRETO) >= 32 && defined('DEV_CODIGO') && strlen(DEV_CODIGO) >= 4;
+    return defined('SECRETO') && strlen(SECRETO) >= 32;
 }
 
 // ---------- archivos de datos (JSON tras CABECERA), siempre con cerrojo ----------
@@ -86,11 +88,10 @@ function sala(string $id): ?array
 }
 function id_sala(string $nombre): ?string { return leer(DIR_SALAS . '/indice.php')[minus($nombre)] ?? null; }
 
-function crear_sala(string $nombre, string $tema, string $desc, string $admin, string $clave): ?string
+function crear_sala(string $nombre, string $tema, string $desc, string $uid, string $admin): ?string
 {
     @mkdir(DIR_SALAS, 0755, true);
     $id = bin2hex(random_bytes(8));
-    $uid = 'u' . bin2hex(random_bytes(4));   // con letra delante: PHP convertiría a número una clave solo de cifras
     $libre = editar(DIR_SALAS . '/indice.php', function (array &$ind) use ($nombre, $id) {
         if (isset($ind[minus($nombre)])) return false;
         $ind[minus($nombre)] = $id;
@@ -100,23 +101,66 @@ function crear_sala(string $nombre, string $tema, string $desc, string $admin, s
     mkdir(dir_sala($id) . '/copias', 0755, true);
     escribir_atomico(dir_sala($id) . '/sala.php', CABECERA . json_encode([
         'nombre' => trim($nombre), 'tema' => $tema, 'desc' => $desc, 'creada' => time(), 'admin' => $uid,
-        'personas' => [$uid => persona_nueva($admin, $clave, PERMISOS)],
+        'personas' => [$uid => persona_nueva($admin, PERMISOS)],
     ], JSON_UNESCAPED_UNICODE));
     return $id;
 }
 
-function persona_nueva(string $nombre, string $clave, array $permisos): array
+// una persona de una partida es una cuenta con sus permisos en ella; el nombre se copia porque no cambia
+function persona_nueva(string $nombre, array $permisos): array
 {
-    return ['nombre' => trim($nombre), 'hash' => password_hash($clave, PASSWORD_DEFAULT), 'permisos' => array_values(array_intersect(PERMISOS, $permisos)),
-            'vetado' => false, 'ver' => 1, 'alta' => time()];
+    return ['nombre' => $nombre, 'permisos' => array_values(array_intersect(PERMISOS, $permisos)), 'vetado' => false, 'alta' => time()];
 }
+
+// ---------- cuentas ----------
+const F_CUENTAS = DIR_DATOS . '/cuentas.php';
+const F_INVITACIONES = DIR_DATOS . '/invitaciones.php';
+function cuentas(): array { return leer(F_CUENTAS); }
+function id_cuenta(string $nombre): ?string
+{
+    foreach (cuentas() as $id => $c) if (minus($c['nombre']) === minus($nombre)) return (string)$id;
+    return null;
+}
+// registro con un código de invitación de un solo uso: se gasta y se crea la cuenta a la vez
+function registrar_cuenta(string $codigo, string $nombre, string $clave): string
+{
+    $uid = 'u' . bin2hex(random_bytes(4));   // con letra delante: PHP convertiría a número una clave solo de cifras
+    return editar(F_INVITACIONES, function (array &$inv) use ($codigo, $nombre, $clave, $uid) {
+        if (!isset($inv[$codigo]) || $inv[$codigo]['usada']) return 'invitacion';
+        $hecho = editar(F_CUENTAS, function (array &$c) use ($nombre, $clave, $uid) {
+            foreach ($c as $x) if (minus($x['nombre']) === minus($nombre)) return false;
+            $c[$uid] = ['nombre' => trim($nombre), 'hash' => password_hash($clave, PASSWORD_DEFAULT), 'ver' => 1, 'alta' => time(), 'crear' => false, 'bloqueada' => false];
+            return true;
+        });
+        if (!$hecho) return 'existe';
+        $inv[$codigo]['usada'] = $uid;
+        $inv[$codigo]['tu'] = time();
+        return '';
+    });
+}
+function editar_cuenta(string $uid, callable $cambio): mixed
+{
+    return editar(F_CUENTAS, function (array &$c) use ($uid, $cambio) { return isset($c[$uid]) ? $cambio($c[$uid]) : null; });
+}
+// partidas en las que está una cuenta (sin vetar)
+// shortcut: recorre todas las salas en cada consulta, vale para decenas de partidas; si hubiera cientos, guardar un índice por cuenta
+function salas_de(string $uid): array
+{
+    $l = [];
+    foreach (leer(DIR_SALAS . '/indice.php') as $sid) {
+        $s = sala((string)$sid);
+        if ($s && isset($s['personas'][$uid]) && !$s['personas'][$uid]['vetado']) $l[(string)$sid] = $s;
+    }
+    return $l;
+}
+function codigo_nuevo(): string { return strtoupper(bin2hex(random_bytes(5))); }   // 10 caracteres, fácil de dictar
 
 function editar_sala(string $id, callable $cambio): mixed
 {
     return editar(dir_sala($id) . '/sala.php', $cambio, null);
 }
 
-// ---------- sesión: cookie firmada con sala, persona y versión (cambiar contraseña o vetar la anula) ----------
+// ---------- sesión: cookie firmada con partida elegida («-» si ninguna), cuenta y versión (cambiar la contraseña la anula) ----------
 function firma(string $datos): string { return hash_hmac('sha256', $datos, SECRETO); }
 
 function token_nuevo(string $sid, string $uid, int $ver): string
@@ -125,17 +169,27 @@ function token_nuevo(string $sid, string $uid, int $ver): string
     return $d . '.' . firma($d);
 }
 
-/** @return array{0:string,1:string,2:array,3:array}|null  [id sala, id persona, sala, persona] */
-function sesion(): ?array
+/** @return array{0:string,1:string,2:array}|null  [id sala o «-», id cuenta, cuenta] */
+function sesion_cuenta(): ?array
 {
     if (!configurado()) return null;
     $t = $_COOKIE[COOKIE] ?? '';
-    if (!is_string($t) || !preg_match('/^([a-f0-9]{16})\.(u[a-f0-9]{8})\.(\d{1,9})\.(\d{1,12})\.([a-f0-9]{64})$/', $t, $m)) return null;
+    if (!is_string($t) || !preg_match('/^([a-f0-9]{16}|-)\.(u[a-f0-9]{8})\.(\d{1,9})\.(\d{1,12})\.([a-f0-9]{64})$/', $t, $m)) return null;
     if ((int)$m[4] < time() || !hash_equals(firma("$m[1].$m[2].$m[3].$m[4]"), $m[5])) return null;
-    $s = sala($m[1]);
-    $p = $s['personas'][$m[2]] ?? null;
-    if (!$p || $p['vetado'] || $p['ver'] !== (int)$m[3]) return null;
-    return [$m[1], $m[2], $s, $p];
+    $c = cuentas()[$m[2]] ?? null;
+    if (!$c || $c['bloqueada'] || $c['ver'] !== (int)$m[3]) return null;
+    return [$m[1], $m[2], $c];
+}
+
+/** @return array{0:string,1:string,2:array,3:array}|null  [id sala, id cuenta, sala, persona en la sala con los datos de su cuenta] */
+function sesion(): ?array
+{
+    $c = sesion_cuenta();
+    if (!$c || $c[0] === '-') return null;
+    $s = sala($c[0]);
+    $p = $s['personas'][$c[1]] ?? null;
+    if (!$p || $p['vetado']) return null;                // vetar echa al momento
+    return [$c[0], $c[1], $s, $p + $c[2]];
 }
 
 function ajustes(array $s): array { return array_merge(AJUSTES, $s['ajustes'] ?? []); }
@@ -194,7 +248,7 @@ function poner_cookie(string $valor, int $caduca): void
     setcookie(COOKIE, $valor, ['expires' => $caduca, 'secure' => es_https(), 'httponly' => true, 'samesite' => 'Lax']);
 }
 
-// ---------- límite de intentos: 8 fallos (contraseña o código Dev) bloquean esa IP 15 minutos ----------
+// ---------- límite de intentos: 8 fallos (contraseña, invitación, código de partida o códigos Dev) bloquean esa IP 15 minutos ----------
 function intentos(callable $f): mixed
 {
     return editar(DIR_DATOS . '/intentos.php', function (array &$d) use ($f) {

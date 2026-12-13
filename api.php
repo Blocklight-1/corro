@@ -4,8 +4,8 @@
 //   GET  ?a=pulso&j=0|1            "sigo aquí" (j=1: estoy jugando); devuelve versión, turno, conectados y último mensaje
 //   POST ?a=guardar&base=N         guarda el estado (cuerpo JSON). 409 si otro guardó antes, 423 si otro tiene el turno
 //   GET  ?a=diario | ?a=mensajes | ?a=personas | ?a=copias
-//   POST ?a=mensaje | ?a=persona | ?a=permisos | ?a=vetar | ?a=restablecer | ?a=clave | ?a=restaurar   (cuerpo JSON)
-//   GET  ?a=votos | ?a=registro    POST ?a=ajustes | ?a=nota | ?a=proponer | ?a=votar | ?a=cumplida
+//   POST ?a=mensaje | ?a=persona | ?a=permisos | ?a=vetar | ?a=clave | ?a=restaurar   (cuerpo JSON)
+//   GET  ?a=votos | ?a=registro | ?a=union    POST ?a=ajustes | ?a=nota | ?a=proponer | ?a=votar | ?a=cumplida | ?a=union
 declare(strict_types=1);
 require __DIR__ . '/datos/comun.php';
 
@@ -201,29 +201,37 @@ case 'personas':
         'permisos' => es_admin($sala, (string)$k) ? PERMISOS : $p['permisos'], 'vetado' => $p['vetado'], 'alta' => $p['alta']];
     salir(200, $l);
 
-case 'persona':
+case 'persona':                                          // añade a la partida una cuenta que ya existe
     exige($post && puede($sala, $uid, 'gestionar'));
-    $nombre = trim((string)($json['nombre'] ?? '')); $clave = (string)($json['clave'] ?? '');
     $permisos = array_values(array_intersect(PERMISOS, (array)($json['permisos'] ?? [])));
-    if (!nombre_valido($nombre, 2, 24)) salir(400, ['error' => 'nombre']);
-    if (strlen($clave) < 8) salir(400, ['error' => 'clave']);
     if (in_array('gestionar', $permisos, true) && !es_admin($sala, $uid)) salir(403, ['error' => 'permiso']);
-    $ok = editar_sala($sid, function (array &$s) use ($nombre, $clave, $permisos) {
-        foreach ($s['personas'] as $p) if (minus($p['nombre']) === minus($nombre)) return false;
-        $s['personas']['u' . bin2hex(random_bytes(4))] = persona_nueva($nombre, $clave, $permisos);
+    $id = id_cuenta(trim((string)($json['nombre'] ?? '')));
+    $c = $id ? cuentas()[$id] : null;
+    if (!$c || $c['bloqueada']) salir(404, ['error' => 'cuenta']);
+    $ok = editar_sala($sid, function (array &$s) use ($id, $c, $permisos) {
+        if (isset($s['personas'][$id])) return false;
+        $s['personas'][$id] = persona_nueva($c['nombre'], $permisos);
         return true;
     });
-    if ($ok) registrar($sid, $sala, $yo['nombre'], 'alta', $nombre);
+    if ($ok) registrar($sid, $sala, $yo['nombre'], 'alta', $c['nombre']);
     $ok ? salir(200, ['ok' => 1]) : salir(409, ['error' => 'existe']);
+
+// código para unirse a la partida sin que el admin te añada; entra con los permisos fijados aquí (nunca «gestionar»)
+case 'union':
+    exige(puede($sala, $uid, 'gestionar'));
+    if (!$post) salir(200, ['union' => $sala['union'] ?? null]);
+    $u = empty($json['quitar']) ? ['codigo' => empty($json['nuevo']) && isset($sala['union']) ? $sala['union']['codigo'] : codigo_nuevo(),
+        'permisos' => array_values(array_intersect(['jugar', 'operar', 'reiniciar'], (array)($json['permisos'] ?? [])))] : null;
+    editar_sala($sid, function (array &$s) use ($u) { $s['union'] = $u; });
+    registrar($sid, $sala, $yo['nombre'], $u ? 'union' : 'unionNo', $u ? implode(', ', $u['permisos']) : '');
+    salir(200, ['union' => $u]);
 
 // cambios sobre otra persona: nunca sobre el admin; solo el admin da o quita «gestionar»
 case 'permisos':
 case 'vetar':
-case 'restablecer':
     exige($post && puede($sala, $uid, 'gestionar'));
     $id = (string)($json['id'] ?? '');
     if (!isset($sala['personas'][$id]) || es_admin($sala, $id) || $id === $uid) salir(403, ['error' => 'permiso']);
-    if ($a === 'restablecer' && strlen((string)($json['clave'] ?? '')) < 8) salir(400, ['error' => 'clave']);
     $esAdmin = es_admin($sala, $uid);
     $r = editar_sala($sid, function (array &$s) use ($a, $id, $json, $esAdmin) {
         $p = &$s['personas'][$id];
@@ -232,12 +240,8 @@ case 'restablecer':
             $nuevos = array_values(array_intersect(PERMISOS, (array)($json['permisos'] ?? [])));
             if (!$esAdmin && in_array('gestionar', $nuevos, true)) return false;
             $p['permisos'] = $nuevos;
-        } elseif ($a === 'vetar') {
-            $p['vetado'] = (bool)($json['vetado'] ?? true);
-            $p['ver']++;                                     // el vetado pierde la sesión al momento
         } else {
-            $p['hash'] = password_hash((string)$json['clave'], PASSWORD_DEFAULT);
-            $p['ver']++;
+            $p['vetado'] = (bool)($json['vetado'] ?? true);  // el vetado pierde la sesión al momento: sesion() lo comprueba siempre
         }
         return true;
     });
@@ -249,9 +253,9 @@ case 'clave':
     exige($post);
     if (!password_verify((string)($json['actual'] ?? ''), $yo['hash'])) { registrar_fallo(); salir(403, ['error' => 'actual']); }
     if (strlen((string)($json['nueva'] ?? '')) < 8) salir(400, ['error' => 'clave']);
-    $ver = editar_sala($sid, function (array &$s) use ($uid, $json) {
-        $s['personas'][$uid]['hash'] = password_hash((string)$json['nueva'], PASSWORD_DEFAULT);
-        return ++$s['personas'][$uid]['ver'];
+    $ver = editar_cuenta($uid, function (array &$c) use ($json) {
+        $c['hash'] = password_hash((string)$json['nueva'], PASSWORD_DEFAULT);
+        return ++$c['ver'];
     });
     poner_cookie(token_nuevo($sid, $uid, $ver), time() + DURACION);   // las demás sesiones de esta persona se cierran
     salir(200, ['ok' => 1]);
