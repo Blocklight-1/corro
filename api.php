@@ -30,6 +30,7 @@ $a = (string)($_GET['a'] ?? '');
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 $cuerpo = $post ? (string)file_get_contents('php://input') : '';
 $json = $post && $a !== 'guardar' ? (json_decode($cuerpo, true) ?: []) : [];
+$s = fn($v): string => is_string($v) ? $v : '';                  // texto que llega en el JSON; cualquier otro tipo cuenta como vacío
 
 function exige(bool $ok): void { if (!$ok) salir(403, ['error' => 'permiso']); }
 function yo_publico(array $sala, string $uid): array
@@ -161,6 +162,8 @@ case 'guardar':
     if (strlen($cuerpo) > 40_000_000) salir(413, ['error' => 'grande']);
     if ($cuerpo === '' || $cuerpo[0] !== '{' || !(function_exists('json_validate') ? json_validate($cuerpo, 512) : json_decode($cuerpo, null, 512) !== null))
         salir(400, ['error' => 'json']);
+    // el juego no abre partidas con estos caracteres (podrían colarse como HTML): si se guardasen, nadie podría jugarla
+    if (preg_match('/[<>`&\']|\\\\"|\\\\u00(?:22|26|27|3c|3e|60)/i', $cuerpo)) salir(400, ['error' => 'json']);
     $otro = turno_de(presencia($sid), $uid);
     if ($otro) salir(423, ['turno' => nombre_de($sala, $otro)]);
     // reiniciar = partida nueva, archivo cargado o semilla distinta: hace falta permiso y antes se guarda una copia
@@ -186,7 +189,7 @@ case 'mensajes':
 
 case 'mensaje':
     exige($post);
-    $x = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)($json['texto'] ?? '')) ?? '');
+    $x = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $s($json['texto'] ?? '')) ?? '');
     if ($x === '' || mb_strlen($x) > 500) salir(400, ['error' => 'texto']);
     editar("$dir/mensajes.php", function (array &$m) use ($uid, $sala, $x) {
         $m[] = ['id' => ($m ? end($m)['id'] : 0) + 1, 'uid' => $uid, 'n' => nombre_de($sala, $uid), 't' => time(), 'x' => $x];
@@ -205,7 +208,7 @@ case 'persona':                                          // añade a la partida 
     exige($post && puede($sala, $uid, 'gestionar'));
     $permisos = array_values(array_intersect(PERMISOS, (array)($json['permisos'] ?? [])));
     if (in_array('gestionar', $permisos, true) && !es_admin($sala, $uid)) salir(403, ['error' => 'permiso']);
-    $id = id_cuenta(trim((string)($json['nombre'] ?? '')));
+    $id = id_cuenta(trim($s($json['nombre'] ?? '')));
     $c = $id ? cuentas()[$id] : null;
     if (!$c || $c['bloqueada']) salir(404, ['error' => 'cuenta']);
     $ok = editar_sala($sid, function (array &$s) use ($id, $c, $permisos) {
@@ -230,7 +233,7 @@ case 'union':
 case 'permisos':
 case 'vetar':
     exige($post && puede($sala, $uid, 'gestionar'));
-    $id = (string)($json['id'] ?? '');
+    $id = $s($json['id'] ?? '');
     if (!isset($sala['personas'][$id]) || es_admin($sala, $id) || $id === $uid) salir(403, ['error' => 'permiso']);
     $esAdmin = es_admin($sala, $uid);
     $r = editar_sala($sid, function (array &$s) use ($a, $id, $json, $esAdmin) {
@@ -251,10 +254,10 @@ case 'vetar':
 
 case 'clave':
     exige($post);
-    if (!password_verify((string)($json['actual'] ?? ''), $yo['hash'])) { registrar_fallo(); salir(403, ['error' => 'actual']); }
-    if (strlen((string)($json['nueva'] ?? '')) < 8) salir(400, ['error' => 'clave']);
+    if (!password_verify($s($json['actual'] ?? ''), $yo['hash'])) { registrar_fallo(); salir(403, ['error' => 'actual']); }
+    if (strlen($s($json['nueva'] ?? '')) < 8) salir(400, ['error' => 'clave']);
     $ver = editar_cuenta($uid, function (array &$c) use ($json) {
-        $c['hash'] = password_hash((string)$json['nueva'], PASSWORD_DEFAULT);
+        $c['hash'] = password_hash($s($json['nueva']), PASSWORD_DEFAULT);
         return ++$c['ver'];
     });
     poner_cookie(token_nuevo($sid, $uid, $ver), time() + DURACION);   // las demás sesiones de esta persona se cierran
@@ -273,7 +276,7 @@ case 'copias':
 
 case 'restaurar':
     exige($post && puede($sala, $uid, 'reiniciar'));
-    $id = (string)($json['copia'] ?? '');
+    $id = $s($json['copia'] ?? '');
     if (!preg_match('/^(dia|antes)-[0-9-]+$/', $id) || !($c = leer_copia("$dir/copias/$id.php"))) salir(404, ['error' => 'copia']);
     if ($otro = turno_de(presencia($sid), $uid)) salir(423, ['turno' => nombre_de($sala, $otro)]);
     $n = guardar_partida($dir, $sala, $uid, (int)meta_partida("$dir/partida.php")['v'], $c[1], ['d' => $c[0]['d'] ?? null, 'e' => $c[0]['e'] ?? null], true);
@@ -306,8 +309,8 @@ case 'registro':
 // ---------- notas en los valores ----------
 case 'nota':
     exige($post && ajustes($sala)['notas'] && (puede($sala, $uid, 'jugar') || puede($sala, $uid, 'operar')));
-    $sym = (string)($json['sym'] ?? '');
-    $x = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)($json['texto'] ?? '')) ?? '');
+    $sym = $s($json['sym'] ?? '');
+    $x = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $s($json['texto'] ?? '')) ?? '');
     if (!preg_match('/^[A-Z0-9]{2,6}$/', $sym) || mb_strlen($x) > 200) salir(400, ['error' => 'texto']);
     editar("$dir/notas.php", function (array &$n) use ($sym, $x, $yo) {
         if ($x === '') unset($n[$sym]); else $n[$sym] = ['x' => $x, 'n' => $yo['nombre'], 't' => time()];
@@ -327,7 +330,7 @@ case 'proponer':
         if ($datos['l'] < 1 || $datos['l'] > 10) salir(400, ['error' => 'datos']);
         $tipo = 'lev';
     } else {
-        $datos = ['side' => $d['side'] ?? '', 'sym' => (string)($d['sym'] ?? ''), 'q' => (int)($d['q'] ?? 0), 'type' => $d['type'] ?? '',
+        $datos = ['side' => $d['side'] ?? '', 'sym' => $s($d['sym'] ?? ''), 'q' => (int)($d['q'] ?? 0), 'type' => $d['type'] ?? '',
                   'px' => round((float)($d['px'] ?? 0), 2), 'tif' => ($d['tif'] ?? '') === 'day' ? 'day' : 'gtc', 'v' => round((float)($d['v'] ?? 0), 2)];
         if (!in_array($datos['side'], ['buy', 'sell'], true) || !preg_match('/^[A-Z0-9]{2,6}$/', $datos['sym']) || $datos['q'] < 1 || $datos['q'] > 1e9
             || !in_array($datos['type'], ['mkt', 'lim', 'stop', 'moo', 'moc'], true)) salir(400, ['error' => 'datos']);

@@ -15,6 +15,7 @@
 // datos/salas/<id>/registro.php    lo que han hecho el admin, los gestores y el Dev
 // datos/salas/<id>/copias/         copias de seguridad comprimidas
 declare(strict_types=1);
+ini_set('display_errors', '0');        // los errores van al registro del servidor, nunca a la página (enseñarían rutas)
 
 const DIR_DATOS = __DIR__;
 const DIR_SALAS = __DIR__ . '/salas';
