@@ -5,6 +5,7 @@
 //   POST ?a=guardar&base=N         guarda el estado (cuerpo JSON). 409 si otro guardó antes, 423 si otro tiene el turno
 //   GET  ?a=diario | ?a=mensajes | ?a=personas | ?a=copias
 //   POST ?a=mensaje | ?a=persona | ?a=permisos | ?a=vetar | ?a=restablecer | ?a=clave | ?a=restaurar   (cuerpo JSON)
+//   GET  ?a=votos | ?a=registro    POST ?a=ajustes | ?a=nota | ?a=proponer | ?a=votar | ?a=cumplida
 declare(strict_types=1);
 require __DIR__ . '/datos/comun.php';
 
@@ -38,6 +39,14 @@ function yo_publico(array $sala, string $uid): array
             'permisos' => es_admin($sala, $uid) ? PERMISOS : $p['permisos']];
 }
 function nombre_de(array $sala, string $uid): string { return $sala['personas'][$uid]['nombre'] ?? '?'; }
+function sala_publica(array $sala): array { return ['nombre' => $sala['nombre'], 'tema' => $sala['tema'], 'desc' => $sala['desc'], 'ajustes' => ajustes($sala)]; }
+// propuestas que siguen abiertas: caducan a las 24 horas
+const VOTO_SEG = 86400;
+function votos_vivos(array $v): array
+{
+    foreach ($v as &$x) if ($x['e'] === 'pend' && time() - $x['t'] > VOTO_SEG) $x['e'] = 'cad';
+    return $v;
+}
 
 // ---------- partida: CABECERA, metadatos {v,t,u,d,e} en una línea y el estado ----------
 const META_VACIA = ['v' => 0];
@@ -112,22 +121,39 @@ case 'estado':
     $h = @fopen("$dir/partida.php", 'r');
     $v = 0; $estado = 'null';
     if ($h) { flock($h, LOCK_SH); fgets($h); $v = (int)(json_decode((string)fgets($h), true)['v'] ?? 0); $estado = stream_get_contents($h) ?: 'null'; fclose($h); }
-    $info = json_encode(['v' => $v, 'sala' => ['nombre' => $sala['nombre'], 'tema' => $sala['tema'], 'desc' => $sala['desc']],
-                         'yo' => yo_publico($sala, $uid)], JSON_UNESCAPED_UNICODE);
+    // «visto»: la última vez que esta persona tuvo la partida delante, para el resumen de lo que ha pasado desde entonces
+    $info = json_encode(['v' => $v, 'sala' => sala_publica($sala), 'yo' => yo_publico($sala, $uid),
+                         'visto' => (int)(leer("$dir/presencia.php")[$uid]['vis'] ?? 0)], JSON_UNESCAPED_UNICODE);
     salir(200, substr($info, 0, -1) . ',"state":' . $estado . '}');
 
 case 'pulso':
     $quiere = ($_GET['j'] ?? '0') === '1' && (puede($sala, $uid, 'jugar'));
-    $turno = editar("$dir/presencia.php", function (array &$p) use ($uid, $quiere) {
+    $delante = ($_GET['vis'] ?? '0') === '1';
+    $turno = editar("$dir/presencia.php", function (array &$p) use ($uid, $quiere, $delante) {
         $otro = turno_de($p, $uid);                     // las entradas viejas se quedan: el panel Dev las usa como última conexión
-        $p[$uid] = ['t' => time(), 'j' => $quiere && !$otro];
+        $p[$uid] = ['t' => time(), 'j' => $quiere && !$otro, 'vis' => $delante ? time() : ($p[$uid]['vis'] ?? 0)];
         return $otro;
     });
+    $aj = ajustes($sala);
+    $gente = [];                                        // para las menciones y para saber quién puede votar
+    foreach ($sala['personas'] as $k => $p) if (!$p['vetado']) $gente[] = ['n' => $p['nombre'], 'p' => es_admin($sala, (string)$k) ? PERMISOS : $p['permisos']];
+    $pend = 0; $aprobadas = 0;                         // propuestas que puedo votar y propuestas mías ya aprobadas
+    if ($aj['votos'] && !$aj['carteras'] && puede($sala, $uid, 'operar'))
+        foreach (votos_vivos(leer("$dir/votos.php")) as $x) {
+            if ($x['e'] === 'pend' && $x['uid'] !== $uid) $pend++;
+            if ($x['e'] === 'ok' && $x['uid'] === $uid) $aprobadas++;
+        }
+    $msgs = leer("$dir/mensajes.php");
+    $men = 0;                                           // menciones a mí en los mensajes que aún no he leído
+    if ($aj['menciones']) {
+        $visto = (int)($_GET['m'] ?? 0);
+        foreach ($msgs as $x) if ($x['id'] > $visto && $x['uid'] !== $uid && preg_match('/@' . preg_quote($yo['nombre'], '/') . '(?![\p{L}\p{N}])/iu', $x['x'])) $men++;
+    }
     $conectados = [];
     foreach (presencia($sid) as $k => $v) if ($k !== $uid && time() - $v['t'] <= 45 && !($sala['personas'][$k]['vetado'] ?? true)) $conectados[] = nombre_de($sala, (string)$k);
-    $msgs = leer("$dir/mensajes.php");
     salir(200, ['v' => (int)meta_partida("$dir/partida.php")['v'], 'turno' => $turno ? nombre_de($sala, $turno) : null,
-                'conectados' => $conectados, 'msg' => $msgs ? end($msgs)['id'] : 0, 'yo' => yo_publico($sala, $uid)]);
+                'conectados' => $conectados, 'msg' => $msgs ? end($msgs)['id'] : 0, 'yo' => yo_publico($sala, $uid),
+                'aj' => $aj, 'gente' => $gente, 'votos' => $pend, 'votosOk' => $aprobadas, 'men' => $men, 'notas' => $aj['notas'] ? leer("$dir/notas.php") : []]);
 
 case 'guardar':
     exige($post);
@@ -149,6 +175,7 @@ case 'guardar':
     $meta = json_decode((string)($_SERVER['HTTP_X_CORRO_META'] ?? ''), true);
     $meta = ['d' => is_numeric($meta['d'] ?? null) ? +$meta['d'] : null, 'e' => is_numeric($meta['e'] ?? null) ? round(+$meta['e'], 2) : null];
     $n = guardar_partida($dir, $sala, $uid, (int)($_GET['base'] ?? -1), str_replace("\n", '', $cuerpo), $meta, $reinicio);
+    if ($reinicio && $n['v'] > 1) registrar($sid, $sala, $yo['nombre'], 'reinicio');
     salir(200, ['v' => $n['v']]);
 
 case 'diario':
@@ -186,6 +213,7 @@ case 'persona':
         $s['personas']['u' . bin2hex(random_bytes(4))] = persona_nueva($nombre, $clave, $permisos);
         return true;
     });
+    if ($ok) registrar($sid, $sala, $yo['nombre'], 'alta', $nombre);
     $ok ? salir(200, ['ok' => 1]) : salir(409, ['error' => 'existe']);
 
 // cambios sobre otra persona: nunca sobre el admin; solo el admin da o quita «gestionar»
@@ -213,6 +241,8 @@ case 'restablecer':
         }
         return true;
     });
+    if ($r) registrar($sid, $sala, $yo['nombre'], $a === 'vetar' ? (($json['vetado'] ?? true) ? 'veto' : 'readmision') : $a, nombre_de($sala, $id)
+        . ($a === 'permisos' ? ': ' . implode(', ', array_intersect(PERMISOS, (array)($json['permisos'] ?? []))) : ''));
     $r ? salir(200, ['ok' => 1]) : salir(403, ['error' => 'permiso']);
 
 case 'clave':
@@ -243,6 +273,89 @@ case 'restaurar':
     if (!preg_match('/^(dia|antes)-[0-9-]+$/', $id) || !($c = leer_copia("$dir/copias/$id.php"))) salir(404, ['error' => 'copia']);
     if ($otro = turno_de(presencia($sid), $uid)) salir(423, ['turno' => nombre_de($sala, $otro)]);
     $n = guardar_partida($dir, $sala, $uid, (int)meta_partida("$dir/partida.php")['v'], $c[1], ['d' => $c[0]['d'] ?? null, 'e' => $c[0]['e'] ?? null], true);
+    registrar($sid, $sala, $yo['nombre'], 'restaurar', $id);
     salir(200, ['v' => $n['v']]);
+
+// ---------- ajustes de la partida ----------
+case 'ajustes':
+    exige($post && puede($sala, $uid, 'gestionar'));
+    $n = AJUSTES;
+    foreach ($n as $k => $v) if (is_bool($v)) $n[$k] = (bool)($json[$k] ?? $v);
+    $n['votoMin'] = max(0, min(1e9, (int)($json['votoMin'] ?? AJUSTES['votoMin'])));
+    $n['listaRetos'] = [];
+    foreach (array_slice((array)($json['listaRetos'] ?? []), 0, 10) as $r) {
+        if (!is_array($r) || !in_array($r['tipo'] ?? '', TIPOS_RETO, true) || !is_numeric($r['v'] ?? null)) continue;
+        $id = preg_match('/^[a-z0-9]{1,12}$/', (string)($r['id'] ?? '')) ? (string)$r['id'] : bin2hex(random_bytes(4));
+        $v = max(0, min(1e9, round(+$r['v'], 2)));
+        $n['listaRetos'][] = ['id' => $id, 'tipo' => $r['tipo'], 'v' => $v == floor($v) ? (int)$v : $v];   // 11000, no 11000.0: así se ve si ha cambiado
+    }
+    editar_sala($sid, function (array &$s) use ($n) { $s['ajustes'] = $n; });
+    $cambios = [];
+    foreach ($n as $k => $v) if ($v !== ajustes($sala)[$k]) $cambios[] = $k;
+    if ($cambios) registrar($sid, ['ajustes' => $n] + $sala, $yo['nombre'], 'ajustes', implode(', ', $cambios));
+    salir(200, ['ok' => 1, 'aj' => $n]);
+
+case 'registro':
+    exige(puede($sala, $uid, 'gestionar'));
+    salir(200, array_reverse(leer("$dir/registro.php")));
+
+// ---------- notas en los valores ----------
+case 'nota':
+    exige($post && ajustes($sala)['notas'] && (puede($sala, $uid, 'jugar') || puede($sala, $uid, 'operar')));
+    $sym = (string)($json['sym'] ?? '');
+    $x = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)($json['texto'] ?? '')) ?? '');
+    if (!preg_match('/^[A-Z0-9]{2,6}$/', $sym) || mb_strlen($x) > 200) salir(400, ['error' => 'texto']);
+    editar("$dir/notas.php", function (array &$n) use ($sym, $x, $yo) {
+        if ($x === '') unset($n[$sym]); else $n[$sym] = ['x' => $x, 'n' => $yo['nombre'], 't' => time()];
+        if (count($n) > 200) array_splice($n, 0, count($n) - 200);
+    });
+    salir(200, ['ok' => 1]);
+
+// ---------- votaciones: una operación grande o subir el apalancamiento necesita el visto bueno de otra persona ----------
+case 'votos':
+    salir(200, array_reverse(votos_vivos(leer("$dir/votos.php"))));
+
+case 'proponer':
+    exige($post && ajustes($sala)['votos'] && puede($sala, $uid, 'operar'));
+    $d = (array)($json['datos'] ?? []);
+    if (($json['tipo'] ?? '') === 'lev') {
+        $datos = ['l' => (float)($d['l'] ?? 0)];
+        if ($datos['l'] < 1 || $datos['l'] > 10) salir(400, ['error' => 'datos']);
+        $tipo = 'lev';
+    } else {
+        $datos = ['side' => $d['side'] ?? '', 'sym' => (string)($d['sym'] ?? ''), 'q' => (int)($d['q'] ?? 0), 'type' => $d['type'] ?? '',
+                  'px' => round((float)($d['px'] ?? 0), 2), 'tif' => ($d['tif'] ?? '') === 'day' ? 'day' : 'gtc', 'v' => round((float)($d['v'] ?? 0), 2)];
+        if (!in_array($datos['side'], ['buy', 'sell'], true) || !preg_match('/^[A-Z0-9]{2,6}$/', $datos['sym']) || $datos['q'] < 1 || $datos['q'] > 1e9
+            || !in_array($datos['type'], ['mkt', 'lim', 'stop', 'moo', 'moc'], true)) salir(400, ['error' => 'datos']);
+        $tipo = 'orden';
+    }
+    $id = editar("$dir/votos.php", function (array &$v) use ($uid, $yo, $tipo, $datos) {
+        $id = ($v ? end($v)['id'] : 0) + 1;
+        $v[] = ['id' => $id, 'uid' => $uid, 'n' => $yo['nombre'], 't' => time(), 'tipo' => $tipo, 'd' => $datos, 'e' => 'pend', 'por' => null];
+        if (count($v) > 100) array_splice($v, 0, count($v) - 100);
+        return $id;
+    });
+    salir(200, ['ok' => 1, 'id' => $id]);
+
+case 'votar':
+case 'cumplida':
+    exige($post && puede($sala, $uid, 'operar'));
+    $id = (int)($json['id'] ?? 0); $si = (bool)($json['si'] ?? false);
+    $r = editar("$dir/votos.php", function (array &$v) use ($a, $id, $si, $uid, $yo) {
+        $v = votos_vivos($v);
+        foreach ($v as &$x) {
+            if ($x['id'] !== $id) continue;
+            if ($a === 'votar') {                           // vota otra persona, y solo mientras está abierta
+                if ($x['uid'] === $uid || $x['e'] !== 'pend') return false;
+                $x['e'] = $si ? 'ok' : 'no'; $x['por'] = $yo['nombre']; $x['tv'] = time();
+            } else {                                        // quien la propuso avisa de que ya la ha hecho
+                if ($x['uid'] !== $uid || $x['e'] !== 'ok') return false;
+                $x['e'] = 'hecha';
+            }
+            return true;
+        }
+        return false;
+    });
+    $r ? salir(200, ['ok' => 1]) : salir(409, ['error' => 'voto']);
 }
 salir(404, ['error' => 'accion']);

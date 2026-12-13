@@ -39,6 +39,8 @@ En la rama `cooperativa`, el juego se sirve desde un hosting con PHP 8 y varias 
 - **Ventana «Sala»**: mensajes entre jugadores, diario de sesiones (quién jugó, cuándo y con qué resultado), resultado de las operaciones de cada uno, personas y permisos, copias de seguridad comprimidas (una al día durante 7 días y una antes de cada reinicio) y cambio de contraseña. El historial de operaciones indica quién hizo cada una.
 
 Para instalarlo: copia `datos/config.example.php` como `datos/config.php` y rellena `SECRETO`, `DEV_CODIGO` (para crear partidas), `DEV_ACCESO` y `DEV_PANEL` (los dos códigos del panel Dev, en `?dev`); guarda los datos del FTP en `%USERPROFILE%\_netrc` y ejecuta `.\subir.ps1`, que lo sube a `public/corro/` sin tocar las partidas guardadas.
+- **Ajustes de la partida** (Sala > Ajustes, para quien tiene *gestionar*): el admin activa o desactiva el resumen al entrar, la votación de operaciones grandes (desde un importe, y opcionalmente al subir el apalancamiento), los avisos de precio, las notas en los valores, las carteras individuales con clasificación, los retos (patrimonio objetivo, no bajar de un porcentaje, diversificar, ganar al índice), el registro de acciones de admin y gestores, el aviso en el título de la pestaña y las menciones con @.
+- **Panel Dev**: además de restablecer contraseñas, vetar, cambiar el admin y borrar, descarga cualquier partida (se puede cargar con «Cargar partida») y muestra las últimas acciones de admin y Dev. Lo que hace el Dev queda siempre en el registro de la partida.
 
 ## Licencia
 

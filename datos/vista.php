@@ -72,7 +72,8 @@ button:hover{filter:brightness(1.08)}
 .dev button.peligro{background:transparent;color:var(--baja);border:1px solid var(--baja)}
 .dev .acciones{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .dev .mu{color:var(--gris)}.dev .dn{color:var(--baja)}.dev .wa{color:var(--laton)}
-.dev .borrar{margin-top:8px}
+.dev .borrar{margin-top:0}
+.dev h3{font:600 16px "Barlow Condensed",sans-serif;color:var(--gris);margin:14px 0 0}
 .arriba{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .arriba form{margin:0}
 </style>

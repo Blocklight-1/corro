@@ -52,7 +52,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $sid = $campo('sala'); $uid = $campo('persona'); $s = sala($sid);
     if (!$s) $volver('nosala');
     $existe = isset($s['personas'][$uid]);
+    $quien = $existe ? $s['personas'][$uid]['nombre'] : '';
     switch ($campo('accion')) {
+    case 'descargar':                   // la partida, en el mismo formato que «Descargar» del juego (se puede cargar con «Cargar»)
+        $txt = @file_get_contents(dir_sala($sid) . '/partida.php');
+        if ($txt === false) $volver('vacia', $sid);
+        $txt = substr($txt, strlen(CABECERA));
+        $estado = substr($txt, strpos($txt, "\n") + 1);
+        registrar($sid, $s, 'Dev', 'descarga', '', true);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Content-Disposition: attachment; filename="corro-' . preg_replace('/[^a-z0-9]+/', '-', minus($s['nombre'])) . '-' . date('Ymd-His') . '.json"');
+        echo '{"app":"corro","v":1,"saved":"' . date('c') . '","state":' . $estado . '}';
+        exit;
     case 'clave':
         if (!$existe) $volver('nopersona', $sid);
         if (strlen($_POST['clave'] ?? '') < 8) $volver('corta', $sid);
@@ -60,6 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $x['personas'][$uid]['hash'] = password_hash((string)$_POST['clave'], PASSWORD_DEFAULT);
             $x['personas'][$uid]['ver']++;                       // cierra sus sesiones abiertas
         });
+        registrar($sid, $s, 'Dev', 'restablecer', $quien, true);
         $volver('clave', $sid);
     case 'vetar':
         if (!$existe) $volver('nopersona', $sid);
@@ -67,10 +79,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $x['personas'][$uid]['vetado'] = !$x['personas'][$uid]['vetado'];
             $x['personas'][$uid]['ver']++;
         });
+        registrar($sid, $s, 'Dev', $s['personas'][$uid]['vetado'] ? 'readmision' : 'veto', $quien, true);
         $volver('veto', $sid);
     case 'admin':
         if (!$existe) $volver('nopersona', $sid);
         editar_sala($sid, function (array &$x) use ($uid) { $x['admin'] = $uid; });
+        registrar($sid, $s, 'Dev', 'admin', $quien, true);
         $volver('admin', $sid);
     case 'borrar':
         if (minus($campo('confirmar')) !== minus($s['nombre'])) $volver('confirmar', $sid);
@@ -85,7 +99,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $MSG = ['clave' => ['ok', 'Contraseña restablecida. Sus sesiones abiertas se han cerrado.'], 'veto' => ['ok', 'Hecho: vetado o readmitido.'],
         'admin' => ['ok', 'Admin cambiado.'], 'borrada' => ['ok', 'Partida borrada.'], 'corta' => ['error', 'La contraseña debe tener al menos 8 caracteres.'],
         'confirmar' => ['error', 'Para borrar, escribe el nombre exacto de la partida.'], 'token' => ['error', 'El formulario ha caducado. Prueba otra vez.'],
-        'nosala' => ['error', 'Esa partida ya no existe.'], 'nopersona' => ['error', 'Esa persona ya no existe.']];
+        'nosala' => ['error', 'Esa partida ya no existe.'], 'nopersona' => ['error', 'Esa persona ya no existe.'],
+        'vacia' => ['error', 'Esa partida todavía no tiene nada guardado.']];
+$ACCION = ['alta' => 'Da de alta a', 'permisos' => 'Cambia los permisos de', 'veto' => 'Veta a', 'readmision' => 'Readmite a', 'restablecer' => 'Pone contraseña nueva a',
+           'restaurar' => 'Recupera la copia', 'reinicio' => 'Empieza otra partida', 'ajustes' => 'Cambia los ajustes:', 'admin' => 'Hace admin a', 'descarga' => 'Descarga la partida'];
+$AJN = ['resumen' => 'resumen al entrar', 'votos' => 'votaciones', 'votoMin' => 'importe de las votaciones', 'votoLev' => 'votar el apalancamiento', 'avisos' => 'avisos de precio',
+        'notas' => 'notas', 'carteras' => 'carteras individuales', 'retos' => 'retos', 'listaRetos' => 'lista de retos', 'registro' => 'registro', 'pestana' => 'aviso en la pestaña', 'menciones' => 'menciones'];
 $fecha = fn($t) => $t ? date('d/m/Y H:i', (int)$t) : '—';
 $euros = fn($e) => $e === null ? '—' : number_format((float)$e, 2, ',', '.') . ' €';
 $TEMAS = ['normal' => 'Mercado normal', 'crash87' => 'Lunes negro', 'crisis08' => 'Crisis financiera', 'bubble' => 'Burbuja tecnológica'];
@@ -101,7 +120,7 @@ foreach (leer(DIR_SALAS . '/indice.php') as $sid) {
     if ($h) { fgets($h); $meta = json_decode((string)fgets($h), true) ?: []; fclose($h); }
     $copias = glob("$d/copias/*.php") ?: [];
     $kb = 0; foreach (array_merge(glob("$d/*.php") ?: [], $copias) as $f) $kb += filesize($f);
-    $salas[] = ['id' => (string)$sid, 's' => $s, 'meta' => $meta, 'visto' => leer("$d/presencia.php"), 'msgs' => count(leer("$d/mensajes.php")),
+    $salas[] = ['id' => (string)$sid, 's' => $s, 'meta' => $meta, 'visto' => leer("$d/presencia.php"), 'msgs' => count(leer("$d/mensajes.php")), 'reg' => array_slice(array_reverse(leer("$d/registro.php")), 0, 10),
                 'copias' => count($copias), 'kb' => round($kb / 1024)];
 }
 usort($salas, fn($a, $b) => ($b['meta']['t'] ?? $b['s']['creada']) <=> ($a['meta']['t'] ?? $a['s']['creada']));
@@ -165,9 +184,21 @@ cabeza(false, '1100px', 'Corro · Panel Dev'); ?>
 <?php endforeach ?>
       </tbody>
     </table>
+    <?php if ($x['reg']): ?>
+    <h3>Últimas acciones de admin y Dev</h3>
+    <table><tbody>
+<?php foreach ($x['reg'] as $r): ?>
+      <tr><td class="mu"><?= $fecha($r['t']) ?></td><td><b><?= h($r['q']) ?></b><?= $r['dev'] ? ' <span class="wa">Dev</span>' : '' ?></td><td><?= h(($ACCION[$r['a']] ?? $r['a']) . ($r['s'] === '' ? '' : ' ' . ($r['a'] === 'ajustes' ? implode(', ', array_map(fn($k) => $AJN[$k] ?? $k, explode(', ', $r['s']))) : $r['s']))) ?></td></tr>
+<?php endforeach ?>
+    </tbody></table>
+    <?php endif ?>
+    <div class="acciones">
+    <form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="descargar"><input type="hidden" name="sala" value="<?= h($sid) ?>">
+      <button class="peq sec">Descargar la partida</button></form>
     <form method="post" action="./?dev" class="linea borrar"><?= $token ?><input type="hidden" name="accion" value="borrar"><input type="hidden" name="sala" value="<?= h($sid) ?>">
       <input name="confirmar" required autocomplete="off" aria-label="Escribe el nombre de la partida para borrarla" placeholder="Escribe «<?= h($s['nombre']) ?>» para borrarla">
       <button class="peq peligro">Borrar partida</button></form>
+    </div>
   </details>
 <?php endforeach ?>
 <?php if (!$salas): ?><p>Todavía no hay partidas.</p><?php endif ?>

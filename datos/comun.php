@@ -8,6 +8,9 @@
 // datos/salas/<id>/diario.php      quién jugó, cuándo y con qué resultado
 // datos/salas/<id>/mensajes.php    notas entre jugadores
 // datos/salas/<id>/presencia.php   quién tiene la partida abierta y quién la está jugando
+// datos/salas/<id>/notas.php       una nota por valor
+// datos/salas/<id>/votos.php       propuestas de operaciones grandes y sus votos
+// datos/salas/<id>/registro.php    lo que han hecho el admin, los gestores y el Dev
 // datos/salas/<id>/copias/         copias de seguridad comprimidas
 declare(strict_types=1);
 
@@ -19,6 +22,10 @@ const CABECERA = "<?php exit; ?>\n";
 const PERMISOS = ['jugar', 'operar', 'reiniciar', 'gestionar'];
 const ESCENARIOS = ['normal', 'crash87', 'crisis08', 'bubble'];
 const TURNO_SEG = 30;                  // sin noticias de quien juega durante este tiempo, el turno queda libre
+// ajustes de cada partida, que cambia su admin (o quien tenga «gestionar») en Sala > Ajustes
+const AJUSTES = ['resumen' => true, 'votos' => false, 'votoMin' => 5000, 'votoLev' => true, 'avisos' => true, 'notas' => true,
+                 'carteras' => false, 'retos' => true, 'listaRetos' => [], 'registro' => true, 'pestana' => true, 'menciones' => true];
+const TIPOS_RETO = ['indice', 'objetivo', 'suelo', 'diversificar'];
 
 if (is_file(__DIR__ . '/config.php')) require __DIR__ . '/config.php';
 
@@ -129,6 +136,18 @@ function sesion(): ?array
     $p = $s['personas'][$m[2]] ?? null;
     if (!$p || $p['vetado'] || $p['ver'] !== (int)$m[3]) return null;
     return [$m[1], $m[2], $s, $p];
+}
+
+function ajustes(array $s): array { return array_merge(AJUSTES, $s['ajustes'] ?? []); }
+
+// registro de lo que hacen el admin, los gestores y el Dev. Lo del Dev se apunta siempre; lo demás, si la partida lo tiene activado
+function registrar(string $sid, array $sala, string $quien, string $accion, string $sobre = '', bool $dev = false): void
+{
+    if (!$dev && !ajustes($sala)['registro']) return;
+    editar(dir_sala($sid) . '/registro.php', function (array &$r) use ($quien, $accion, $sobre, $dev) {
+        $r[] = ['t' => time(), 'q' => $quien, 'dev' => $dev ? 1 : 0, 'a' => $accion, 's' => $sobre];
+        if (count($r) > 300) array_splice($r, 0, count($r) - 300);
+    });
 }
 
 function es_admin(array $s, string $uid): bool { return $s['admin'] === $uid; }
