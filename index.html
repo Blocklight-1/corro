@@ -288,6 +288,10 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
 .jg .tag{font:600 13px var(--cond);color:var(--laton);margin-left:6px}
 #sala .jg{border-color:#E0DCCE}#sala .jg .est,#sala .jg .enviada{color:#5E7168}#sala .jg .est.on{color:#2B7A4B}#sala .jg .tag{color:#8A6A1E}
 #sala .jg button{background:#fff;color:var(--pizarra);border-color:#B9B5A6}
+/* logros */
+#sala .logros{display:flex;flex-wrap:wrap;gap:6px}
+#sala .lg{border:1px dashed #B9B5A6;border-radius:3px;padding:3px 8px;font-size:13px;color:#7A8A82}
+#sala .lg.on{border:1px solid #8A6A1E;color:var(--pizarra);background:#F3E9C6}#sala .lg small{color:#5E7168}
 /* perfiles */
 .mono{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font:600 13px/1 var(--cond);color:var(--pizarra);flex:none;vertical-align:middle;margin-right:8px}
 .mono.g{width:56px;height:56px;font-size:24px}
@@ -353,6 +357,7 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
   <div class="fila" style="margin:0">
     <span id="srvBar" hidden></span>
     <details class="desp" id="jug" hidden><summary id="jugSum"></summary><div class="menu" id="jugList"></div></details>
+    <button id="bRank" class="sutil" hidden></button>
     <button id="bSala" class="sutil" hidden></button>
     <a id="bMis" class="sutil boton" href="?partidas" data-t="misBtn" hidden></a>
     <details class="desp" id="mas"><summary data-t="masBtn"></summary><div class="menu">
@@ -695,6 +700,12 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  tmpFin:'Temporada terminada',tmpFinP:'El mercado se ha parado. Esta es la clasificación final.',tmpSig:'Empezar la siguiente temporada',
  tmpConf:'Se guardará la clasificación y empezará una partida nueva con otra semilla. ¿Seguir?',tmpHist:'Temporadas anteriores',
  tmpHastaA:a=>`La temporada acaba al empezar ${a}.`,tmpHastaF:a=>`La temporada acaba al terminar el ${a}.`,
+ rank:a=>`Puesto ${a.p} de ${a.n} (${a.r})`,lgT:a=>`Logros (${a.n} de ${a.m})`,
+ lgN:{diez:'+10 %',veinte:'+25 %',indice:'Gana al índice',diversa:'Diversificado',corto:'Primer corto',palanca:'Apalancado',dividendos:'Rentista',anio:'Año ganador',crash:'Superviviente'},
+ lgD:{diez:'Patrimonio un 10 % por encima del inicial',veinte:'Patrimonio un 25 % por encima del inicial',indice:'Ir por delante del índice tras más de 20 sesiones',
+  diversa:'Tener 5 valores distintos a la vez',corto:'Abrir una posición corta',palanca:'Usar apalancamiento de 3× o más',dividendos:'Cobrar 100 € en dividendos',
+  anio:'Cerrar un año ganando al índice',crash:'Seguir en positivo con el índice un 20 % por debajo de su máximo'},
+ n_logro:a=>`Logro conseguido: ${t('lgN')[a.k]}`,
  pfT:'Tu perfil',pfFrase:'Frase de presentación',pfFav:'Valor favorito',pfEstilo:'Estilo inversor',pfCartera:'Los demás pueden ver mi cartera',pfColor:'Color',pfGuardar:'Guardar perfil',
  pfOk:'Perfil guardado.',pfVolver:'Volver a jugadores',pfOculta:'Prefiere no enseñar su cartera.',pfSinCartera:'Aún no tiene cartera en esta partida.',pfVer:a=>`Ver el perfil de ${a}`,
  pfEstilos:{'':'Sin decir',largo:'Largo plazo',especula:'Especulador',dividendos:'Dividendos',indice:'Indexado',cortos:'Cortos y apalancamiento'},
@@ -911,6 +922,12 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  tmpFin:'Season over',tmpFinP:'The market has stopped. These are the final standings.',tmpSig:'Start the next season',
  tmpConf:'The standings will be saved and a new game with another seed will start. Continue?',tmpHist:'Past seasons',
  tmpHastaA:a=>`The season ends when ${a} begins.`,tmpHastaF:a=>`The season ends when ${a} is over.`,
+ rank:a=>`Rank ${a.p} of ${a.n} (${a.r})`,lgT:a=>`Achievements (${a.n} of ${a.m})`,
+ lgN:{diez:'+10%',veinte:'+25%',indice:'Beats the index',diversa:'Diversified',corto:'First short',palanca:'Leveraged',dividendos:'Income investor',anio:'Winning year',crash:'Survivor'},
+ lgD:{diez:'Net worth 10% above the start',veinte:'Net worth 25% above the start',indice:'Ahead of the index after more than 20 sessions',
+  diversa:'Hold 5 different stocks at once',corto:'Open a short position',palanca:'Use 3× leverage or more',dividendos:'Collect €100 in dividends',
+  anio:'Close a year beating the index',crash:'Stay positive with the index 20% below its peak'},
+ n_logro:a=>`Achievement unlocked: ${t('lgN')[a.k]}`,
  pfT:'Your profile',pfFrase:'About you',pfFav:'Favourite stock',pfEstilo:'Investor style',pfCartera:'Others can see my portfolio',pfColor:'Colour',pfGuardar:'Save profile',
  pfOk:'Profile saved.',pfVolver:'Back to players',pfOculta:'Prefers not to show their portfolio.',pfSinCartera:'No portfolio in this game yet.',pfVer:a=>`See ${a}’s profile`,
  pfEstilos:{'':'Not said',largo:'Long term',especula:'Speculator',dividendos:'Dividends',indice:'Index investor',cortos:'Shorts and leverage'},
@@ -1193,7 +1210,7 @@ function endDay(){
   });
   const y0=new Date(S.date).getFullYear(), nd=nextBiz(S.date);
   if(!S.silent&&new Date(nd).getFullYear()!==y0)eachAcc(()=>yearEnd(y0));   // impuestos antes de registrar el cierre del año
-  if(!S.silent)eachAcc(()=>{S.eqH.push({t:S.date,e:r2(equity()),i:r2(S.idx.c)}); if(S.eqH.length>3000)S.eqH.shift();checkRetos()});
+  if(!S.silent)eachAcc(()=>{S.eqH.push({t:S.date,e:r2(equity()),i:r2(S.idx.c)}); if(S.eqH.length>3000)S.eqH.shift();checkRetos();if(SRV)checkLogros()});
   S.day++; S.date=nd;
   if(S.apuestas?.length)settleBets();
   startDay(); if(!S.silent)saveSoon();
@@ -1794,9 +1811,9 @@ const AJ=k=>SRV?(k==='temporada'?SALA?.ajustes?.temporada:!!SALA?.ajustes?.[k]):
 const accName=n=>n==='*'?t('accComun'):GENTE.find(g=>g.id===n)?.n||NICK[n]||'?';
 
 // carteras: cada persona tiene la suya (por su id) y hay una común («*»). La que se ve y se opera está en S; las demás en S.cuentas
-const ACC=['cash','start','pos','orders','fees','divs','lev','realized','fin','yr','carry','carryL','wash','divsPaid','taxPaid','intE','eqH','years','retos'], START=10000;
+const ACC=['cash','start','pos','orders','fees','divs','lev','realized','fin','yr','carry','carryL','wash','divsPaid','taxPaid','intE','eqH','years','retos','logros'], START=10000;
 function newAcc(){return {cash:START,start:START,pos:{},orders:[],fees:0,divs:0,lev:1,realized:0,fin:0,yr:{real:0,fees:0,int:0,div:0,wht:0},carry:0,carryL:[],wash:{},
-  divsPaid:0,taxPaid:0,intE:0,eqH:[{t:S.date,e:START,i:r2(S.idx.c)}],years:[],retos:{}}}
+  divsPaid:0,taxPaid:0,intE:0,eqH:[{t:S.date,e:START,i:r2(S.idx.c)}],years:[],retos:{},logros:{}}}
 function accTake(n){const o={};for(const k of ACC)o[k]=S[k];S.cuentas[S.accOn]=o;const a=S.cuentas[n];for(const k of ACC)S[k]=a[k];delete S.cuentas[n];S.accOn=n}
 // lo que el mercado hace con una cartera (órdenes, margen, dividendos, intereses, impuestos) se hace con todas
 function eachAcc(fn){
@@ -1994,7 +2011,7 @@ function renderSrvBar(){
   $('srvBar').hidden=false;
   $('srvBar').innerHTML=`<b title="${esc(t('srvAs',ME.nombre))}">${esc(SALA.nombre)}</b> `+
     `<button class="sutil" id="bCart" aria-label="${esc(t('cartAria'))}">${esc(t('cartLbl',S.accOn==='*'?t('accComun'):t('cartTuya')))}</button>`;
-  $('bMis').hidden=false;
+  $('bMis').hidden=false;const rk=rankTxt();$('bRank').hidden=!rk;$('bRank').textContent=rk;
   const unread=Math.max(0,lastMsg-seenMsg()), vo=VOTOS+VOTOS_OK;
   $('bSala').hidden=false;$('bSala').innerHTML=esc(t('salaBtn'))+(unread?` <span class="badge" aria-label="${esc(t('unread',unread))}">${unread}</span>`:'')+
     (MENC&&AJ('menciones')?` <span class="badge men" aria-label="${esc(t('menAria',MENC))}">@${MENC}</span>`:'')+
@@ -2077,7 +2094,7 @@ function perfHtml(id){
     `<span class="mu2">${esc(t('pfEstilos')[p.estilo||''])}${p.fav?', '+esc(p.fav):''}</span></div></div>`+(p.frase?`<p>${esc(p.frase)}</p>`:'');
   if(!hasAcc(id))return h+`<p class="mu2">${t('pfSinCartera')}</p>`;
   const x=withAcc(id,()=>{const e=equity();return {e,r:e/S.start-1,i:S.idx.c/(S.eqH[0]?.i||S.idx.c)-1,pos:Object.entries(S.pos).filter(([,q])=>q.q)}});
-  h+=`<p>${t('pfDatos',x)}</p>`;
+  h+=`<p>${t('pfDatos',x)}</p>`+logrosHtml(id);
   if(p.cartera===false&&!yo)return h+`<p class="mu2">${t('pfOculta')}</p>`;
   return h+table(t('pfPos'),x.pos.map(([k,q])=>{const o=getObj(k),v=o?(lastOf(o)-q.avg)*q.q:0;return `<tr><td class="n">${esc(k)}</td><td>${q.q}</td><td>${fmt(q.avg)}</td><td class="n ${cls(v)}">${signed(v)}</td></tr>`}),'—');
 }
@@ -2218,6 +2235,28 @@ const seasonOver=()=>SRV&&(KFIN!=null&&S.k>=KFIN||AJ('temporada')==='anios'&&new
 function seasonEnd(){
   if(finVisto)return;finVisto=true;if(miVel){miVel=0;srvPulse()}
   salaTab='res';openSala('res');
+}
+
+// logros: se comprueban al cerrar cada día en todas las carteras (igual en todos los navegadores)
+const LOGROS={
+  diez:()=>equity()>=S.start*1.1, veinte:()=>equity()>=S.start*1.25,
+  indice:()=>S.eqH.length>20&&equity()/S.start-1>S.idx.c/S.eqH[0].i-1,
+  diversa:()=>Object.values(S.pos).filter(p=>p.q>0).length>=5, corto:()=>Object.values(S.pos).some(p=>p.q<0), palanca:()=>S.lev>=3,
+  dividendos:()=>S.divs>=100, anio:()=>S.years.some(y=>y.r>y.i),
+  crash:()=>{const m=Math.max(...S.eqH.map(x=>x.i));return S.idx.c<=m*.8&&equity()>=S.start},
+};
+function checkLogros(){
+  const L=S.logros??={};
+  for(const k in LOGROS)if(!L[k]&&LOGROS[k]()){L[k]=S.date;if(!accOther)news('logro',{k},'up')}
+}
+const logrosHtml=id=>{const L=withAcc(id,()=>S.logros)||{},ks=Object.keys(LOGROS);
+  return `<h4>${t('lgT',{n:Object.keys(L).length,m:ks.length})}</h4><div class="logros">`+ks.map(k=>`<span class="lg${L[k]?' on':''}" title="${esc(t('lgD')[k])}">${t('lgN')[k]}${L[k]?` <small>${dstr(L[k])}</small>`:''}</span>`).join('')+`</div>`};
+
+// clasificación en vivo: tu puesto entre las carteras personales, en la barra
+function rankTxt(){
+  if(!SRV||!S?.cuentas||!hasAcc(ME.id))return '';
+  const B=accBoard().filter(x=>x.n!=='*').sort((a,b)=>b.r-a.r),i=B.findIndex(x=>x.n===ME.id);
+  return i<0||B.length<2?'':t('rank',{p:i+1,n:B.length,r:pct(B[i].r)});
 }
 
 // apuestas: van por el registro de órdenes, así que todos los navegadores las abren, cobran y pagan igual
@@ -2423,7 +2462,7 @@ async function renderSala(keepMsg){
   }catch(_){if(renderSala.tok===tok)salaSay('dn','errGen')}
 }
 if(SRV){
-  $('bSala').onclick=openSala;$('salaClose').onclick=closeSala;
+  $('bSala').onclick=openSala;$('bRank').onclick=()=>openSala('res');$('salaClose').onclick=closeSala;
   $('salaTabs').onclick=e=>{const b=e.target.closest('button');if(b){salaTab=b.dataset.k;ajDraft=null;perfVer=null;renderSala()}};
   $('sala').addEventListener('keydown',e=>{if(e.key==='Tab')trap($('sala'),e)});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sala').hidden)closeSala()});   // en toda la página: al repintar una pestaña el foco puede salir de la ventana
