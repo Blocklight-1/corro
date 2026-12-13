@@ -10,6 +10,9 @@
 <meta property="og:description" content="Invierte 10.000 € en una bolsa simulada con noticias, crisis, OPAs, cortos y apalancamiento.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#10261F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="iconos/icono-192.png">
+<script>navigator.serviceWorker&&navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2310261F'/%3E%3Cpath d='M22 10.5a8 8 0 1 0 0 11' fill='none' stroke='%23C8A24A' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -163,7 +166,10 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 }
 @media (max-width:600px){.mandos>.fila{flex-wrap:wrap}header{grid-template-columns:1fr 1fr;padding:14px 16px}.marca{grid-column:1/-1}.cuenta{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}body{overflow-x:hidden}.titulo>div:first-child{flex-basis:100%}#wl td:nth-child(4),#pizarra th:nth-child(4){display:none}.dato.grande{font-size:26px}
   .mandos{flex-wrap:wrap;padding:8px 16px}.seg{flex-wrap:wrap}.zona,#chartBox,#lado section{padding-left:16px;padding-right:16px}#wl td:first-child{padding-left:16px}#pizarra h2{padding:0 16px}
-  #cPx{font-size:36px}#chartBox{min-height:360px}#pf th:nth-child(3),#pf td:nth-child(3){display:none}}
+  #cPx{font-size:36px}#chartBox{min-height:360px}#pf th:nth-child(3),#pf td:nth-child(3){display:none}
+  /* móvil: la pizarra no empuja el gráfico y la orden fuera de la vista, y todo se toca con el pulgar */
+  #pizarra{max-height:62vh;overflow-y:auto;overscroll-behavior:contain}
+  .mandos button,.seg button,#ticket input,#ticket select,#ticket button,#chatForm input,#chatForm button,.pleg,#pie button,#sala button,#sala input,#sala select{min-height:40px}}
 
 /* ---------- tutorial: una nota de tiza sobre la pizarra ---------- */
 #tour{position:fixed;inset:0;z-index:50}
@@ -1526,7 +1532,9 @@ const langClick=e=>{const b=e.target.closest('button[data-l]');if(!b)return;LANG
 $('langs').onclick=langClick; document.querySelector('.tourLang').onclick=langClick;
 $('spd').onclick=e=>{const b=e.target.closest('button');if(b)setSpeed(SPEEDS[b.dataset.i])};
 $('views').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;render(true)}};
-const pickRow=sym=>{sel=sym;noteEdit=null;noteHtml='';if(view==='acc')view='d6';$('oPx').value='';render(true)};
+const pickRow=sym=>{sel=sym;noteEdit=null;noteHtml='';if(view==='acc')view='d6';$('oPx').value='';render(true);
+  // en el móvil el gráfico y la orden quedan debajo de la pizarra: se lleva la vista hasta ellos
+  if(matchMedia('(max-width:600px)').matches)$('chartBox').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 $('wl').onclick=e=>{const r=e.target.closest('tr');if(r)pickRow(r.dataset.s)};
 $('pf').onclick=e=>{const r=e.target.closest('tr[data-s]');if(r)pickRow(r.dataset.s)};
 $('wl').onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('tr');if(r){pickRow(r.dataset.s);$('wl').querySelector(`[data-s="${sel}"]`)?.focus()}}};
@@ -2056,9 +2064,11 @@ function presence(L){
 // avisos del sistema: notificaciones del navegador con la pestaña en segundo plano; se piden solo desde el botón de Mi cuenta
 const NT='Notification' in window, ntPref=()=>{try{return localStorage.getItem('corro.notif')}catch(_){return null}};
 const ntSet=v=>{try{localStorage.setItem('corro.notif',v)}catch(_){}};
+// en Android (TWA) new Notification no existe: se avisa desde el service worker
+const aviso=(title,body,tag)=>(navigator.serviceWorker?navigator.serviceWorker.getRegistration():Promise.resolve()).then(r=>r?r.showNotification(title,{body,tag,icon:'iconos/icono-192.png'}):new Notification(title,{body,tag})).catch(()=>{});
 function notify(body,tag){
   if(!document.hidden||!AJ('sistema')||!NT||Notification.permission!=='granted'||ntPref()!=='1')return;
-  try{new Notification(t('title'),{body,tag})}catch(_){}            // texto plano: la API no interpreta HTML
+  aviso(t('title'),body,tag);                                   // texto plano: la API no interpreta HTML
 }
 function ntHtml(){
   if(!AJ('sistema'))return `<p class="mu2">${t('ntAdm')}</p>`;

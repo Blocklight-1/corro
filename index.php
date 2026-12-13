@@ -357,7 +357,7 @@ if ($yo):
   const post = async (a, o) => { const r = await fetch('api.php?a=' + a, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(o) }); return { ...await r.json().catch(() => ({})), ok: r.ok }; };
   const pv = crearPrivado({ el: () => document.getElementById('pv'), me: () => ME, lang: () => <?= json_encode($en ? 'en' : 'es') ?>, get, post,
     say: (c, x) => { const p = document.getElementById('pvMsg'); p.className = c === 'dn' ? 'error' : 'ok'; p.textContent = x; },
-    notify: (x, tag) => { try { if (document.hidden && Notification.permission === 'granted' && localStorage.getItem('corro.notif') === '1') new Notification('Corro', { body: x, tag }); } catch (_) {} },
+    notify: (x, tag) => { try { if (document.hidden && Notification.permission === 'granted' && localStorage.getItem('corro.notif') === '1') navigator.serviceWorker.getRegistration().then(r => r ? r.showNotification('Corro', { body: x, tag, icon: 'iconos/icono-192.png' }) : new Notification('Corro', { body: x, tag })).catch(() => {}); } catch (_) {} },
     amigos: () => AM, nombre: () => null, cambio: () => {} });
   pv.render();
   setInterval(async () => { try { pv.pulse((await get('pconv')).conv); } catch (_) {} }, 5000);

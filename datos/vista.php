@@ -23,6 +23,9 @@ function cabeza(bool $en, string $ancho = '380px', string $titulo = 'Corro'): vo
 <meta name="robots" content="noindex">
 <title><?= h($titulo) ?></title>
 <meta name="theme-color" content="#10261F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="iconos/icono-192.png">
+<script>navigator.serviceWorker&&navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2310261F'/%3E%3Cpath d='M22 10.5a8 8 0 1 0 0 11' fill='none' stroke='%23C8A24A' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
@@ -61,7 +64,7 @@ h2.sep{margin-top:26px}
 .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:36px;align-items:start}
 .der{position:sticky;top:16px}#pvMsg{margin:8px 0 0;min-height:1.4em}
 @media (max-width:860px){.dos{grid-template-columns:1fr}.der{position:static}}
-@media (max-width:600px){body{padding:10px}main{padding:22px 16px}}
+@media (max-width:600px){body{padding:10px}main{padding:22px 16px}details{padding:0}details>summary{padding:12px 0}.amigo button{padding:9px 14px}}
 h2 .cuenta{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--baja);color:var(--pizarra);font-size:15px;line-height:22px;text-align:center;vertical-align:2px}
 h3{font:600 17px "Barlow Condensed",sans-serif;color:var(--gris);margin:14px 0 2px}
 .amigo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0;border-top:1px solid var(--raya)}

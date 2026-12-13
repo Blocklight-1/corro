@@ -40,6 +40,8 @@ $archivos = [ordered]@{
     'index.php'          = 'index.php'
     'api.php'            = 'api.php'
     'privado.js'         = 'privado.js'
+    'sw.js'              = 'sw.js'
+    'manifest.webmanifest' = 'manifest.webmanifest'
     '.htaccess'          = '.htaccess'
     'datos/.htaccess'    = 'datos\.htaccess'
     'datos/comun.php'    = 'datos\comun.php'
@@ -49,6 +51,9 @@ $archivos = [ordered]@{
     'datos/juego.php'    = $tmp
 }
 Get-ChildItem (Join-Path $raiz 'fonts') -File | ForEach-Object { $archivos["fonts/$($_.Name)"] = "fonts\$($_.Name)" }
+Get-ChildItem (Join-Path $raiz 'iconos') -File | ForEach-Object { $archivos["iconos/$($_.Name)"] = "iconos\$($_.Name)" }
+# la APK (TWA) comprueba que la web es suya con /.well-known/assetlinks.json en la raíz del dominio, no en la carpeta del juego
+if (Test-Path (Join-Path $raiz 'android\assetlinks.json')) { $archivos["../.well-known/assetlinks.json"] = 'android\assetlinks.json' }
 
 foreach ($remoto in $archivos.Keys) {
     $local = $archivos[$remoto]

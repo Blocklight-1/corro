@@ -53,7 +53,7 @@ const CSS = `
 @keyframes pvIn{from{opacity:0;transform:translateY(4px)}}
 .pvChat form{margin:0;padding:8px;border-top:1px solid #CFCABA}.pvSol{padding:8px 10px;font-size:13px;border-bottom:1px solid #CFCABA;background:#F6EFD6}
 .pvBox .dn{color:#B0452C}.pvBox .up{color:#2B7A4B}
-@media (max-width:760px){.pvMain{grid-template-columns:1fr;height:auto}.pvList{max-height:130px;border-right:0;border-bottom:1px solid #CFCABA}.pvMsgs{height:300px;flex:none}}
+@media (max-width:760px){.pvMain{grid-template-columns:1fr;height:auto}.pvList{max-height:130px;border-right:0;border-bottom:1px solid #CFCABA}.pvMsgs{height:300px;flex:none}.pvBox button,.pvBox input{min-height:42px}}
 @media (prefers-reduced-motion:reduce){.pvBox button{transition:none}.pvBox button:active{transform:none}.pvB{animation:none}}`;
 
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), unb64 = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));

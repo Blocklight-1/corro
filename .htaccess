@@ -1,2 +1,3 @@
 DirectoryIndex index.php
 Options -Indexes
+AddType application/manifest+json .webmanifest

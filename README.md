@@ -48,6 +48,8 @@ En la rama `cooperativa`, el juego se sirve desde un hosting con PHP 8 y varias 
 
 Para instalarlo: copia `datos/config.example.php` como `datos/config.php` y rellena `SECRETO`, `DEV_ACCESO` y `DEV_PANEL` (los dos códigos del panel Dev, en `?dev`); guarda los datos del FTP en `%USERPROFILE%\_netrc` y ejecuta `.\subir.ps1`, que lo sube a `public/corro/` sin tocar las partidas guardadas.
 
+**App para Android**: la web se instala como app (PWA) y hay una APK que la abre a pantalla completa con la misma cuenta y las mismas partidas (Trusted Web Activity). Cómo generarla y firmarla, en [ANDROID.md](ANDROID.md).
+
 ## Licencia
 
 El código se publica con licencia MIT (ver `LICENSE`). Las tipografías Barlow de la carpeta `fonts` tienen su propia licencia, la SIL Open Font License 1.1 (ver `fonts/OFL.txt`).
