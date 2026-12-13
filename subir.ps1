@@ -39,6 +39,7 @@ $tmp = Join-Path ([IO.Path]::GetTempPath()) 'corro-juego.php'
 $archivos = [ordered]@{
     'index.php'          = 'index.php'
     'api.php'            = 'api.php'
+    'privado.js'         = 'privado.js'
     '.htaccess'          = '.htaccess'
     'datos/.htaccess'    = 'datos\.htaccess'
     'datos/comun.php'    = 'datos\comun.php'

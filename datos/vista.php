@@ -55,6 +55,12 @@ button{transition:transform .12s ease,filter .15s,box-shadow .2s}button:active{t
 .partidas small{font-weight:400;opacity:.75}.partidas .linea2{display:block;font-size:13px}
 details{border-top:1px solid var(--raya);padding:10px 0}details>summary{cursor:pointer;font:600 18px "Barlow Condensed",sans-serif}details form{margin-top:6px}
 h2.sep{margin-top:26px}
+/* «Mis partidas»: saludo arriba, a la izquierda tus partidas y tu cuenta, a la derecha los mensajes privados */
+.cabeza2{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid var(--raya);padding-bottom:12px;margin-bottom:18px}
+.cabeza2 p{margin:0}.salir{color:var(--gris);white-space:nowrap;padding-top:4px}.salir:hover{color:var(--tiza)}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:36px;align-items:start}
+.der{position:sticky;top:16px}#pvMsg{margin:8px 0 0;min-height:1.4em}
+@media (max-width:860px){.dos{grid-template-columns:1fr}.der{position:static}}
 h2 .cuenta{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--baja);color:var(--pizarra);font-size:15px;line-height:22px;text-align:center;vertical-align:2px}
 h3{font:600 17px "Barlow Condensed",sans-serif;color:var(--gris);margin:14px 0 2px}
 .amigo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0;border-top:1px solid var(--raya)}
@@ -110,7 +116,7 @@ function pie(bool $en): void
 <script>
 // botón de ojo: muestra u oculta la contraseña del campo que tiene al lado
 document.addEventListener('click', e => {
-  const b = e.target.closest('.ojoBtn'); if (!b) return;
+  const b = e.target.closest('.ojoBtn'); if (!b || b.closest('.pvBox')) return;
   const i = b.previousElementSibling, ver = i.type === 'password';
   i.type = ver ? 'text' : 'password';
   b.setAttribute('aria-pressed', ver);

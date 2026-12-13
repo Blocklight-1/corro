@@ -226,7 +226,7 @@ if (!isset($_GET['partidas']) && sesion()) {
 $val = fn(string $k) => h($campo($k));
 $off = $error === 'conf' ? ' disabled' : '';
 $err = $error ? '<p class="error" role="alert">' . $T[$error] . '</p>' : '';
-cabeza($en);
+cabeza($en, $yo ? '1060px' : '380px');
 if ($yo):
     $mias = salas_de($yo[1]);
     $abierto = fn(string $a) => $accion === $a ? ' open' : '';
@@ -236,10 +236,12 @@ if ($yo):
             if ($d['uid'] === $yo[1] && $d['e1'] !== null) return sprintf($T['ultimo'], number_format((float)$d['e1'], 2, $en ? '.' : ',', $en ? ',' : '.') . ' €', date('d/m/Y', (int)$d['t1']));
         return $T['sinJugar'];
     }; ?>
-  <h2><?= sprintf($T['hola'], h(nick($yo[2]))) ?></h2>
-  <p><?= sprintf($T['tuUsuario'], h($yo[2]['nombre']), date('d/m/Y', (int)$yo[2]['alta'])) ?></p>
+  <div class="cabeza2"><div><h2><?= sprintf($T['hola'], h(nick($yo[2]))) ?></h2>
+    <p><?= sprintf($T['tuUsuario'], h($yo[2]['nombre']), date('d/m/Y', (int)$yo[2]['alta'])) ?></p></div>
+    <a class="salir" href="?salir"><?= $T['salir'] ?></a></div>
   <?= $ok ? '<p class="ok" role="status">' . $T[$ok] . '</p>' : '' ?>
   <?= $error && !in_array($accion, ['nick', 'clave', 'todo'], true) ? $err : '' ?>
+  <div class="dos"><div class="izq">
   <h2><?= $T['mis'] ?></h2>
   <p><?= $mias ? $T['pMis'] : $T['ninguna'] ?></p>
   <div class="partidas">
@@ -345,7 +347,21 @@ if ($yo):
     <button type="submit"><?= $T['bTodo'] ?></button>
     <?= $accion === 'todo' ? $err : '' ?>
   </form></details>
-  <a class="cambio" href="?salir"><?= $T['salir'] ?></a>
+  </div>
+  <aside class="der"><div id="pv"></div><p id="pvMsg" role="status"></p></aside></div>
+  <script type="module">
+  // mensajes privados: el mismo código que en el juego (privado.js), sin necesidad de entrar en una partida
+  import { crearPrivado } from './privado.js';
+  const H = { 'X-Corro': '1' }, ME = <?= json_encode($yo[1]) ?>, AM = <?= json_encode($am['a'], JSON_HEX_TAG) ?>;
+  const get = async q => { const r = await fetch('api.php?a=' + q, { headers: H, cache: 'no-store' }); if (!r.ok) throw 0; return r.json(); };
+  const post = async (a, o) => { const r = await fetch('api.php?a=' + a, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(o) }); return { ...await r.json().catch(() => ({})), ok: r.ok }; };
+  const pv = crearPrivado({ el: () => document.getElementById('pv'), me: () => ME, lang: () => <?= json_encode($en ? 'en' : 'es') ?>, get, post,
+    say: (c, x) => { const p = document.getElementById('pvMsg'); p.className = c === 'dn' ? 'error' : 'ok'; p.textContent = x; },
+    notify: (x, tag) => { try { if (document.hidden && Notification.permission === 'granted' && localStorage.getItem('corro.notif') === '1') new Notification('Corro', { body: x, tag }); } catch (_) {} },
+    amigos: () => AM, nombre: () => null, cambio: () => {} });
+  pv.render();
+  setInterval(async () => { try { pv.pulse((await get('pconv')).conv); } catch (_) {} }, 5000);
+  </script>
 <?php elseif (!isset($_GET['registro'])): ?>
   <h2><?= $T['entrar'] ?></h2>
   <p><?= $T['pEntrar'] ?></p>

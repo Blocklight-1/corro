@@ -24,6 +24,9 @@ function salir(int $codigo, array|string $r): never
 }
 
 $ses = sesion();
+// el chat privado es de la cuenta: también funciona sin partida elegida (desde «Mis partidas»)
+if (!$ses && in_array($_GET['a'] ?? '', ['pclave', 'pconv', 'pmsgs', 'penviar', 'psol'], true) && ($cu = sesion_cuenta()))
+    $ses = ['-', $cu[1], ['personas' => []], ['nombre' => nick($cu[2])]];
 if (!$ses) salir(401, ['error' => 'auth']);
 // cabecera propia: obliga a que la petición venga de la propia página (otra web no puede añadirla sin permiso CORS)
 if (($_SERVER['HTTP_X_CORRO'] ?? '') !== '1') salir(400, ['error' => 'cabecera']);
@@ -287,7 +290,7 @@ case 'pclave':
 // mis conversaciones y con quién puedo empezar una (amigos y gente de esta partida), con su llave pública
 case 'pconv':
     $cl = leer(DIR_PRIVADO . '/claves.php'); $cs = cuentas();
-    $ids = array_unique([...amigos_de($uid)['a'], ...array_map('strval', array_keys($sala['personas'])), ...array_map('strval', array_keys(leer(DIR_PRIVADO . '/indice.php')[$uid] ?? []))]);
+    $ids = array_unique([...amigos_de($uid)['a'], ...array_merge(...array_map(fn($x) => array_map('strval', array_keys($x['personas'])), array_values(salas_de($uid)))), ...array_map('strval', array_keys(leer(DIR_PRIVADO . '/indice.php')[$uid] ?? []))]);
     $l = [];
     foreach ($ids as $id) if ($id !== $uid && isset($cs[$id])) $l[] = ['id' => $id, 'n' => nick($cs[$id]), 'pub' => $cl[$id]['pub'] ?? null];
     salir(200, ['gente' => $l, 'conv' => leer(DIR_PRIVADO . '/indice.php')[$uid] ?? []]);
