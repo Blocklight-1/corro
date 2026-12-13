@@ -142,17 +142,19 @@ function es_https(): bool
     return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
 }
 
-// ---------- panel Dev: hacen falta los dos códigos; la sesión dura 2 horas ----------
+// ---------- panel Dev: hacen falta DEV_ACCESO y DEV_PANEL; la sesión dura 2 horas ----------
 const COOKIE_DEV = 'corro_dev';
 const DURACION_DEV = 7200;
-function dev_configurado(): bool { return configurado() && defined('DEV_PANEL') && strlen(DEV_PANEL) >= 4; }
-function dev_token(): string { $e = (string)(time() + DURACION_DEV); return $e . '.' . firma('dev.' . DEV_PANEL . '.' . $e); }
+function dev_configurado(): bool { return configurado() && defined('DEV_ACCESO') && strlen(DEV_ACCESO) >= 8 && defined('DEV_PANEL') && strlen(DEV_PANEL) >= 4; }
+// cambiar cualquiera de los dos códigos cierra las sesiones del panel
+function firma_dev(string $exp): string { return firma('dev.' . DEV_ACCESO . '.' . DEV_PANEL . '.' . $exp); }
+function dev_token(): string { $e = (string)(time() + DURACION_DEV); return $e . '.' . firma_dev($e); }
 function es_dev(): bool
 {
     if (!dev_configurado()) return false;
     $t = $_COOKIE[COOKIE_DEV] ?? '';
     return is_string($t) && preg_match('/^(\d{1,12})\.([a-f0-9]{64})$/', $t, $m) && (int)$m[1] >= time()
-        && hash_equals(firma('dev.' . DEV_PANEL . '.' . $m[1]), $m[2]);
+        && hash_equals(firma_dev($m[1]), $m[2]);
 }
 function cookie_dev(string $valor, int $caduca): void
 {

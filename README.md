@@ -38,7 +38,7 @@ En la rama `cooperativa`, el juego se sirve desde un hosting con PHP 8 y varias 
 - **Turnos**: quien tiene el tiempo en marcha tiene el turno; los demás ven la partida actualizarse sola, pero no pueden jugar ni operar hasta que pare.
 - **Ventana «Sala»**: mensajes entre jugadores, diario de sesiones (quién jugó, cuándo y con qué resultado), resultado de las operaciones de cada uno, personas y permisos, copias de seguridad comprimidas (una al día durante 7 días y una antes de cada reinicio) y cambio de contraseña. El historial de operaciones indica quién hizo cada una.
 
-Para instalarlo: copia `datos/config.example.php` como `datos/config.php` y rellena `SECRETO` y `DEV_CODIGO`; guarda los datos del FTP en `%USERPROFILE%\_netrc` y ejecuta `.\subir.ps1`, que lo sube a `public/corro/` sin tocar las partidas guardadas.
+Para instalarlo: copia `datos/config.example.php` como `datos/config.php` y rellena `SECRETO`, `DEV_CODIGO` (para crear partidas), `DEV_ACCESO` y `DEV_PANEL` (los dos códigos del panel Dev, en `?dev`); guarda los datos del FTP en `%USERPROFILE%\_netrc` y ejecuta `.\subir.ps1`, que lo sube a `public/corro/` sin tocar las partidas guardadas.
 
 ## Licencia
 

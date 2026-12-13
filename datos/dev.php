@@ -1,6 +1,6 @@
 <?php
 // Panel Dev (index.php?dev): todas las partidas y sus personas, para dar soporte.
-// Para entrar hacen falta los dos códigos (DEV_CODIGO y DEV_PANEL); la sesión dura 2 horas.
+// Para entrar hacen falta los dos códigos del panel (DEV_ACCESO y DEV_PANEL); la sesión dura 2 horas.
 // Las contraseñas no se pueden ver (se guardan cifradas sin vuelta atrás): el Dev las restablece.
 declare(strict_types=1);
 
@@ -14,7 +14,7 @@ $volver = function (string $msg = '', string $sid = '') {
     header('Location: ./?dev' . ($msg ? '&m=' . $msg : '') . ($sid ? '#s-' . $sid : ''), true, 303);
     exit;
 };
-$error = dev_configurado() ? '' : 'Falta DEV_PANEL en datos/config.php.';
+$error = dev_configurado() ? '' : 'Faltan DEV_ACCESO y DEV_PANEL en datos/config.php.';
 
 if (isset($_GET['salir'])) { cookie_dev('', 1); $volver(); }
 
@@ -22,7 +22,7 @@ if (isset($_GET['salir'])) { cookie_dev('', 1); $volver(); }
 if (!es_dev()) {
     if ($error === '' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if (bloqueado()) $error = 'Demasiados intentos. Vuelve a probar dentro de 15 minutos.';
-        elseif (hash_equals(DEV_CODIGO, $campo('dev')) && hash_equals(DEV_PANEL, $campo('panel'))) {
+        elseif (hash_equals(DEV_ACCESO, $campo('acceso')) && hash_equals(DEV_PANEL, $campo('panel'))) {
             limpiar_fallos();
             cookie_dev(dev_token(), time() + DURACION_DEV);
             $volver();
@@ -33,8 +33,8 @@ if (!es_dev()) {
   <h2>Panel Dev</h2>
   <p>Para entrar hacen falta los dos códigos. La sesión dura 2 horas.</p>
   <form method="post" action="./?dev">
-    <label for="dev">Código Dev</label>
-    <?= campo_clave('dev', 'dev', 'required autocomplete="off" autofocus' . $off, false) ?>
+    <label for="acceso">Código de acceso</label>
+    <?= campo_clave('acceso', 'acceso', 'required inputmode="numeric" autocomplete="off" autofocus' . $off, false) ?>
     <label for="panel">Código del panel</label>
     <?= campo_clave('panel', 'panel', 'required autocomplete="off"' . $off, false) ?>
     <button type="submit"<?= $off ?>>Entrar</button>
