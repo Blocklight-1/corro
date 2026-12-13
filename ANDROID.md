@@ -70,3 +70,24 @@ Copia `app-release-signed.apk` al móvil y ábrelo (permite «instalar apps de o
 ## Avisos
 
 Son avisos locales: salen cuando pasa algo en la partida mientras Corro está abierto o en segundo plano desde hace poco. Se activan igual que en el PC, desde el botón de avisos de «Mi cuenta», y Android pide el permiso la primera vez. Con la app cerrada del todo no llegan (eso necesitaría Web Push en el servidor).
+
+## Alternativa: con Android Studio
+
+El proyecto está en `C:\dev\corro-android`. No lleva código, solo la configuración y una dependencia (`androidbrowserhelper`).
+
+1. Ábrelo en Android Studio. La primera vez, Gradle descarga esa librería.
+2. Ve a «Build > Generate Signed App Bundle or APK… > APK > Create new…» y guarda la clave en `%USERPROFILE%\corro-firma\corro.jks` con el alias `corro`. Elige «release».
+3. La APK queda en `C:\dev\corro-android\app\release\app-release.apk`.
+4. Para `assetlinks.json`, saca la huella SHA-256 (pide la contraseña):
+
+   ```powershell
+   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v -keystore "$env:USERPROFILE\corro-firma\corro.jks" -alias corro
+   ```
+
+   Pégala en `android\assetlinks.json` de este repositorio y ejecuta `.\subir.ps1`:
+
+   ```json
+   [{"relation":["delegate_permission/common.handle_all_urls"],
+     "target":{"namespace":"android_app","package_name":"com.aprendizajeseconomicos.corro",
+               "sha256_cert_fingerprints":["AA:BB:…"]}}]
+   ```
