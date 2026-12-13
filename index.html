@@ -550,12 +550,12 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  permV:{jugar:'avanzar el tiempo',operar:'comprar ni vender',reiniciar:'empezar otra partida ni cargar una',gestionar:'gestionar a las personas'},
  perH:'Persona',perAdmin:'admin',perVetado:'vetado',perVetar:'Vetar',perReadmitir:'Readmitir',
  perGuardar:'Guardar',ojoVer:'Mostrar contraseña',ojoOcultar:'Ocultar contraseña',perVetarConfirm:a=>`¿Vetar a ${a}? Perderá el acceso a la partida al momento.`,
- perAdd:'Añadir a una persona',perNombre:'Usuario',perAddBtn:'Añadir',perOk:'Hecho',
- perNote:'Jugar: avanzar el tiempo. Operar: comprar, vender, órdenes y apalancamiento. Reiniciar: empezar otra partida, cargar un archivo o recuperar una copia. Gestionar: añadir y vetar personas y cambiar sus permisos; solo el admin puede darlo. Para añadir a alguien, escribe el usuario de su cuenta de Corro.',
+ perAdd:'Añadir a una persona',perNombre:'Nick',perAddBtn:'Añadir',perOk:'Hecho',
+ perNote:'Jugar: avanzar el tiempo. Operar: comprar, vender, órdenes y apalancamiento. Reiniciar: empezar otra partida, cargar un archivo o recuperar una copia. Gestionar: añadir y vetar personas y cambiar sus permisos; solo el admin puede darlo. Para añadir a alguien, escribe su nick.',
  unT:'Código para unirse',unSi:a=>`Código: <b>${a}</b>. Quien lo escriba en «Mis partidas» entra con los permisos marcados.`,unNo:'No hay código: solo entra quien añadas tú.',
  unCrear:'Crear código',unOtro:'Cambiar código',unGuardar:'Guardar permisos',unQuitar:'Quitar código',
  cuCambiar:'Cambiar de partida',cuCambiarP:'Vuelve a «Mis partidas» sin salir de tu cuenta.',
- err:{cuenta:'No hay ninguna cuenta con ese usuario.',voto:'Esa propuesta ya no está abierta.',datos:'Datos no válidos.',texto:'El texto es demasiado largo.',nombre:'El usuario debe tener de 2 a 24 letras, números o espacios.',clave:'La contraseña debe tener al menos 8 caracteres.',existe:'Esa persona ya está en la partida.',permiso:'No tienes permiso para hacer eso.',actual:'La contraseña actual no es correcta.'},
+ err:{cuenta:'No hay nadie con ese nick.',voto:'Esa propuesta ya no está abierta.',datos:'Datos no válidos.',texto:'El texto es demasiado largo.',nombre:'El usuario debe tener de 2 a 24 letras, números o espacios.',clave:'La contraseña debe tener al menos 8 caracteres.',existe:'Esa persona ya está en la partida.',permiso:'No tienes permiso para hacer eso.',actual:'La contraseña actual no es correcta.'},
  errGen:'No se ha podido hacer. Prueba otra vez.',
  cpH:['Guardada','Tipo','En la partida','Patrimonio','Tamaño',''],cpDia:'Diaria',cpAntes:'Antes de reiniciar',cpRestaurar:'Recuperar',cpEmpty:'Todavía no hay copias.',cpOk:'Copia recuperada',
  cpConfirm:'¿Recuperar esta copia? Sustituye a la partida actual para todos, aunque antes se guarda una copia de ella.',
@@ -589,7 +589,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  regA:{alta:'Da de alta a',permisos:'Cambia los permisos de',veto:'Veta a',readmision:'Readmite a',restablecer:'Pone contraseña nueva a',restaurar:'Recupera la copia',
   reinicio:'Empieza otra partida',union:'Pone código de unión con permisos:',unionNo:'Quita el código de unión',unido:'Se une con el código',ajustes:'Cambia los ajustes:',admin:'Hace admin a',descarga:'Descarga la partida'},
  ajN:{resumen:'Resumen al entrar',votos:'Votación de operaciones grandes',avisos:'Avisos de precio',notas:'Notas en los valores',carteras:'Carteras individuales',
-  retos:'Retos',registro:'Registro de acciones',pestana:'Aviso en la pestaña',menciones:'Menciones con @',votoMin:'importe mínimo',votoLev:'apalancamiento',listaRetos:'lista de retos'},
+  retos:'Retos',registro:'Registro de acciones',pestana:'Aviso en la pestaña',menciones:'Menciones con @',chatLento:'Modo lento del chat',chatSeg:'segundos del modo lento',votoMin:'importe mínimo',votoLev:'apalancamiento',listaRetos:'lista de retos'},
  ajD:{resumen:'Al entrar, cada persona ve lo que han hecho los demás desde su última visita.',
   votos:'Las operaciones grandes necesitan el visto bueno de otra persona con permiso para operar. No se aplica con carteras individuales.',
   avisos:'Cualquiera puede pedir un aviso cuando un valor llegue a un precio. Salta en las noticias.',
@@ -598,8 +598,10 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
   retos:'Objetivos que pones tú; el juego marca cuándo se cumplen.',
   registro:'Apunta lo que hacen el admin y los gestores. Lo que hace el Dev se apunta siempre.',
   pestana:'El título de la pestaña muestra los mensajes sin leer y avisa cuando queda el turno libre.',
-  menciones:'Escribir @nombre en un mensaje lo resalta y le avisa a esa persona.'},
- ajVotoMin:'Desde (€)',ajVotoLev:'También para subir el apalancamiento',ajRetos:'Retos de la partida',ajQuitar:'Quitar',ajTipo:'Tipo de reto',ajAdd:'Añadir reto',
+  menciones:'Escribir @nombre en un mensaje lo resalta y le avisa a esa persona.',
+  chatLento:'Cada persona solo puede escribir un mensaje cada cierto tiempo. Quien gestiona la partida no espera.'},
+ ajVotoMin:'Desde (€)',ajChatSeg:'Segundos entre mensajes',lentoNota:a=>`Modo lento: puedes escribir un mensaje cada ${a} s.`,
+ lentoAdm:a=>`Modo lento activo (un mensaje cada ${a} s); tú no esperas porque gestionas la partida.`,lentoEspera:a=>`Modo lento: espera ${a} s para el siguiente mensaje.`,ajVotoLev:'También para subir el apalancamiento',ajRetos:'Retos de la partida',ajQuitar:'Quitar',ajTipo:'Tipo de reto',ajAdd:'Añadir reto',
  ajSave:'Guardar ajustes',ajUndo:'Deshacer cambios',ajBadV:'Indica un número',ajMax:'Como mucho 10 retos',ajOk:'Ajustes guardados',
  lbH:['','Cartera','Patrimonio','Rentabilidad','Frente al índice'],lbTu:'(tú)',lbNote:'Cada cartera empezó con 10.000 €. «Frente al índice» compara con lo que ha hecho el índice desde que empezó esa cartera.',
  resT:'Operaciones por persona',
@@ -720,12 +722,12 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  permV:{jugar:'move time forward',operar:'buy or sell',reiniciar:'start another game or load one',gestionar:'manage people'},
  perH:'Person',perAdmin:'admin',perVetado:'banned',perVetar:'Ban',perReadmitir:'Readmit',
  perGuardar:'Save',ojoVer:'Show password',ojoOcultar:'Hide password',perVetarConfirm:a=>`Ban ${a}? They will lose access to the game at once.`,
- perAdd:'Add a person',perNombre:'User',perAddBtn:'Add',perOk:'Done',
- perNote:'Play: move time forward. Trade: buy, sell, orders and leverage. Restart: start another game, load a file or restore a backup. Manage: add and ban people and change their permissions; only the admin can grant it. To add someone, type the user of their Corro account.',
+ perAdd:'Add a person',perNombre:'Nick',perAddBtn:'Add',perOk:'Done',
+ perNote:'Play: move time forward. Trade: buy, sell, orders and leverage. Restart: start another game, load a file or restore a backup. Manage: add and ban people and change their permissions; only the admin can grant it. To add someone, type their nick.',
  unT:'Join code',unSi:a=>`Code: <b>${a}</b>. Anyone who types it in “My games” joins with the ticked permissions.`,unNo:'No code: only people you add can join.',
  unCrear:'Create code',unOtro:'Change code',unGuardar:'Save permissions',unQuitar:'Remove code',
  cuCambiar:'Switch game',cuCambiarP:'Go back to “My games” without signing out.',
- err:{cuenta:'There is no account with that user.',voto:'That proposal is no longer open.',datos:'Invalid data.',texto:'The text is too long.',nombre:'The user name must be 2 to 24 letters, numbers or spaces.',clave:'The password must be at least 8 characters.',existe:'That person is already in the game.',permiso:'You aren’t allowed to do that.',actual:'The current password is not correct.'},
+ err:{cuenta:'There is nobody with that nick.',voto:'That proposal is no longer open.',datos:'Invalid data.',texto:'The text is too long.',nombre:'The user name must be 2 to 24 letters, numbers or spaces.',clave:'The password must be at least 8 characters.',existe:'That person is already in the game.',permiso:'You aren’t allowed to do that.',actual:'The current password is not correct.'},
  errGen:'That didn’t work. Try again.',
  cpH:['Saved','Type','In the game','Equity','Size',''],cpDia:'Daily',cpAntes:'Before restart',cpRestaurar:'Restore',cpEmpty:'No backups yet.',cpOk:'Backup restored',
  cpConfirm:'Restore this backup? It replaces the current game for everyone, though a backup of it is saved first.',
@@ -759,7 +761,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  regA:{alta:'Adds',permisos:'Changes the permissions of',veto:'Bans',readmision:'Readmits',restablecer:'Sets a new password for',restaurar:'Restores backup',
   reinicio:'Starts another game',union:'Sets a join code with permissions:',unionNo:'Removes the join code',unido:'Joins with the code',ajustes:'Changes settings:',admin:'Makes admin',descarga:'Downloads the game'},
  ajN:{resumen:'Summary on entry',votos:'Votes on large trades',avisos:'Price alerts',notas:'Notes on stocks',carteras:'Individual portfolios',
-  retos:'Challenges',registro:'Action log',pestana:'Browser tab notice',menciones:'@mentions',votoMin:'minimum amount',votoLev:'leverage',listaRetos:'challenge list'},
+  retos:'Challenges',registro:'Action log',pestana:'Browser tab notice',menciones:'@mentions',chatLento:'Chat slow mode',chatSeg:'slow mode seconds',votoMin:'minimum amount',votoLev:'leverage',listaRetos:'challenge list'},
  ajD:{resumen:'On entry, each person sees what the others have done since their last visit.',
   votos:'Large trades need the approval of someone else who can trade. Doesn’t apply with individual portfolios.',
   avisos:'Anyone can ask for an alert when a stock reaches a price. It shows up in the news.',
@@ -768,8 +770,10 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
   retos:'Goals you set; the game marks when they are met.',
   registro:'Records what the admin and managers do. Dev actions are always recorded.',
   pestana:'The tab title shows unread messages and tells you when the turn is free.',
-  menciones:'Writing @name in a message highlights it and notifies that person.'},
- ajVotoMin:'From (€)',ajVotoLev:'Also for raising leverage',ajRetos:'Game challenges',ajQuitar:'Remove',ajTipo:'Challenge type',ajAdd:'Add challenge',
+  menciones:'Writing @name in a message highlights it and notifies that person.',
+  chatLento:'Each person can only send one message every so often. Whoever manages the game doesn’t wait.'},
+ ajVotoMin:'From (€)',ajChatSeg:'Seconds between messages',lentoNota:a=>`Slow mode: you can send one message every ${a} s.`,
+ lentoAdm:a=>`Slow mode is on (one message every ${a} s); you don’t wait because you manage the game.`,lentoEspera:a=>`Slow mode: wait ${a} s before your next message.`,ajVotoLev:'Also for raising leverage',ajRetos:'Game challenges',ajQuitar:'Remove',ajTipo:'Challenge type',ajAdd:'Add challenge',
  ajSave:'Save settings',ajUndo:'Undo changes',ajBadV:'Enter a number',ajMax:'10 challenges at most',ajOk:'Settings saved',
  lbH:['','Portfolio','Net worth','Return','Against the index'],lbTu:'(you)',lbNote:'Every portfolio started with €10,000. “Against the index” compares with what the index has done since that portfolio started.',
  resT:'Trades by person',
@@ -1630,12 +1634,15 @@ function eachAcc(fn){
   for(const n of Object.keys(S.cuentas)){accTake(n);accOther=n;try{fn()}finally{accOther=null;accTake(me)}}
 }
 const playsG=g=>g.p.includes('jugar')||g.p.includes('operar');
-const acctNeeds=()=>{if(!SRV||!ME||!S?.stocks)return false;const on=AJ('carteras');if(!S.cuentas)return on;if(S.accOn!==(on?ME.nombre:'*'))return true;
+// alguien cambió de nick: su cartera pasa a llamarse como ahora
+const renamed=()=>S.cuentas?GENTE.flatMap(g=>(g.antes||[]).filter(v=>v!==g.n&&(S.cuentas[v]||S.accOn===v)&&!S.cuentas[g.n]&&S.accOn!==g.n).map(v=>[v,g.n])):[];
+const acctNeeds=()=>{if(!SRV||!ME||!S?.stocks)return false;const on=AJ('carteras');if(!S.cuentas)return on;if(renamed().length)return true;if(S.accOn!==(on?ME.nombre:'*'))return true;
   return on&&GENTE.some(g=>playsG(g)&&g.n!==S.accOn&&!S.cuentas[g.n])};
 // pone en juego la cartera de quien mira (la común si no hay carteras individuales) y crea las que falten
 function acctFix(){
   if(!acctNeeds())return false;const on=AJ('carteras'),want=on?ME.nombre:'*';
   if(!S.cuentas){S.cuentas={};S.accOn='*'}
+  for(const [v,n] of renamed()){if(S.accOn===v)S.accOn=n;else{S.cuentas[n]=S.cuentas[v];delete S.cuentas[v]}}
   if(on)for(const g of GENTE)if(playsG(g)&&g.n!==S.accOn&&!S.cuentas[g.n])S.cuentas[g.n]=newAcc();
   if(S.accOn!==want){S.cuentas[want]??=newAcc();accTake(want)}
   return true;
@@ -1764,7 +1771,7 @@ async function srvPost(a,o){
   if(r.status===401){location.reload();throw 0}
   return {...await r.json().catch(()=>({})),ok:r.ok,st:r.status};
 }
-function srvInfo(o){SALA=o.sala;ME=o.yo}
+function srvInfo(o){SALA=o.sala;ME=o.yo;GENTE=o.gente||GENTE}
 function srvQueue(){if(SRV&&ME&&!srvT)srvT=setTimeout(srvPush,Math.max(0,10000-(performance.now()-srvAt)))}  // como mucho un envío cada 10 s
 async function srvPush(){
   srvT=0;if(!S||srvBusy||!ME)return;const j=srvJ();if(j===srvJson)return;
@@ -1835,11 +1842,12 @@ async function renderSala(keepMsg){
       const m=await load('mensajes');
       const ph=t(AJ('menciones')?'msgPhMen':'msgPh');
       B.innerHTML=`<div class="tabla largo" id="msgList">${m.length?m.map(msgP).join(''):`<p class="mu">${t('msgEmpty')}</p>`}</div>
-        <form id="msgForm" class="fila2"><input id="msgTxt" maxlength="500" autocomplete="off" aria-label="${esc(ph)}" placeholder="${esc(ph)}"><button class="prim">${t('msgSend')}</button></form>`;
+        <form id="msgForm" class="fila2"><input id="msgTxt" maxlength="500" autocomplete="off" aria-label="${esc(ph)}" placeholder="${esc(ph)}"><button class="prim">${t('msgSend')}</button></form>`+
+        (AJ('chatLento')?`<p class="mu2">${t(can('gestionar')?'lentoAdm':'lentoNota',SALA.ajustes.chatSeg)}</p>`:'');
       $('msgList').scrollTop=1e9;
       if(m.length){try{localStorage.setItem(seenKey(),m[m.length-1].id)}catch(_){}lastMsg=Math.max(lastMsg,m[m.length-1].id);MENC=0;renderSrvBar()}
       $('msgForm').onsubmit=async e=>{e.preventDefault();const x=$('msgTxt').value.trim();if(!x)return;
-        const r=await srvPost('mensaje',{texto:x});if(r.ok){await renderSala();$('msgTxt').focus()}else errSay(r)};
+        const r=await srvPost('mensaje',{texto:x});if(r.ok){await renderSala();$('msgTxt').focus()}else if(r.st===429)salaSay('wa','lentoEspera',r.espera);else errSay(r)};
     }else if(salaTab==='diario'){
       const d=await load('diario');
       B.innerHTML=table(t('diH'),d.map(diRow),t('diEmpty'))+`<p class="mu2">${t('diNote')}</p>`;
@@ -1878,10 +1886,11 @@ async function renderSala(keepMsg){
       B.innerHTML=table(t('regH'),L.map(r=>`<tr><td>${when(r.t)}</td><td><b>${esc(r.q)}</b>${r.dev?' <span class="wa">Dev</span>':''}</td>`+
         `<td>${esc(t('regA')[r.a]||r.a)} ${esc(r.a==='ajustes'?r.s.split(', ').map(k=>t('ajN')[k]||k).join(', '):r.s)}</td></tr>`),t('regEmpty'))+`<p class="mu2">${t('regNote')}</p>`;
     }else if(salaTab==='ajustes'){
-      const A=ajDraft??=JSON.parse(JSON.stringify(SALA.ajustes)),KS=['resumen','votos','avisos','notas','carteras','retos','registro','pestana','menciones'];
+      const A=ajDraft??=JSON.parse(JSON.stringify(SALA.ajustes)),KS=['resumen','votos','avisos','notas','carteras','retos','registro','pestana','menciones','chatLento'];
       B.innerHTML=KS.map(k=>`<label class="aj"><input type="checkbox" data-aj="${k}"${A[k]?' checked':''}><span><b>${t('ajN')[k]}</b><br><span class="mu">${t('ajD')[k]}</span></span></label>`+
           (k==='votos'?`<div class="fila2 ajSub"><label class="chk2">${t('ajVotoMin')} <input type="number" id="ajMin" min="0" step="100" value="${A.votoMin}" style="width:110px"></label>`+
-            `<label class="chk2"><input type="checkbox" id="ajLev"${A.votoLev?' checked':''}> ${t('ajVotoLev')}</label></div>`:'')).join('')+
+            `<label class="chk2"><input type="checkbox" id="ajLev"${A.votoLev?' checked':''}> ${t('ajVotoLev')}</label></div>`:'')+
+          (k==='chatLento'?`<div class="fila2 ajSub"><label class="chk2">${t('ajChatSeg')} <input type="number" id="ajSeg" min="3" max="3600" step="1" value="${A.chatSeg}" style="width:90px"></label></div>`:'')).join('')+
         `<h4>${t('ajRetos')}</h4>`+(A.listaRetos.length?A.listaRetos.map((r,i)=>`<p class="msg">${retoTxt(r)} <button class="txt" data-rq="${i}">${t('ajQuitar')}</button></p>`).join(''):`<p class="mu">${t('reEmpty')}</p>`)+
         `<div class="fila2"><select id="ajTipo" aria-label="${esc(t('ajTipo'))}">${['objetivo','suelo','diversificar','indice'].map(k=>`<option value="${k}">${t('retoTipo')[k]}</option>`).join('')}</select>`+
         `<input type="number" id="ajV" min="0" step="any" style="flex:0 0 120px;min-width:0"><button class="txt" id="ajAdd">${t('ajAdd')}</button></div><p class="mu2" id="ajHint"></p>`+
@@ -1890,6 +1899,7 @@ async function renderSala(keepMsg){
       $('ajTipo').onchange=hint;
       B.querySelectorAll('[data-aj]').forEach(i=>i.onchange=()=>{A[i.dataset.aj]=i.checked});
       $('ajMin').oninput=e=>{A.votoMin=Math.max(0,Math.floor(+e.target.value)||0)};$('ajLev').onchange=e=>{A.votoLev=e.target.checked};
+      $('ajSeg').oninput=e=>{A.chatSeg=Math.min(3600,Math.max(3,Math.floor(+e.target.value)||3))};
       $('ajAdd').onclick=()=>{const v=+$('ajV').value;if($('ajV').value===''||!(v>=0))return salaSay('dn','ajBadV');if(A.listaRetos.length>=10)return salaSay('dn','ajMax');
         A.listaRetos.push({id:Math.random().toString(36).slice(2,10),tipo:$('ajTipo').value,v});renderSala(true)};
       B.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>{A.listaRetos.splice(+b.dataset.rq,1);renderSala(true)});

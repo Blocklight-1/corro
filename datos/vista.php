@@ -49,7 +49,9 @@ button:hover{filter:brightness(1.08)}
 .cambio{display:block;text-align:center;margin-top:18px;color:var(--gris)}
 .cambio:hover{color:var(--tiza)}
 .partidas{margin-bottom:22px}.partidas form{margin:0}.partidas button{margin-top:8px;text-align:left;display:flex;justify-content:space-between;gap:12px}
-.partidas small{font-weight:400;opacity:.75}
+.partidas small{font-weight:400;opacity:.75}.partidas .linea2{display:block;font-size:13px}
+details{border-top:1px solid var(--raya);padding:10px 0}details>summary{cursor:pointer;font:600 18px "Barlow Condensed",sans-serif}details form{margin-top:6px}
+h2.sep{margin-top:26px}
 .ojo{position:relative;display:block}
 .ojo input{padding-right:44px}
 .ojoBtn{position:absolute;right:2px;top:2px;bottom:2px;width:40px;margin:0;padding:0;background:transparent;color:var(--gris);display:grid;place-items:center}
@@ -59,7 +61,6 @@ button:hover{filter:brightness(1.08)}
 .dev h2{margin-top:26px}
 .dev .cifras{display:flex;flex-wrap:wrap;gap:6px 28px;margin:4px 0 8px;color:var(--gris)}
 .dev .cifras b{color:var(--tiza);font:600 20px "Barlow Condensed",sans-serif}
-.dev details{border-top:1px solid var(--raya);padding:10px 0}
 .dev summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
 .dev summary b{font:600 20px "Barlow Condensed",sans-serif;color:var(--tiza)}
 .dev summary span{color:var(--gris);font-size:14px}
@@ -76,12 +77,17 @@ button:hover{filter:brightness(1.08)}
 .dev .mu{color:var(--gris)}.dev .dn{color:var(--baja)}.dev .wa{color:var(--laton)}
 .dev .borrar{margin-top:0}
 .dev h3{font:600 16px "Barlow Condensed",sans-serif;color:var(--gris);margin:14px 0 0}
+.dev .pestanas{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--raya);margin:8px 0 14px}
+.dev .pestanas a{padding:8px 14px;color:var(--gris);text-decoration:none;border-bottom:2px solid transparent;font:600 18px "Barlow Condensed",sans-serif}
+.dev .pestanas a span{font:400 13px "Barlow",sans-serif;opacity:.8}
+.dev .pestanas a[aria-current]{color:var(--tiza);border-bottom-color:var(--laton)}
+.dev .buscar{margin-bottom:10px;max-width:520px}.dev .buscar a{color:var(--gris);white-space:nowrap}
 .arriba{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .arriba form{margin:0}
 </style>
 </head>
 <body>
-<main<?= $ancho !== '380px' ? ' class="dev"' : '' ?>>
+<main<?= str_contains($titulo, 'Dev') ? ' class="dev"' : '' ?>>
   <div class="marca">
     <svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#10261F"/><path d="M22 10.5a8 8 0 1 0 0 11" fill="none" stroke="#C8A24A" stroke-width="4" stroke-linecap="round"/></svg>
     <h1>Corro</h1>
@@ -99,6 +105,11 @@ document.addEventListener('click', e => {
   i.type = ver ? 'text' : 'password';
   b.setAttribute('aria-pressed', ver);
   b.title = b.ariaLabel = ver ? <?= json_encode($en ? 'Hide password' : 'Ocultar contraseña') ?> : <?= json_encode($en ? 'Show password' : 'Mostrar contraseña') ?>;
+});
+// botones de copiar (panel Dev)
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copiar]'); if (!b) return;
+  navigator.clipboard.writeText(b.dataset.copiar).then(() => { const t = b.textContent; b.textContent = 'Copiado'; setTimeout(() => b.textContent = t, 1500); });
 });
 </script>
 </body>

@@ -31,6 +31,14 @@ $T = $en ? [
     'nomUsuario' => 'The user name must be 2 to 24 letters, numbers or spaces.', 'corta' => 'The password must be at least 8 characters.',
     'distintas' => 'The passwords don’t match.', 'existe' => 'There is already a game with that name.', 'cuentaExiste' => 'That user name is taken.',
     'codigoMal' => 'That game code is not valid.', 'vetado' => 'You were banned from that game.', 'noCrear' => 'Your account can’t create games.',
+    'nick' => 'Nick (what others see)', 'nickMal' => 'The nick must be 2 to 24 letters, numbers or spaces.', 'nickExiste' => 'That nick is taken.',
+    'hola' => 'Hi, %s', 'tuUsuario' => 'You sign in as <b>%s</b> (only you see this). Account since %s.', 'cuenta' => 'My account',
+    'cNick' => 'Change nick', 'bNick' => 'Change nick', 'claveActual' => 'Current password', 'cClave' => 'Change password', 'nueva' => 'New password (min. 8)',
+    'nueva2' => 'Repeat the new password', 'bClave' => 'Change password', 'todo' => 'Sign out everywhere',
+    'pTodo' => 'Closes your account on every browser where it is open, except this one.', 'bTodo' => 'Sign out on other devices',
+    'actualMal' => 'The current password is not correct.', 'okNick' => 'Nick changed in all your games.', 'okClave' => 'Password changed. Your other sessions have been closed.',
+    'okTodo' => 'Done: your other sessions have been closed.', 'token' => 'The form expired. Try again.',
+    'ultimo' => 'Your net worth: %s · %s', 'sinJugar' => 'You haven’t played yet',
     'scn' => ['normal' => 'Normal market', 'crash87' => 'Black Monday', 'crisis08' => 'Financial crisis', 'bubble' => 'Tech bubble'],
 ] : [
     'entrar' => 'Entrar', 'pEntrar' => 'Con tu cuenta de Corro.', 'registro' => 'Crear una cuenta', 'pRegistro' => 'Necesitas un código de invitación que da el Dev. Cada código sirve una sola vez.',
@@ -45,6 +53,14 @@ $T = $en ? [
     'nomUsuario' => 'El usuario debe tener de 2 a 24 letras, números o espacios.', 'corta' => 'La contraseña debe tener al menos 8 caracteres.',
     'distintas' => 'Las dos contraseñas no coinciden.', 'existe' => 'Ya hay una partida con ese nombre.', 'cuentaExiste' => 'Ese usuario ya existe.',
     'codigoMal' => 'Ese código de partida no vale.', 'vetado' => 'Te han vetado en esa partida.', 'noCrear' => 'Tu cuenta no puede crear partidas.',
+    'nick' => 'Nick (lo que ven los demás)', 'nickMal' => 'El nick debe tener de 2 a 24 letras, números o espacios.', 'nickExiste' => 'Ese nick ya lo usa otra persona.',
+    'hola' => 'Hola, %s', 'tuUsuario' => 'Entras como <b>%s</b> (solo lo ves tú). Cuenta desde el %s.', 'cuenta' => 'Mi cuenta',
+    'cNick' => 'Cambiar nick', 'bNick' => 'Cambiar nick', 'claveActual' => 'Contraseña actual', 'cClave' => 'Cambiar contraseña', 'nueva' => 'Contraseña nueva (mín. 8)',
+    'nueva2' => 'Repite la contraseña nueva', 'bClave' => 'Cambiar contraseña', 'todo' => 'Cerrar sesión en todo',
+    'pTodo' => 'Cierra tu cuenta en todos los navegadores donde esté abierta, menos en este.', 'bTodo' => 'Cerrar en los demás dispositivos',
+    'actualMal' => 'La contraseña actual no es correcta.', 'okNick' => 'Nick cambiado en todas tus partidas.', 'okClave' => 'Contraseña cambiada. Tus otras sesiones se han cerrado.',
+    'okTodo' => 'Hecho: tus otras sesiones se han cerrado.', 'token' => 'El formulario ha caducado. Prueba otra vez.',
+    'ultimo' => 'Tu patrimonio: %s · %s', 'sinJugar' => 'Aún no has jugado',
     'scn' => ['normal' => 'Mercado normal', 'crash87' => 'Lunes negro', 'crisis08' => 'Crisis financiera', 'bubble' => 'Burbuja tecnológica'],
 ];
 
@@ -58,6 +74,15 @@ $entrar = function (string $sid, string $uid, int $ver) {     // deja la sesión
 };
 $yo = sesion_cuenta();
 $accion = $_SERVER['REQUEST_METHOD'] === 'POST' && $error === '' ? $campo('accion') : '';
+// con sesión, cada formulario lleva un token ligado a la cookie: otra web no puede enviarlos en tu nombre
+$conToken = function () use (&$csrf, &$token) {
+    $csrf = firma('csrf.' . $_COOKIE[COOKIE]);
+    $token = '<input type="hidden" name="csrf" value="' . h($csrf) . '">';
+};
+$csrf = $token = '';
+if ($yo) $conToken();
+if ($yo && $accion !== '' && !hash_equals($csrf, $campo('csrf'))) { $error = 'token'; $accion = ''; }
+$ok = '';
 
 if (!$yo && in_array($accion, ['entrar', 'registro'], true)) {
     if (bloqueado()) $error = 'bloqueo';
@@ -69,14 +94,40 @@ if (!$yo && in_array($accion, ['entrar', 'registro'], true)) {
         registrar_fallo();                                       // espera 1 s: tarda lo mismo exista o no la cuenta
         $error = 'mal';
     } elseif (!nombre_valido($campo('usuario'), 2, 24)) $error = 'nomUsuario';
+    elseif (!nombre_valido($campo('nick'), 2, 24)) $error = 'nickMal';
     elseif (strlen($clave) < 8) $error = 'corta';
     elseif ($clave !== ($_POST['clave2'] ?? null)) $error = 'distintas';
     else {
-        $r = registrar_cuenta(strtoupper($campo('invitacion')), $campo('usuario'), $clave);
+        $r = registrar_cuenta(strtoupper($campo('invitacion')), $campo('usuario'), $campo('nick'), $clave);
         if ($r === 'invitacion') { registrar_fallo(); $error = 'invitacionMal'; }
         elseif ($r === 'existe') $error = 'cuentaExiste';
+        elseif ($r === 'nickExiste') $error = 'nickExiste';
         else { limpiar_fallos(); $entrar('-', (string)id_cuenta($campo('usuario')), 1); }
     }
+} elseif ($yo && in_array($accion, ['nick', 'clave', 'todo'], true)) {
+    // lo que cambia la cuenta pide la contraseña actual
+    if (bloqueado()) $error = 'bloqueo';
+    elseif ($accion !== 'todo' && !password_verify($clave, $yo[2]['hash'])) { registrar_fallo(); $error = 'actualMal'; }
+    elseif ($accion === 'nick') {
+        if (!nombre_valido($campo('nick'), 2, 24)) $error = 'nickMal';
+        elseif (!cambiar_nick($yo[1], $campo('nick'))) $error = 'nickExiste';
+        else $ok = 'okNick';
+    } else {
+        $nueva = is_string($_POST['nueva'] ?? null) ? $_POST['nueva'] : '';
+        if ($accion === 'clave' && strlen($nueva) < 8) $error = 'corta';
+        elseif ($accion === 'clave' && $nueva !== ($_POST['nueva2'] ?? null)) $error = 'distintas';
+        else {
+            // subir la versión cierra las demás sesiones; esta recibe una cookie nueva
+            $ver = editar_cuenta($yo[1], function (array &$c) use ($accion, $nueva) {
+                if ($accion === 'clave') $c['hash'] = password_hash($nueva, PASSWORD_DEFAULT);
+                return ++$c['ver'];
+            });
+            $_COOKIE[COOKIE] = token_nuevo('-', $yo[1], $ver);
+            poner_cookie($_COOKIE[COOKIE], time() + DURACION);
+            $ok = $accion === 'clave' ? 'okClave' : 'okTodo';
+        }
+    }
+    if ($ok) { limpiar_fallos(); $yo = sesion_cuenta(); $conToken(); }
 } elseif ($yo && $accion === 'elegir') {
     $sid = $campo('sala');
     if (isset(salas_de($yo[1])[$sid])) $entrar($sid, $yo[1], $yo[2]['ver']);
@@ -94,12 +145,12 @@ if (!$yo && in_array($accion, ['entrar', 'registro'], true)) {
             $r = editar_sala($sid, function (array &$s) use ($yo) {
                 $p = $s['personas'][$yo[1]] ?? null;
                 if ($p) return $p['vetado'] ? 'vetado' : '';     // un vetado no vuelve a entrar con el código
-                $s['personas'][$yo[1]] = persona_nueva($yo[2]['nombre'], $s['union']['permisos']);
+                $s['personas'][$yo[1]] = persona_nueva(nick($yo[2]), $s['union']['permisos']);
                 return 'nueva';
             });
             if ($r === 'vetado') $error = 'vetado';
             else {
-                if ($r === 'nueva') registrar($sid, sala($sid), $yo[2]['nombre'], 'unido');
+                if ($r === 'nueva') registrar($sid, sala($sid), nick($yo[2]), 'unido');
                 $entrar($sid, $yo[1], $yo[2]['ver']);
             }
         }
@@ -110,7 +161,7 @@ if (!$yo && in_array($accion, ['entrar', 'registro'], true)) {
     else {
         $tema = in_array($campo('tema'), ESCENARIOS, true) ? $campo('tema') : 'normal';
         $desc = mb_substr(trim(preg_replace('/[\x00-\x1F\x7F<>"\'`&]+/u', ' ', $campo('desc')) ?? ''), 0, 200);
-        $sid = crear_sala($campo('partida'), $tema, $desc, $yo[1], $yo[2]['nombre']);
+        $sid = crear_sala($campo('partida'), $tema, $desc, $yo[1], nick($yo[2]));
         if (!$sid) $error = 'existe';
         else $entrar($sid, $yo[1], $yo[2]['ver']);
     }
@@ -127,27 +178,37 @@ $off = $error === 'conf' ? ' disabled' : '';
 $err = $error ? '<p class="error" role="alert">' . $T[$error] . '</p>' : '';
 cabeza($en);
 if ($yo):
-    $mias = salas_de($yo[1]); ?>
+    $mias = salas_de($yo[1]);
+    $abierto = fn(string $a) => $accion === $a ? ' open' : '';
+    // mis números en cada partida: el patrimonio con que acabé mi última sesión (del diario)
+    $ultimo = function (string $sid) use ($yo, $T, $en): string {
+        foreach (array_reverse(leer(dir_sala($sid) . '/diario.php')) as $d)
+            if ($d['uid'] === $yo[1] && $d['e1'] !== null) return sprintf($T['ultimo'], number_format((float)$d['e1'], 2, $en ? '.' : ',', $en ? ',' : '.') . ' €', date('d/m/Y', (int)$d['t1']));
+        return $T['sinJugar'];
+    }; ?>
+  <h2><?= sprintf($T['hola'], h(nick($yo[2]))) ?></h2>
+  <p><?= sprintf($T['tuUsuario'], h($yo[2]['nombre']), date('d/m/Y', (int)$yo[2]['alta'])) ?></p>
+  <?= $ok ? '<p class="ok" role="status">' . $T[$ok] . '</p>' : '' ?>
+  <?= $error && !in_array($accion, ['nick', 'clave', 'todo'], true) ? $err : '' ?>
   <h2><?= $T['mis'] ?></h2>
   <p><?= $mias ? $T['pMis'] : $T['ninguna'] ?></p>
   <div class="partidas">
 <?php foreach ($mias as $sid => $s): ?>
-    <form method="post" action="./"><input type="hidden" name="accion" value="elegir"><input type="hidden" name="sala" value="<?= h($sid) ?>">
-      <button><?= h($s['nombre']) ?><small><?= $T['scn'][$s['tema']] ?? '' ?><?= $s['admin'] === $yo[1] ? ' · ' . $T['admin'] : '' ?></small></button></form>
+    <form method="post" action="./"><?= $token ?><input type="hidden" name="accion" value="elegir"><input type="hidden" name="sala" value="<?= h($sid) ?>">
+      <button><span><?= h($s['nombre']) ?><small class="linea2"><?= h($ultimo((string)$sid)) ?></small></span><small><?= $T['scn'][$s['tema']] ?? '' ?><?= $s['admin'] === $yo[1] ? ' · ' . $T['admin'] : '' ?></small></button></form>
 <?php endforeach ?>
   </div>
-  <?= in_array($accion, ['unirse', 'crear'], true) ? $err : '' ?>
-  <h2><?= $T['unirse'] ?></h2>
-  <form method="post" action="./?partidas">
+  <details<?= $abierto('unirse') ?>><summary><?= $T['unirse'] ?></summary>
+  <form method="post" action="./?partidas"><?= $token ?>
     <input type="hidden" name="accion" value="unirse">
     <label for="codigo"><?= $T['codigo'] ?></label>
     <input id="codigo" name="codigo" required maxlength="20" autocomplete="off" spellcheck="false">
     <button type="submit"><?= $T['bUnirse'] ?></button>
-  </form>
+  </form></details>
 <?php if ($yo[2]['crear']): ?>
-  <h2><?= $T['crear'] ?></h2>
+  <details<?= $abierto('crear') ?>><summary><?= $T['crear'] ?></summary>
   <p><?= $T['pCrear'] ?></p>
-  <form method="post" action="./?partidas">
+  <form method="post" action="./?partidas"><?= $token ?>
     <input type="hidden" name="accion" value="crear">
     <label for="partida"><?= $T['partida'] ?></label>
     <input id="partida" name="partida" required minlength="3" maxlength="40" autocomplete="off" value="<?= $val('partida') ?>">
@@ -158,9 +219,39 @@ if ($yo):
     <label for="desc"><?= $T['desc'] ?></label>
     <input id="desc" name="desc" maxlength="200" autocomplete="off" placeholder="<?= $T['descPh'] ?>" value="<?= $val('desc') ?>">
     <button type="submit"><?= $T['bCrear'] ?></button>
-  </form>
+  </form></details>
 <?php endif ?>
-  <a class="cambio" href="?salir"><?= $T['salir'] ?> (<?= h($yo[2]['nombre']) ?>)</a>
+  <h2 class="sep"><?= $T['cuenta'] ?></h2>
+  <details<?= $abierto('nick') ?>><summary><?= $T['cNick'] ?></summary>
+  <form method="post" action="./?partidas"><?= $token ?>
+    <input type="hidden" name="accion" value="nick">
+    <label for="nick"><?= $T['nick'] ?></label>
+    <input id="nick" name="nick" required minlength="2" maxlength="24" autocomplete="nickname" value="<?= h($accion === 'nick' ? $campo('nick') : nick($yo[2])) ?>">
+    <label for="claveN"><?= $T['claveActual'] ?></label>
+    <?= campo_clave('claveN', 'clave', 'required autocomplete="current-password"', $en) ?>
+    <button type="submit"><?= $T['bNick'] ?></button>
+    <?= $accion === 'nick' ? $err : '' ?>
+  </form></details>
+  <details<?= $abierto('clave') ?>><summary><?= $T['cClave'] ?></summary>
+  <form method="post" action="./?partidas"><?= $token ?>
+    <input type="hidden" name="accion" value="clave">
+    <label for="claveC"><?= $T['claveActual'] ?></label>
+    <?= campo_clave('claveC', 'clave', 'required autocomplete="current-password"', $en) ?>
+    <label for="nueva"><?= $T['nueva'] ?></label>
+    <?= campo_clave('nueva', 'nueva', 'required minlength="8" autocomplete="new-password"', $en) ?>
+    <label for="nueva2"><?= $T['nueva2'] ?></label>
+    <?= campo_clave('nueva2', 'nueva2', 'required minlength="8" autocomplete="new-password"', $en) ?>
+    <button type="submit"><?= $T['bClave'] ?></button>
+    <?= $accion === 'clave' ? $err : '' ?>
+  </form></details>
+  <details<?= $abierto('todo') ?>><summary><?= $T['todo'] ?></summary>
+  <form method="post" action="./?partidas"><?= $token ?>
+    <input type="hidden" name="accion" value="todo">
+    <p><?= $T['pTodo'] ?></p>
+    <button type="submit"><?= $T['bTodo'] ?></button>
+    <?= $accion === 'todo' ? $err : '' ?>
+  </form></details>
+  <a class="cambio" href="?salir"><?= $T['salir'] ?></a>
 <?php elseif (!isset($_GET['registro'])): ?>
   <h2><?= $T['entrar'] ?></h2>
   <p><?= $T['pEntrar'] ?></p>
@@ -180,9 +271,11 @@ if ($yo):
   <form method="post" action="./?registro">
     <input type="hidden" name="accion" value="registro">
     <label for="invitacion"><?= $T['invitacion'] ?></label>
-    <input id="invitacion" name="invitacion" required maxlength="20" autocomplete="off" spellcheck="false" value="<?= $val('invitacion') ?>" autofocus<?= $off ?>>
+    <input id="invitacion" name="invitacion" required maxlength="20" autocomplete="off" spellcheck="false" value="<?= h($campo('invitacion') ?: (is_string($_GET['inv'] ?? null) ? $_GET['inv'] : '')) ?>" autofocus<?= $off ?>>
     <label for="usuario"><?= $T['usuario'] ?></label>
     <input id="usuario" name="usuario" required minlength="2" maxlength="24" autocomplete="username" value="<?= $val('usuario') ?>"<?= $off ?>>
+    <label for="nick"><?= $T['nick'] ?></label>
+    <input id="nick" name="nick" required minlength="2" maxlength="24" autocomplete="nickname" value="<?= $val('nick') ?>"<?= $off ?>>
     <label for="clave"><?= $T['clave'] ?></label>
     <?= campo_clave('clave', 'clave', 'required minlength="8" autocomplete="new-password"' . $off, $en) ?>
     <label for="clave2"><?= $T['clave2'] ?></label>

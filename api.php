@@ -40,6 +40,13 @@ function yo_publico(array $sala, string $uid): array
             'permisos' => es_admin($sala, $uid) ? PERMISOS : $p['permisos']];
 }
 function nombre_de(array $sala, string $uid): string { return $sala['personas'][$uid]['nombre'] ?? '?'; }
+// quién está en la partida (sin vetados), con sus permisos y nicks anteriores: menciones, votos y carteras
+function gente(array $sala): array
+{
+    $g = [];
+    foreach ($sala['personas'] as $k => $p) if (!$p['vetado']) $g[] = ['n' => $p['nombre'], 'p' => es_admin($sala, (string)$k) ? PERMISOS : $p['permisos'], 'antes' => $p['antes'] ?? []];
+    return $g;
+}
 function sala_publica(array $sala): array { return ['nombre' => $sala['nombre'], 'tema' => $sala['tema'], 'desc' => $sala['desc'], 'ajustes' => ajustes($sala)]; }
 // propuestas que siguen abiertas: caducan a las 24 horas
 const VOTO_SEG = 86400;
@@ -123,7 +130,7 @@ case 'estado':
     $v = 0; $estado = 'null';
     if ($h) { flock($h, LOCK_SH); fgets($h); $v = (int)(json_decode((string)fgets($h), true)['v'] ?? 0); $estado = stream_get_contents($h) ?: 'null'; fclose($h); }
     // «visto»: la última vez que esta persona tuvo la partida delante, para el resumen de lo que ha pasado desde entonces
-    $info = json_encode(['v' => $v, 'sala' => sala_publica($sala), 'yo' => yo_publico($sala, $uid),
+    $info = json_encode(['v' => $v, 'sala' => sala_publica($sala), 'yo' => yo_publico($sala, $uid), 'gente' => gente($sala),
                          'visto' => (int)(leer("$dir/presencia.php")[$uid]['vis'] ?? 0)], JSON_UNESCAPED_UNICODE);
     salir(200, substr($info, 0, -1) . ',"state":' . $estado . '}');
 
@@ -136,8 +143,6 @@ case 'pulso':
         return $otro;
     });
     $aj = ajustes($sala);
-    $gente = [];                                        // para las menciones y para saber quién puede votar
-    foreach ($sala['personas'] as $k => $p) if (!$p['vetado']) $gente[] = ['n' => $p['nombre'], 'p' => es_admin($sala, (string)$k) ? PERMISOS : $p['permisos']];
     $pend = 0; $aprobadas = 0;                         // propuestas que puedo votar y propuestas mías ya aprobadas
     if ($aj['votos'] && !$aj['carteras'] && puede($sala, $uid, 'operar'))
         foreach (votos_vivos(leer("$dir/votos.php")) as $x) {
@@ -154,7 +159,7 @@ case 'pulso':
     foreach (presencia($sid) as $k => $v) if ($k !== $uid && time() - $v['t'] <= 45 && !($sala['personas'][$k]['vetado'] ?? true)) $conectados[] = nombre_de($sala, (string)$k);
     salir(200, ['v' => (int)meta_partida("$dir/partida.php")['v'], 'turno' => $turno ? nombre_de($sala, $turno) : null,
                 'conectados' => $conectados, 'msg' => $msgs ? end($msgs)['id'] : 0, 'yo' => yo_publico($sala, $uid),
-                'aj' => $aj, 'gente' => $gente, 'votos' => $pend, 'votosOk' => $aprobadas, 'men' => $men, 'notas' => $aj['notas'] ? leer("$dir/notas.php") : []]);
+                'aj' => $aj, 'gente' => gente($sala), 'votos' => $pend, 'votosOk' => $aprobadas, 'men' => $men, 'notas' => $aj['notas'] ? leer("$dir/notas.php") : []]);
 
 case 'guardar':
     exige($post);
@@ -191,11 +196,15 @@ case 'mensaje':
     exige($post);
     $x = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $s($json['texto'] ?? '')) ?? '');
     if ($x === '' || mb_strlen($x) > 500) salir(400, ['error' => 'texto']);
-    editar("$dir/mensajes.php", function (array &$m) use ($uid, $sala, $x) {
+    $aj = ajustes($sala);
+    $lento = $aj['chatLento'] && !puede($sala, $uid, 'gestionar') ? $aj['chatSeg'] : 0;   // modo lento: quien gestiona no espera
+    $espera = editar("$dir/mensajes.php", function (array &$m) use ($uid, $sala, $x, $lento) {
+        foreach (array_reverse($m) as $y) if ($y['uid'] === $uid) { if (time() - $y['t'] < $lento) return $lento - (time() - $y['t']); break; }
         $m[] = ['id' => ($m ? end($m)['id'] : 0) + 1, 'uid' => $uid, 'n' => nombre_de($sala, $uid), 't' => time(), 'x' => $x];
         if (count($m) > 200) array_splice($m, 0, count($m) - 200);
+        return 0;
     });
-    salir(200, ['ok' => 1]);
+    $espera ? salir(429, ['error' => 'lento', 'espera' => $espera]) : salir(200, ['ok' => 1]);
 
 case 'personas':
     exige(puede($sala, $uid, 'gestionar'));
@@ -204,19 +213,19 @@ case 'personas':
         'permisos' => es_admin($sala, (string)$k) ? PERMISOS : $p['permisos'], 'vetado' => $p['vetado'], 'alta' => $p['alta']];
     salir(200, $l);
 
-case 'persona':                                          // añade a la partida una cuenta que ya existe
+case 'persona':                                          // añade a la partida una cuenta que ya existe, por su nick
     exige($post && puede($sala, $uid, 'gestionar'));
     $permisos = array_values(array_intersect(PERMISOS, (array)($json['permisos'] ?? [])));
     if (in_array('gestionar', $permisos, true) && !es_admin($sala, $uid)) salir(403, ['error' => 'permiso']);
-    $id = id_cuenta(trim($s($json['nombre'] ?? '')));
+    $id = id_nick(trim($s($json['nombre'] ?? '')));
     $c = $id ? cuentas()[$id] : null;
     if (!$c || $c['bloqueada']) salir(404, ['error' => 'cuenta']);
     $ok = editar_sala($sid, function (array &$s) use ($id, $c, $permisos) {
         if (isset($s['personas'][$id])) return false;
-        $s['personas'][$id] = persona_nueva($c['nombre'], $permisos);
+        $s['personas'][$id] = persona_nueva(nick($c), $permisos);
         return true;
     });
-    if ($ok) registrar($sid, $sala, $yo['nombre'], 'alta', $c['nombre']);
+    if ($ok) registrar($sid, $sala, $yo['nombre'], 'alta', nick($c));
     $ok ? salir(200, ['ok' => 1]) : salir(409, ['error' => 'existe']);
 
 // código para unirse a la partida sin que el admin te añada; entra con los permisos fijados aquí (nunca «gestionar»)
@@ -289,6 +298,7 @@ case 'ajustes':
     $n = AJUSTES;
     foreach ($n as $k => $v) if (is_bool($v)) $n[$k] = (bool)($json[$k] ?? $v);
     $n['votoMin'] = max(0, min(1e9, (int)($json['votoMin'] ?? AJUSTES['votoMin'])));
+    $n['chatSeg'] = max(3, min(3600, (int)($json['chatSeg'] ?? AJUSTES['chatSeg'])));
     $n['listaRetos'] = [];
     foreach (array_slice((array)($json['listaRetos'] ?? []), 0, 10) as $r) {
         if (!is_array($r) || !in_array($r['tipo'] ?? '', TIPOS_RETO, true) || !is_numeric($r['v'] ?? null)) continue;

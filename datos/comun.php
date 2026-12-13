@@ -2,7 +2,7 @@
 // Código compartido por index.php y api.php. La carpeta datos/ no se sirve por web (ver datos/.htaccess) y,
 // por si el servidor ignorase .htaccess, todos los archivos de datos empiezan por CABECERA y no muestran nada.
 //
-// datos/cuentas.php                cuentas: nombre, contraseña cifrada, si puede crear partidas, si está bloqueada
+// datos/cuentas.php                cuentas: usuario para entrar (no cambia), nick que ven los demás, contraseña cifrada, si crea partidas, si está bloqueada
 // datos/invitaciones.php           códigos de un solo uso para registrarse (los crea el Dev)
 // datos/salas/indice.php           nombre de partida en minúsculas -> id
 // datos/salas/<id>/sala.php        nombre, temática, código de unión, personas (cuenta -> permisos y veto)
@@ -27,7 +27,8 @@ const ESCENARIOS = ['normal', 'crash87', 'crisis08', 'bubble'];
 const TURNO_SEG = 30;                  // sin noticias de quien juega durante este tiempo, el turno queda libre
 // ajustes de cada partida, que cambia su admin (o quien tenga «gestionar») en Sala > Ajustes
 const AJUSTES = ['resumen' => true, 'votos' => false, 'votoMin' => 5000, 'votoLev' => true, 'avisos' => true, 'notas' => true,
-                 'carteras' => false, 'retos' => true, 'listaRetos' => [], 'registro' => true, 'pestana' => true, 'menciones' => true];
+                 'carteras' => false, 'retos' => true, 'listaRetos' => [], 'registro' => true, 'pestana' => true, 'menciones' => true,
+                 'chatLento' => false, 'chatSeg' => 30];
 const TIPOS_RETO = ['indice', 'objetivo', 'suelo', 'diversificar'];
 
 if (is_file(__DIR__ . '/config.php')) require __DIR__ . '/config.php';
@@ -117,23 +118,36 @@ function persona_nueva(string $nombre, array $permisos): array
 const F_CUENTAS = DIR_DATOS . '/cuentas.php';
 const F_INVITACIONES = DIR_DATOS . '/invitaciones.php';
 function cuentas(): array { return leer(F_CUENTAS); }
+function nick(array $c): string { return $c['nick'] ?? $c['nombre']; }      // las cuentas de antes del nick usan su usuario
+function nick_libre(array $cuentas, string $nick, string $salvo = ''): bool
+{
+    foreach ($cuentas as $id => $c) if ((string)$id !== $salvo && minus(nick($c)) === minus($nick)) return false;
+    return true;
+}
+function id_nick(string $nick): ?string
+{
+    foreach (cuentas() as $id => $c) if (minus(nick($c)) === minus($nick)) return (string)$id;
+    return null;
+}
 function id_cuenta(string $nombre): ?string
 {
     foreach (cuentas() as $id => $c) if (minus($c['nombre']) === minus($nombre)) return (string)$id;
     return null;
 }
 // registro con un código de invitación de un solo uso: se gasta y se crea la cuenta a la vez
-function registrar_cuenta(string $codigo, string $nombre, string $clave): string
+function registrar_cuenta(string $codigo, string $nombre, string $nick, string $clave): string
 {
     $uid = 'u' . bin2hex(random_bytes(4));   // con letra delante: PHP convertiría a número una clave solo de cifras
-    return editar(F_INVITACIONES, function (array &$inv) use ($codigo, $nombre, $clave, $uid) {
+    return editar(F_INVITACIONES, function (array &$inv) use ($codigo, $nombre, $nick, $clave, $uid) {
         if (!isset($inv[$codigo]) || $inv[$codigo]['usada']) return 'invitacion';
-        $hecho = editar(F_CUENTAS, function (array &$c) use ($nombre, $clave, $uid) {
-            foreach ($c as $x) if (minus($x['nombre']) === minus($nombre)) return false;
-            $c[$uid] = ['nombre' => trim($nombre), 'hash' => password_hash($clave, PASSWORD_DEFAULT), 'ver' => 1, 'alta' => time(), 'crear' => false, 'bloqueada' => false];
-            return true;
+        $hecho = editar(F_CUENTAS, function (array &$c) use ($nombre, $nick, $clave, $uid) {
+            foreach ($c as $x) if (minus($x['nombre']) === minus($nombre)) return 'existe';
+            if (!nick_libre($c, $nick)) return 'nickExiste';
+            $c[$uid] = ['nombre' => trim($nombre), 'nick' => trim($nick), 'hash' => password_hash($clave, PASSWORD_DEFAULT), 'ver' => 1, 'alta' => time(),
+                        'crear' => false, 'bloqueada' => false];
+            return '';
         });
-        if (!$hecho) return 'existe';
+        if ($hecho !== '') return $hecho;
         $inv[$codigo]['usada'] = $uid;
         $inv[$codigo]['tu'] = time();
         return '';
@@ -153,6 +167,24 @@ function salas_de(string $uid): array
         if ($s && isset($s['personas'][$uid]) && !$s['personas'][$uid]['vetado']) $l[(string)$sid] = $s;
     }
     return $l;
+}
+// cambia el nick y lo pone en todas sus partidas; el anterior se guarda para que su cartera siga siendo suya
+function cambiar_nick(string $uid, string $nuevo): bool
+{
+    $viejo = editar(F_CUENTAS, function (array &$c) use ($uid, $nuevo) {
+        if (!isset($c[$uid]) || !nick_libre($c, $nuevo, $uid)) return null;
+        $v = nick($c[$uid]);
+        $c[$uid]['nick'] = trim($nuevo);
+        return $v;
+    });
+    if ($viejo === null) return false;
+    foreach (leer(DIR_SALAS . '/indice.php') as $sid) editar_sala((string)$sid, function (array &$s) use ($uid, $nuevo, $viejo) {
+        if (!isset($s['personas'][$uid])) return;               // también en las que está vetado, por si lo readmiten
+        $p = &$s['personas'][$uid];
+        $p['nombre'] = trim($nuevo);
+        $p['antes'] = array_slice(array_values(array_unique([...($p['antes'] ?? []), $viejo])), -10);
+    });
+    return true;
 }
 function codigo_nuevo(): string { return strtoupper(bin2hex(random_bytes(5))); }   // 10 caracteres, fácil de dictar
 

@@ -10,8 +10,11 @@ header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
 
 $campo = fn(string $k) => is_string($_POST[$k] ?? null) ? trim($_POST[$k]) : '';
+// pestañas del panel; tras cada acción se vuelve a la pestaña donde se hizo
+const PESTANAS = ['invitaciones' => 'Invitaciones', 'cuentas' => 'Cuentas', 'partidas' => 'Partidas'];
 $volver = function (string $msg = '', string $sid = '') {
-    header('Location: ./?dev' . ($msg ? '&m=' . $msg : '') . ($sid ? '#s-' . $sid : ''), true, 303);
+    $p = ['invitar' => 'invitaciones', 'anular' => 'invitaciones', 'cclave' => 'cuentas', 'bloquear' => 'cuentas', 'crear' => 'cuentas', '' => 'cuentas'][$_POST['accion'] ?? ''] ?? 'partidas';
+    header('Location: ./?dev&p=' . $p . ($msg ? '&m=' . $msg : '') . ($sid ? '#s-' . $sid : ''), true, 303);
     exit;
 };
 $error = dev_configurado() ? '' : 'Faltan DEV_ACCESO y DEV_PANEL en datos/config.php.';
@@ -113,7 +116,7 @@ $MSG = ['clave' => ['ok', 'Contraseña restablecida. Sus sesiones abiertas se ha
 $ACCION = ['alta' => 'Da de alta a', 'permisos' => 'Cambia los permisos de', 'veto' => 'Veta a', 'readmision' => 'Readmite a', 'restablecer' => 'Pone contraseña nueva a',
            'restaurar' => 'Recupera la copia', 'union' => 'Pone código de unión con permisos:', 'unionNo' => 'Quita el código de unión', 'unido' => 'Se une con el código', 'reinicio' => 'Empieza otra partida', 'ajustes' => 'Cambia los ajustes:', 'admin' => 'Hace admin a', 'descarga' => 'Descarga la partida'];
 $AJN = ['resumen' => 'resumen al entrar', 'votos' => 'votaciones', 'votoMin' => 'importe de las votaciones', 'votoLev' => 'votar el apalancamiento', 'avisos' => 'avisos de precio',
-        'notas' => 'notas', 'carteras' => 'carteras individuales', 'retos' => 'retos', 'listaRetos' => 'lista de retos', 'registro' => 'registro', 'pestana' => 'aviso en la pestaña', 'menciones' => 'menciones'];
+        'notas' => 'notas', 'carteras' => 'carteras individuales', 'retos' => 'retos', 'listaRetos' => 'lista de retos', 'registro' => 'registro', 'pestana' => 'aviso en la pestaña', 'menciones' => 'menciones', 'chatLento' => 'modo lento del chat', 'chatSeg' => 'segundos del modo lento'];
 $fecha = fn($t) => $t ? date('d/m/Y H:i', (int)$t) : '—';
 $euros = fn($e) => $e === null ? '—' : number_format((float)$e, 2, ',', '.') . ' €';
 $TEMAS = ['normal' => 'Mercado normal', 'crash87' => 'Lunes negro', 'crisis08' => 'Crisis financiera', 'bubble' => 'Burbuja tecnológica'];
@@ -139,6 +142,12 @@ $enSalas = [];                                           // cuenta -> nombres de
 foreach ($salas as $x) foreach ($x['s']['personas'] as $k => $p) $enSalas[(string)$k][] = $x['s']['nombre'] . ($p['vetado'] ? ' (vetado)' : '');
 $token = '<input type="hidden" name="csrf" value="' . h($csrf) . '">';
 $m = $MSG[(string)($_GET['m'] ?? '')] ?? null;
+$pest = isset(PESTANAS[$_GET['p'] ?? '']) ? $_GET['p'] : 'cuentas';
+$q = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+$casa = fn(string ...$t) => $q === '' || array_filter($t, fn($x) => str_contains(minus($x), minus($q)));   // buscador
+$libres = count(array_filter($invitaciones, fn($i) => !$i['usada']));
+$web = (es_https() ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/') . '/';
+$cuenta = fn(?string $id) => isset($cuentas[$id]) ? nick($cuentas[$id]) . ' (' . $cuentas[$id]['nombre'] . ')' : '?';
 
 cabeza(false, '1100px', 'Corro · Panel Dev'); ?>
   <div class="arriba">
@@ -146,11 +155,19 @@ cabeza(false, '1100px', 'Corro · Panel Dev'); ?>
     <form method="get" action="./"><input type="hidden" name="dev" value=""><input type="hidden" name="salir" value=""><button class="peq sec">Salir del panel</button></form>
   </div>
   <?php if ($m): ?><p class="<?= $m[0] ?>" role="status"><?= h($m[1]) ?></p><?php endif ?>
-  <div class="cifras"><span><b><?= count($salas) ?></b> partidas</span><span><b><?= count($cuentas) ?></b> cuentas</span>
-    <span>Las contraseñas no se pueden ver: están cifradas sin vuelta atrás. Si alguien la olvida, ponle una nueva y dísela.</span></div>
+  <nav class="pestanas">
+<?php foreach (PESTANAS as $k => $n): ?>
+    <a href="./?dev&p=<?= $k ?>"<?= $k === $pest ? ' aria-current="page"' : '' ?>><?= $n ?> <span><?= ['invitaciones' => $libres . ' libres', 'cuentas' => count($cuentas), 'partidas' => count($salas)][$k] ?></span></a>
+<?php endforeach ?>
+  </nav>
+<?php if ($pest !== 'invitaciones'): ?>
+  <form method="get" action="./" class="linea buscar"><input type="hidden" name="dev" value=""><input type="hidden" name="p" value="<?= $pest ?>">
+    <input type="search" name="q" value="<?= h($q) ?>" placeholder="Buscar por nombre" aria-label="Buscar por nombre"><button class="peq sec">Buscar</button>
+    <?php if ($q !== ''): ?><a href="./?dev&p=<?= $pest ?>">Quitar filtro</a><?php endif ?></form>
+<?php endif ?>
 
-  <h2>Invitaciones</h2>
-  <p class="mu">Cada código sirve para crear una sola cuenta en «Tengo una invitación».</p>
+<?php if ($pest === 'invitaciones'): ?>
+  <p class="mu">Cada código sirve para crear una sola cuenta. Lo más cómodo es copiar el enlace y mandarlo: abre el registro con el código ya puesto.</p>
   <form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="invitar"><button class="peq">Crear invitación</button></form>
   <?php if ($invitaciones): ?>
   <table>
@@ -158,21 +175,23 @@ cabeza(false, '1100px', 'Corro · Panel Dev'); ?>
     <tbody>
 <?php foreach ($invitaciones as $cod => $i): $cod = (string)$cod; ?>
       <tr><td><b><?= h($cod) ?></b></td><td class="mu"><?= $fecha($i['t']) ?></td>
-        <td><?= $i['usada'] ? 'Usada por <b>' . h($cuentas[$i['usada']]['nombre'] ?? '?') . '</b> el ' . $fecha($i['tu'] ?? null) : '<span class="wa">Libre</span>' ?></td>
-        <td><?php if (!$i['usada']): ?><form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="anular"><input type="hidden" name="codigo" value="<?= h($cod) ?>"><button class="peq sec">Anular</button></form><?php endif ?></td></tr>
+        <td><?= $i['usada'] ? 'Usada por <b>' . h($cuenta($i['usada'])) . '</b> el ' . $fecha($i['tu'] ?? null) : '<span class="wa">Libre</span>' ?></td>
+        <td><?php if (!$i['usada']): ?><div class="acciones"><button type="button" class="peq" data-copiar="<?= h($web . '?registro&inv=' . $cod) ?>">Copiar enlace</button>
+          <button type="button" class="peq sec" data-copiar="<?= h($cod) ?>">Copiar código</button><form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="anular"><input type="hidden" name="codigo" value="<?= h($cod) ?>"><button class="peq peligro">Anular</button></form></div><?php endif ?></td></tr>
 <?php endforeach ?>
     </tbody>
   </table>
   <?php endif ?>
 
-  <h2>Cuentas</h2>
+<?php elseif ($pest === 'cuentas'): ?>
+  <p class="mu">Las contraseñas no se pueden ver: están cifradas sin vuelta atrás. Si alguien la olvida, ponle una nueva y dísela.</p>
   <?php if ($cuentas): ?>
   <table>
-    <thead><tr><th>Usuario</th><th>Alta</th><th>Partidas</th><th>Nueva contraseña</th><th>Acciones</th></tr></thead>
+    <thead><tr><th>Nick · usuario</th><th>Alta</th><th>Partidas</th><th>Nueva contraseña</th><th>Acciones</th></tr></thead>
     <tbody>
-<?php foreach ($cuentas as $cid => $c): $cid = (string)$cid; ?>
+<?php foreach ($cuentas as $cid => $c): $cid = (string)$cid; if (!$casa(nick($c), $c['nombre'])) continue; ?>
       <tr>
-        <td><b><?= h($c['nombre']) ?></b><?= $c['crear'] ? ' <span class="wa">crea partidas</span>' : '' ?><?= $c['bloqueada'] ? ' <span class="dn">bloqueada</span>' : '' ?></td>
+        <td><b><?= h(nick($c)) ?></b> <span class="mu"><?= h($c['nombre']) ?></span><?= $c['crear'] ? ' <span class="wa">crea partidas</span>' : '' ?><?= $c['bloqueada'] ? ' <span class="dn">bloqueada</span>' : '' ?></td>
         <td class="mu"><?= $fecha($c['alta']) ?></td>
         <td class="mu"><?= h(implode(', ', $enSalas[$cid] ?? []) ?: '—') ?></td>
         <td><form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="cclave"><input type="hidden" name="cuenta" value="<?= h($cid) ?>">
@@ -190,10 +209,9 @@ cabeza(false, '1100px', 'Corro · Panel Dev'); ?>
   </table>
   <?php else: ?><p>Todavía no hay cuentas: crea una invitación y regístrate con ella.</p><?php endif ?>
 
-  <h2>Partidas</h2>
-
-<?php foreach ($salas as $x): $s = $x['s']; $sid = $x['id']; ?>
-  <details id="s-<?= h($sid) ?>"<?= count($salas) === 1 ? ' open' : '' ?>>
+<?php else: ?>
+<?php foreach ($salas as $x): $s = $x['s']; $sid = $x['id']; if (!$casa($s['nombre'], ...array_column($s['personas'], 'nombre'))) continue; ?>
+  <details id="s-<?= h($sid) ?>"<?= count($salas) === 1 || $q !== '' ? ' open' : '' ?>>
     <summary>
       <b><?= h($s['nombre']) ?></b>
       <span><?= h($TEMAS[$s['tema']] ?? $s['tema']) ?><?= $s['desc'] ? '. ' . h($s['desc']) : '' ?></span>
@@ -251,4 +269,5 @@ cabeza(false, '1100px', 'Corro · Panel Dev'); ?>
   </details>
 <?php endforeach ?>
 <?php if (!$salas): ?><p>Todavía no hay partidas.</p><?php endif ?>
+<?php endif ?>
 <?php pie(false);
