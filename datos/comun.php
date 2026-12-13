@@ -32,7 +32,8 @@ const ESCENARIOS = ['normal', 'crash87', 'crisis08', 'bubble'];
 // ajustes de cada partida, que cambia su admin (o quien tenga «gestionar») en Sala > Ajustes
 const AJUSTES = ['resumen' => true, 'votos' => false, 'votoMin' => 5000, 'votoLev' => true, 'avisos' => true, 'notas' => true,
                  'retos' => true, 'listaRetos' => [], 'registro' => true, 'pestana' => true, 'menciones' => true,
-                 'chatLento' => false, 'chatSeg' => 30, 'chat' => true, 'actividad' => true, 'sistema' => true, 'apuestas' => true];
+                 'chatLento' => false, 'chatSeg' => 30, 'chat' => true, 'actividad' => true, 'sistema' => true, 'apuestas' => true,
+                 'temporada' => 'no', 'tempAnios' => 1, 'tempFecha' => ''];
 const TIPOS_RETO = ['indice', 'objetivo', 'suelo', 'diversificar'];
 
 if (is_file(__DIR__ . '/config.php')) require __DIR__ . '/config.php';

@@ -7,7 +7,7 @@
 //   POST ?a=nueva                  empieza otra partida (semilla y escenario)
 //   GET  ?a=diario | ?a=mensajes | ?a=personas | ?a=copias
 //   POST ?a=mensaje | ?a=persona | ?a=permisos | ?a=vetar | ?a=clave | ?a=restaurar   (cuerpo JSON)
-//   GET  ?a=votos | ?a=registro | ?a=union    POST ?a=ajustes | ?a=nota | ?a=proponer | ?a=votar | ?a=cumplida | ?a=union | ?a=amigo
+//   GET  ?a=votos | ?a=registro | ?a=union    POST ?a=ajustes | ?a=nota | ?a=proponer | ?a=votar | ?a=cumplida | ?a=union | ?a=amigo | ?a=temporada    GET ?a=temporadas
 //   chat privado: GET ?a=pclave | ?a=pconv | ?a=pmsgs&con=ID&desde=N    POST ?a=pclave | ?a=penviar | ?a=psol
 declare(strict_types=1);
 require __DIR__ . '/datos/comun.php';
@@ -87,6 +87,11 @@ function ajustar_reloj(array &$p, array $antes, array $ahora, array $sala): void
         $p['reloj'] = [['t' => $t, 'k' => tick_en($p['reloj'], $t), 'v' => 0]];
         $fin = $p['reloj'][0];
     }
+    // temporada con fecha real: al pasar el día, se fija el tick final (el mismo para todos) y el reloj queda parado
+    $aj = ajustes($sala);
+    if (!isset($p['kFin']) && $aj['temporada'] === 'fecha' && ($tf = strtotime($aj['tempFecha'] . ' +1 day')) && $tf > ($p['creada'] ?? 0) && ms() >= $tf * 1000)
+        $p['kFin'] = (int)floor(tick_en($p['reloj'], min(ms(), $tf * 1000)));
+    if (isset($p['kFin'])) { if ($fin['v'] > 0) $p['reloj'][] = ['t' => ms(), 'k' => tick_en($p['reloj'], ms()), 'v' => 0]; return; }
     $votos = [];
     foreach ($ahora as $k => $x)
         if (time() - $x['t'] <= EN_LINEA && puede($sala, (string)$k, 'jugar') && !($sala['personas'][$k]['vetado'] ?? true)) $votos[] = (int)($x['vel'] ?? 0);
@@ -157,7 +162,7 @@ case 'pulso':
     $desde = (int)($_GET['desde'] ?? 0);
     $part = is_file("$dir/partida.php") ? editar("$dir/partida.php", function (array &$p) use ($antes, $pres, $sala, $desde) {
         ajustar_reloj($p, $antes, $pres, $sala);
-        return ['gen' => $p['gen'], 'reloj' => $p['reloj'], 'log' => array_values(array_filter($p['log'], fn($e) => $e['n'] > $desde))];
+        return ['gen' => $p['gen'], 'reloj' => $p['reloj'], 'kFin' => $p['kFin'] ?? null, 'log' => array_values(array_filter($p['log'], fn($e) => $e['n'] > $desde))];
     }) : null;
     // diario: cada minuto como mucho, la fecha del juego y el patrimonio de mi cartera; con menos de 30 min entre pulsos es la misma sesión
     $e = $_GET['e'] ?? null; $d = $_GET['d'] ?? null;
@@ -218,6 +223,17 @@ case 'evento':
     $p = leer("$dir/partida.php");
     if (!is_file("$dir/copias/dia-" . date('Y-m-d') . '.php')) copiar($dir, 'dia-' . date('Y-m-d'), $p);
     salir(200, $r);
+
+// temporada terminada: quien puede reiniciar guarda la clasificación final antes de empezar la siguiente
+case 'temporada':
+    exige($post && puede($sala, $uid, 'reiniciar'));
+    $res = [];
+    foreach (array_slice((array)($json['res'] ?? []), 0, 50) as $x)
+        if (is_array($x) && is_string($x['n'] ?? null) && is_numeric($x['r'] ?? null)) $res[] = ['n' => mb_substr($x['n'], 0, 30), 'r' => round(+$x['r'], 4)];
+    editar("$dir/temporadas.php", function (array &$t) use ($res) { $t[] = ['t' => time(), 'res' => $res]; if (count($t) > 50) array_shift($t); });
+    salir(200, ['ok' => 1]);
+case 'temporadas':
+    salir(200, array_reverse(leer("$dir/temporadas.php")));
 
 case 'nueva':
     exige($post);
@@ -426,6 +442,10 @@ case 'ajustes':
     foreach ($n as $k => $v) if (is_bool($v)) $n[$k] = (bool)($json[$k] ?? $v);
     $n['votoMin'] = max(0, min(1e9, (int)($json['votoMin'] ?? AJUSTES['votoMin'])));
     $n['chatSeg'] = max(3, min(3600, (int)($json['chatSeg'] ?? AJUSTES['chatSeg'])));
+    $n['temporada'] = in_array($json['temporada'] ?? '', ['no', 'anios', 'fecha'], true) ? $json['temporada'] : 'no';
+    $n['tempAnios'] = max(1, min(10, (int)($json['tempAnios'] ?? 1)));
+    $n['tempFecha'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($json['tempFecha'] ?? '')) ? $json['tempFecha'] : '';
+    if ($n['temporada'] === 'fecha' && $n['tempFecha'] === '') $n['temporada'] = 'no';
     $n['listaRetos'] = [];
     foreach (array_slice((array)($json['listaRetos'] ?? []), 0, 10) as $r) {
         if (!is_array($r) || !in_array($r['tipo'] ?? '', TIPOS_RETO, true) || !is_numeric($r['v'] ?? null)) continue;

@@ -660,7 +660,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  regA:{alta:'Da de alta a',permisos:'Cambia los permisos de',veto:'Veta a',readmision:'Readmite a',restablecer:'Pone contraseña nueva a',restaurar:'Recupera la copia',
   reinicio:'Empieza otra partida',union:'Pone código de unión con permisos:',unionNo:'Quita el código de unión',unido:'Se une con el código',ajustes:'Cambia los ajustes:',admin:'Hace admin a',descarga:'Descarga la partida'},
  ajN:{resumen:'Resumen al entrar',votos:'Votación de operaciones grandes',avisos:'Avisos de precio',notas:'Notas en los valores',carteras:'Carteras individuales',
-  retos:'Retos',registro:'Registro de acciones',pestana:'Aviso en la pestaña',menciones:'Menciones con @',chatLento:'Modo lento del chat',chat:'Chat siempre visible',actividad:'Actividad en directo',sistema:'Avisos del sistema',apuestas:'Apuestas',chatSeg:'segundos del modo lento',votoMin:'importe mínimo',votoLev:'apalancamiento',listaRetos:'lista de retos'},
+  retos:'Retos',registro:'Registro de acciones',pestana:'Aviso en la pestaña',menciones:'Menciones con @',chatLento:'Modo lento del chat',chat:'Chat siempre visible',actividad:'Actividad en directo',sistema:'Avisos del sistema',apuestas:'Apuestas',chatSeg:'segundos del modo lento',temporada:'temporadas',tempAnios:'años de la temporada',tempFecha:'fecha de fin',votoMin:'importe mínimo',votoLev:'apalancamiento',listaRetos:'lista de retos'},
  ajD:{resumen:'Al entrar, cada persona ve lo que han hecho los demás desde su última visita.',
   votos:'Las operaciones grandes de la cartera común necesitan el visto bueno de otra persona con permiso para operar.',
   avisos:'Cualquiera puede pedir un aviso cuando un valor llegue a un precio. Salta en las noticias.',
@@ -681,6 +681,11 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  jugCon:a=>`Conectado, vota ${a}`,jugDes:'Sin conexión',amAdd:'Añadir amigo',amSent:'Solicitud enviada',amAcc:'Aceptar amistad',amTag:'amigo',
  amNote:'Tus amigos salen primero. En «Mis partidas» ves si están conectados y puedes añadirlos a las partidas que gestionas.',
  hecho:'Hecho por Blocklight',verMail:'Ver email',
+ tmpT:'Temporada',tmpOp:{no:'Sin final',anios:'Acaba tras unos años de juego',fecha:'Acaba en una fecha real'},tmpAnios:'Años de juego',tmpFecha:'Fecha de fin',
+ tmpNota:'Al acabar, el mercado se para para todos y se muestra la clasificación; quien puede reiniciar empieza la siguiente. Con fecha real, acaba al terminar ese día.',
+ tmpFin:'Temporada terminada',tmpFinP:'El mercado se ha parado. Esta es la clasificación final.',tmpSig:'Empezar la siguiente temporada',
+ tmpConf:'Se guardará la clasificación y empezará una partida nueva con otra semilla. ¿Seguir?',tmpHist:'Temporadas anteriores',
+ tmpHastaA:a=>`La temporada acaba al empezar ${a}.`,tmpHastaF:a=>`La temporada acaba al terminar el ${a}.`,
  apNueva:'Nueva apuesta',apRetar:'Retar a',apDias:'Días de juego',apV:'Cada uno pone (€, 0 = solo por honor)',apModo:'Reparto del bote',
  apModos:{todo:'Todo para quien más gane (empate: se devuelve)',prop:'Entre quienes ganen al índice, según cuánto lo superen'},apCrear:'Proponer apuesta',
  apNota:'Las invitaciones valen hasta que acabe el día de juego en que se crea la apuesta. El dinero sale del efectivo de tu cartera personal.',
@@ -866,7 +871,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  regA:{alta:'Adds',permisos:'Changes the permissions of',veto:'Bans',readmision:'Readmits',restablecer:'Sets a new password for',restaurar:'Restores backup',
   reinicio:'Starts another game',union:'Sets a join code with permissions:',unionNo:'Removes the join code',unido:'Joins with the code',ajustes:'Changes settings:',admin:'Makes admin',descarga:'Downloads the game'},
  ajN:{resumen:'Summary on entry',votos:'Votes on large trades',avisos:'Price alerts',notas:'Notes on stocks',carteras:'Individual portfolios',
-  retos:'Challenges',registro:'Action log',pestana:'Browser tab notice',menciones:'@mentions',chatLento:'Chat slow mode',chat:'Always-visible chat',actividad:'Live activity',sistema:'System notifications',apuestas:'Bets',chatSeg:'slow mode seconds',votoMin:'minimum amount',votoLev:'leverage',listaRetos:'challenge list'},
+  retos:'Challenges',registro:'Action log',pestana:'Browser tab notice',menciones:'@mentions',chatLento:'Chat slow mode',chat:'Always-visible chat',actividad:'Live activity',sistema:'System notifications',apuestas:'Bets',chatSeg:'slow mode seconds',temporada:'seasons',tempAnios:'season years',tempFecha:'end date',votoMin:'minimum amount',votoLev:'leverage',listaRetos:'challenge list'},
  ajD:{resumen:'On entry, each person sees what the others have done since their last visit.',
   votos:'Large trades in the shared portfolio need the approval of someone else who can trade.',
   avisos:'Anyone can ask for an alert when a stock reaches a price. It shows up in the news.',
@@ -887,6 +892,11 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  jugCon:a=>`Online, votes ${a}`,jugDes:'Offline',amAdd:'Add friend',amSent:'Request sent',amAcc:'Accept friend',amTag:'friend',
  amNote:'Your friends come first. In “My games” you can see whether they are online and add them to games you manage.',
  hecho:'Made by Blocklight',verMail:'Show email',
+ tmpT:'Season',tmpOp:{no:'No end',anios:'Ends after some game years',fecha:'Ends on a real date'},tmpAnios:'Game years',tmpFecha:'End date',
+ tmpNota:'When it ends, the market stops for everyone and the final standings are shown; whoever can restart begins the next one. With a real date, it ends when that day is over.',
+ tmpFin:'Season over',tmpFinP:'The market has stopped. These are the final standings.',tmpSig:'Start the next season',
+ tmpConf:'The standings will be saved and a new game with another seed will start. Continue?',tmpHist:'Past seasons',
+ tmpHastaA:a=>`The season ends when ${a} begins.`,tmpHastaF:a=>`The season ends when ${a} is over.`,
  apNueva:'New bet',apRetar:'Challenge',apDias:'Game days',apV:'Each puts in (€, 0 = just for pride)',apModo:'How the pot is split',
  apModos:{todo:'All to whoever earns most (tie: money back)',prop:'Among those who beat the index, by how much'},apCrear:'Propose bet',
  apNota:'Invitations stay open until the game day the bet is created ends. The money comes out of the cash in your own portfolio.',
@@ -1747,7 +1757,7 @@ addEventListener('beforeunload',()=>{if(S)save()});
 // que les pone el tick en que se aplican, unos segundos por delante: así llegan a todos antes de pasar por ese tick
 // y todos calculan lo mismo. La velocidad la vota cada uno con los botones; manda la mediana (con dos, la menor).
 const SRV=!!window.CORRO_SRV, API={headers:{'X-Corro':'1'},cache:'no-store'}, PERMS=['jugar','operar','reiniciar','gestionar'];
-let srvWarned=false,LOGQ=[],lastN=0,histN=0,GEN=0,RELOJ=null,OFF=0,SAFE=0,miVel=0,alDia=false,altaPedida=false;
+let srvWarned=false,LOGQ=[],lastN=0,histN=0,KFIN=null,finVisto=false,GEN=0,RELOJ=null,OFF=0,SAFE=0,miVel=0,alDia=false,altaPedida=false;
 const RETRASO=2000, NICK={};
 let ME=null,SALA=null,online=[],lastMsg=0,salaTab='msg';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -1761,7 +1771,7 @@ const ojo=(id,ph,ac)=>`<span class="ojo"><input id="${id}" type="password" minle
 const when=s=>new Date(s*1000).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 // ---- funciones de la partida que el admin activa o desactiva en Sala > Ajustes ----
 let GENTE=[],NOTAS={},VOTOS=0,VOTOS_OK=0,MENC=0,VISTO=0,accOther=null,noteEdit=null,noteHtml='',alHtml='',ajDraft=null;
-const AJ=k=>SRV?!!SALA?.ajustes?.[k]:k==='avisos';           // sin servidor solo hay avisos de precio
+const AJ=k=>SRV?(k==='temporada'?SALA?.ajustes?.temporada:!!SALA?.ajustes?.[k]):k==='avisos';           // sin servidor solo hay avisos de precio
 const accName=n=>n==='*'?t('accComun'):GENTE.find(g=>g.id===n)?.n||NICK[n]||'?';
 
 // carteras: cada persona tiene la suya (por su id) y hay una común («*»). La que se ve y se opera está en S; las demás en S.cuentas
@@ -1910,7 +1920,7 @@ const seg=ms=>{let r=RELOJ[0];for(const x of RELOJ)if(x.t<=ms)r=x;return r};
 const tickAt=ms=>{const r=seg(ms);return r.k+Math.max(0,ms-r.t)/1000*r.v};
 function takePartida(p){
   if(p.gen!==GEN)return location.reload();                       // otra partida o una copia recuperada: se empieza de nuevo
-  RELOJ=p.reloj;
+  RELOJ=p.reloj;KFIN=p.kFin??null;
   for(const e of p.log)if(e.n>lastN){LOGQ.push(e);lastN=e.n}
 }
 async function sendEv(a,d,c){
@@ -2158,6 +2168,13 @@ async function pvNuevas(pass,recordar){
     salaSay();renderPriv(true)}catch(_){salaSay('dn','errGen')}
 }
 
+// temporadas: acaban tras N años de juego o en una fecha real (el servidor fija el tick); todos se paran en el mismo punto
+const seasonOver=()=>SRV&&(KFIN!=null&&S.k>=KFIN||AJ('temporada')==='anios'&&new Date(S.date).getFullYear()>=S.y0+SALA.ajustes.tempAnios);
+function seasonEnd(){
+  if(finVisto)return;finVisto=true;if(miVel){miVel=0;srvPulse()}
+  salaTab='res';openSala('res');
+}
+
 // apuestas: van por el registro de órdenes, así que todos los navegadores las abren, cobran y pagan igual
 function betJoin(b,u){
   if(!hasAcc(u))return 'apSinCartera';
@@ -2276,6 +2293,9 @@ async function renderSala(keepMsg){
           (k==='votos'?`<div class="fila2 ajSub"><label class="chk2">${t('ajVotoMin')} <input type="number" id="ajMin" min="0" step="100" value="${A.votoMin}" style="width:110px"></label>`+
             `<label class="chk2"><input type="checkbox" id="ajLev"${A.votoLev?' checked':''}> ${t('ajVotoLev')}</label></div>`:'')+
           (k==='chatLento'?`<div class="fila2 ajSub"><label class="chk2">${t('ajChatSeg')} <input type="number" id="ajSeg" min="3" max="3600" step="1" value="${A.chatSeg}" style="width:90px"></label></div>`:'')).join('')+
+        `<h4>${t('tmpT')}</h4><div class="fila2"><select id="ajTmp" aria-label="${esc(t('tmpT'))}">${['no','anios','fecha'].map(k=>`<option value="${k}"${A.temporada===k?' selected':''}>${t('tmpOp')[k]}</option>`).join('')}</select>`+
+        `<input type="number" id="ajTA" min="1" max="10" value="${A.tempAnios}" aria-label="${esc(t('tmpAnios'))}" style="flex:0 0 80px;min-width:0"${A.temporada==='anios'?'':' hidden'}>`+
+        `<input type="date" id="ajTF" value="${esc(A.tempFecha)}" aria-label="${esc(t('tmpFecha'))}" style="flex:0 0 170px;min-width:0"${A.temporada==='fecha'?'':' hidden'}></div><p class="mu2">${t('tmpNota')}</p>`+
         `<h4>${t('ajRetos')}</h4>`+(A.listaRetos.length?A.listaRetos.map((r,i)=>`<p class="msg">${retoTxt(r)} <button class="txt" data-rq="${i}">${t('ajQuitar')}</button></p>`).join(''):`<p class="mu">${t('reEmpty')}</p>`)+
         `<div class="fila2"><select id="ajTipo" aria-label="${esc(t('ajTipo'))}">${['objetivo','suelo','diversificar','indice'].map(k=>`<option value="${k}">${t('retoTipo')[k]}</option>`).join('')}</select>`+
         `<input type="number" id="ajV" min="0" step="any" style="flex:0 0 120px;min-width:0"><button class="txt" id="ajAdd">${t('ajAdd')}</button></div><p class="mu2" id="ajHint"></p>`+
@@ -2284,6 +2304,8 @@ async function renderSala(keepMsg){
       $('ajTipo').onchange=hint;
       B.querySelectorAll('[data-aj]').forEach(i=>i.onchange=()=>{A[i.dataset.aj]=i.checked});
       $('ajMin').oninput=e=>{A.votoMin=Math.max(0,Math.floor(+e.target.value)||0)};$('ajLev').onchange=e=>{A.votoLev=e.target.checked};
+      $('ajTmp').onchange=e=>{A.temporada=e.target.value;$('ajTA').hidden=A.temporada!=='anios';$('ajTF').hidden=A.temporada!=='fecha'};
+      $('ajTA').oninput=e=>{A.tempAnios=Math.min(10,Math.max(1,Math.floor(+e.target.value)||1))};$('ajTF').oninput=e=>{A.tempFecha=e.target.value};
       $('ajSeg').oninput=e=>{A.chatSeg=Math.min(3600,Math.max(3,Math.floor(+e.target.value)||3))};
       $('ajAdd').onclick=()=>{const v=+$('ajV').value;if($('ajV').value===''||!(v>=0))return salaSay('dn','ajBadV');if(A.listaRetos.length>=10)return salaSay('dn','ajMax');
         A.listaRetos.push({id:Math.random().toString(36).slice(2,10),tipo:$('ajTipo').value,v});renderSala(true)};
@@ -2293,12 +2315,18 @@ async function renderSala(keepMsg){
         if(!r.ok)return errSay(r);
         SALA.ajustes=r.aj;ajDraft=null;render(true);renderSrvBar();salaSay('up','ajOk');renderSala(true)};
     }else if(salaTab==='res'){
-      const u=S.byU||{};
+      const u=S.byU||{},tmp=await load('temporadas');
       if(S.cuentas){
         B.innerHTML=table(t('lbH'),accBoard().sort((a,b)=>b.r-a.r).map((x,i)=>`<tr><td class="n">${i+1}</td><td><b>${esc(accName(x.n))}</b>${x.n===ME.id?` <span class="mu">${t('lbTu')}</span>`:''}</td>`+
           `<td>${money(x.e)}</td><td class="n ${cls(x.r)}">${pct(x.r)}</td><td class="n ${cls(x.r-x.i)}">${pct(x.r-x.i)}</td></tr>`),'')+`<p class="mu2">${t('lbNote')}</p><h4>${t('resT')}</h4>`;
       }else B.innerHTML='';
+      if(seasonOver())B.innerHTML=`<h4>${t('tmpFin')}</h4><p class="mu2">${t('tmpFinP')}</p>`+(can('reiniciar')?`<div class="fila2"><button class="prim" id="tmpSig">${t('tmpSig')}</button></div>`:'')+B.innerHTML;
+      else if(SRV&&AJ('temporada')!=='no')B.innerHTML=`<p class="mu2">${AJ('temporada')==='anios'?t('tmpHastaA',S.y0+SALA.ajustes.tempAnios):t('tmpHastaF',SALA.ajustes.tempFecha)}</p>`+B.innerHTML;
+      if(tmp.length)B.innerHTML+=`<h4>${t('tmpHist')}</h4>`+tmp.map(x=>`<p class="msg"><span class="mu">${when(x.t)}</span> `+x.res.map((r,i)=>`${i+1}. <b>${esc(r.n)}</b> <span class="${cls(r.r)}">${pct(r.r)}</span>`).join(', ')+`</p>`).join('');
       B.innerHTML+=table(t('resH'),Object.keys(u).sort((a,b)=>u[b].g-u[a].g).map(k=>`<tr><td><b>${esc(k)}</b></td><td>${u[k].n}</td><td>${money(u[k].f)}</td><td class="n ${cls(u[k].g)}">${signed(u[k].g)}</td></tr>`),t('resEmpty'))+`<p class="mu2">${t('resNote')}</p>`;
+      if($('tmpSig'))$('tmpSig').onclick=async()=>{if(!confirm(t('tmpConf')))return;
+        const res=accBoard().sort((a,b)=>b.r-a.r).map(x=>({n:accName(x.n),r:x.r}));
+        const r=await srvPost('temporada',{res});if(!r.ok)return errSay(r);await srvPost('nueva',{scn:SALA.tema,seed:newSeed()});location.reload()};
     }else if(salaTab==='pers'){
       const [L,{union:U}]=await Promise.all([load('personas'),load('union')]);
       const fixed=p=>p.admin||p.id===ME.id||(!ME.admin&&p.permisos.includes('gestionar'));
@@ -2360,9 +2388,9 @@ function loop(ts){
     const ahora=Date.now()+OFF,goal=Math.floor(Math.min(tickAt(ahora),tickAt(SAFE+RETRASO))),v=seg(ahora).v;
     alDia=goal-S.k>3*Math.max(390,v);                            // muy atrás (al entrar): se pone al día sin efectos en pantalla
     applyDue();
-    while(S.k<goal&&n<25000){S.speed=v||1;tick();S.k++;n++;applyDue();
+    while(S.k<goal&&n<25000&&!seasonOver()){S.speed=v||1;tick();S.k++;n++;applyDue();
       if(!S.speed&&miVel&&!alDia){miVel=0;srvPulse()}}           // el juego pidió pausa (noticia, margen, aviso): votas pausa
-    S.speed=v;
+    S.speed=seasonOver()?0:v;if(seasonOver()&&!alDia)seasonEnd();
     $('loading').hidden=!alDia;if(alDia)$('loading').textContent=t('srvCatch',dstr(S.date));
   }else{
     acc+=dt*S.speed;
@@ -2381,7 +2409,7 @@ function startGame(scn,seed,then){
 function migrate(){                                                         // partidas guardadas con versiones anteriores
   S.lev??=1;S.realized??=0;S.fin??=0;S.tilt??={m:0,s:{}};S.queue??=[];S.story??=null;S.crash??=0;S.rate??=3;S.infl??=2.4;S.cbCons??='hold';S.cpiCons??=2.4;
   S.yr??={real:0,fees:0,int:0};S.carry??=0;S.taxPaid??=0;S.intE??=0;S.autoPause??=true;S.etfF??=1;S.ipoUsed??=[];S.d0??=S.day;S.scn??='normal';S.seed??=newSeed();
-  S.m.pend??=0;S.sp??={};S.avgDiv??=.025;S.wash??={};S.divsPaid??=0;S.trades??=[];S.byU??={};S.alerts??=[];S.alertLog??=[];S.retos??={};S.apuestas??=[];
+  S.m.pend??=0;S.sp??={};S.avgDiv??=.025;S.wash??={};S.divsPaid??=0;S.trades??=[];S.byU??={};S.alerts??=[];S.alertLog??=[];S.retos??={};S.apuestas??=[];S.y0??=new Date(S.date).getFullYear();
   if(!S.years){S.years=[];const last={};for(const e of S.eqH||[])last[new Date(e.t).getFullYear()]=e;   // años anteriores, reconstruidos con el gráfico de la cuenta
     let prev=S.eqH?.[0];const cur=new Date(S.date).getFullYear();
     for(const y of Object.keys(last).map(Number).sort((a,b)=>a-b)){if(y>=cur||!prev)break;const e=last[y];S.years.push({y,r:e.e/prev.e-1,i:e.i/prev.i-1,tax:null});prev=e;}}
