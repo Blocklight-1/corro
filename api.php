@@ -337,6 +337,21 @@ case 'psol':
     });
     $r ? salir(200, ['ok' => 1]) : salir(409, ['error' => 'datos']);
 
+// ---------- perfiles: los de la gente de esta partida (solo lectura) y el mío ----------
+case 'perfiles':
+    $pf = leer(F_PERFILES); $l = [];
+    foreach (array_keys($sala['personas']) as $id) if (isset($pf[$id])) $l[(string)$id] = $pf[$id];
+    salir(200, $l);
+case 'perfil':
+    exige($post);
+    $fav = strtoupper($s($json['fav'] ?? ''));
+    $p = ['color' => in_array($json['color'] ?? '', COLORES, true) ? $json['color'] : 'laton',
+          'frase' => mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $s($json['frase'] ?? '')) ?? ''), 0, 140),
+          'fav' => preg_match('/^[A-Z0-9]{0,8}$/', $fav) ? $fav : '', 'estilo' => in_array($json['estilo'] ?? '', ESTILOS, true) ? $json['estilo'] : '',
+          'cartera' => (bool)($json['cartera'] ?? true)];
+    editar(F_PERFILES, function (array &$d) use ($uid, $p) { $d[$uid] = $p; });
+    salir(200, ['ok' => 1, 'perfil' => $p]);
+
 // amigos: pedir, aceptar, rechazar o quitar. Solo se pide amistad a alguien de esta partida
 case 'amigo':
     exige($post);

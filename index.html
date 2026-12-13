@@ -288,6 +288,15 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
 .jg .tag{font:600 13px var(--cond);color:var(--laton);margin-left:6px}
 #sala .jg{border-color:#E0DCCE}#sala .jg .est,#sala .jg .enviada{color:#5E7168}#sala .jg .est.on{color:#2B7A4B}#sala .jg .tag{color:#8A6A1E}
 #sala .jg button{background:#fff;color:var(--pizarra);border-color:#B9B5A6}
+/* perfiles */
+.mono{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font:600 13px/1 var(--cond);color:var(--pizarra);flex:none;vertical-align:middle;margin-right:8px}
+.mono.g{width:56px;height:56px;font-size:24px}
+.mono.laton{background:var(--laton)}.mono.sube{background:var(--sube)}.mono.baja{background:var(--baja)}.mono.cielo{background:#8DB7D6}.mono.lila{background:#B9A3D6}.mono.tiza{background:var(--tiza)}
+#sala .mono.tiza{background:#fff;border:1px solid #B9B5A6}
+.jg>.mono{margin-right:0}.pfCab{display:flex;gap:14px;align-items:center;margin:4px 0 10px}.pfCab h4{margin:0}
+#sala .pfCol{display:flex;gap:6px;flex-wrap:wrap}#sala .pfCol label{cursor:pointer}#sala .pfCol input{position:absolute;opacity:0}
+#sala .pfCol input:checked+.mono{outline:2px solid var(--pizarra);outline-offset:2px}#sala .pfCol input:focus-visible+.mono{outline:2px solid #8A6A1E;outline-offset:2px}
+#sala button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 /* chat privado (Sala > Mi cuenta) */
 #sala .cuGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:start}
 .pvMain{display:grid;grid-template-columns:160px minmax(0,1fr);border:1px solid #CFCABA;border-radius:4px;height:380px;overflow:hidden;margin-top:8px}
@@ -686,6 +695,11 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  tmpFin:'Temporada terminada',tmpFinP:'El mercado se ha parado. Esta es la clasificación final.',tmpSig:'Empezar la siguiente temporada',
  tmpConf:'Se guardará la clasificación y empezará una partida nueva con otra semilla. ¿Seguir?',tmpHist:'Temporadas anteriores',
  tmpHastaA:a=>`La temporada acaba al empezar ${a}.`,tmpHastaF:a=>`La temporada acaba al terminar el ${a}.`,
+ pfT:'Tu perfil',pfFrase:'Frase de presentación',pfFav:'Valor favorito',pfEstilo:'Estilo inversor',pfCartera:'Los demás pueden ver mi cartera',pfColor:'Color',pfGuardar:'Guardar perfil',
+ pfOk:'Perfil guardado.',pfVolver:'Volver a jugadores',pfOculta:'Prefiere no enseñar su cartera.',pfSinCartera:'Aún no tiene cartera en esta partida.',pfVer:a=>`Ver el perfil de ${a}`,
+ pfEstilos:{'':'Sin decir',largo:'Largo plazo',especula:'Especulador',dividendos:'Dividendos',indice:'Indexado',cortos:'Cortos y apalancamiento'},
+ pfDatos:a=>`Patrimonio ${money(a.e)}, rentabilidad <span class="${cls(a.r)}">${pct(a.r)}</span>, frente al índice <span class="${cls(a.r-a.i)}">${pct(a.r-a.i)}</span>.`,
+ pfPos:['Valor','Acciones','Precio medio','Resultado'],pfAmigos:a=>`${a} amigos en esta partida`,
  apNueva:'Nueva apuesta',apRetar:'Retar a',apDias:'Días de juego',apV:'Cada uno pone (€, 0 = solo por honor)',apModo:'Reparto del bote',
  apModos:{todo:'Todo para quien más gane (empate: se devuelve)',prop:'Entre quienes ganen al índice, según cuánto lo superen'},apCrear:'Proponer apuesta',
  apNota:'Las invitaciones valen hasta que acabe el día de juego en que se crea la apuesta. El dinero sale del efectivo de tu cartera personal.',
@@ -897,6 +911,11 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  tmpFin:'Season over',tmpFinP:'The market has stopped. These are the final standings.',tmpSig:'Start the next season',
  tmpConf:'The standings will be saved and a new game with another seed will start. Continue?',tmpHist:'Past seasons',
  tmpHastaA:a=>`The season ends when ${a} begins.`,tmpHastaF:a=>`The season ends when ${a} is over.`,
+ pfT:'Your profile',pfFrase:'About you',pfFav:'Favourite stock',pfEstilo:'Investor style',pfCartera:'Others can see my portfolio',pfColor:'Colour',pfGuardar:'Save profile',
+ pfOk:'Profile saved.',pfVolver:'Back to players',pfOculta:'Prefers not to show their portfolio.',pfSinCartera:'No portfolio in this game yet.',pfVer:a=>`See ${a}’s profile`,
+ pfEstilos:{'':'Not said',largo:'Long term',especula:'Speculator',dividendos:'Dividends',indice:'Index investor',cortos:'Shorts and leverage'},
+ pfDatos:a=>`Net worth ${money(a.e)}, return <span class="${cls(a.r)}">${pct(a.r)}</span>, against the index <span class="${cls(a.r-a.i)}">${pct(a.r-a.i)}</span>.`,
+ pfPos:['Stock','Shares','Average price','Result'],pfAmigos:a=>`${a} friends in this game`,
  apNueva:'New bet',apRetar:'Challenge',apDias:'Game days',apV:'Each puts in (€, 0 = just for pride)',apModo:'How the pot is split',
  apModos:{todo:'All to whoever earns most (tie: money back)',prop:'Among those who beat the index, by how much'},apCrear:'Propose bet',
  apNota:'Invitations stay open until the game day the bet is created ends. The money comes out of the cash in your own portfolio.',
@@ -2047,6 +2066,32 @@ async function ntClick(){
   renderSala(true);
 }
 
+// perfiles: color y monograma, frase, valor favorito, estilo y si enseña la cartera; se ven en Jugadores
+let PERF={},perfVer=null;
+const mono=(id,g)=>{const n=GENTE.find(x=>x.id===id)?.n||accName(id),p=PERF[id]||{};
+  return `<span class="mono ${esc(p.color||'laton')}${g?' g':''}" aria-hidden="true">${esc(n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`};
+async function perfLoad(){try{PERF=await srvGet('perfiles')}catch(_){}}
+function perfHtml(id){
+  const g=GENTE.find(x=>x.id===id),p=PERF[id]||{},yo=id===ME.id;
+  let h=`<p><button class="txt" id="pfBack">${t('pfVolver')}</button></p><div class="pfCab">${mono(id,1)}<div><h4>${esc(g?.n||'?')}</h4>`+
+    `<span class="mu2">${esc(t('pfEstilos')[p.estilo||''])}${p.fav?', '+esc(p.fav):''}</span></div></div>`+(p.frase?`<p>${esc(p.frase)}</p>`:'');
+  if(!hasAcc(id))return h+`<p class="mu2">${t('pfSinCartera')}</p>`;
+  const x=withAcc(id,()=>{const e=equity();return {e,r:e/S.start-1,i:S.idx.c/(S.eqH[0]?.i||S.idx.c)-1,pos:Object.entries(S.pos).filter(([,q])=>q.q)}});
+  h+=`<p>${t('pfDatos',x)}</p>`;
+  if(p.cartera===false&&!yo)return h+`<p class="mu2">${t('pfOculta')}</p>`;
+  return h+table(t('pfPos'),x.pos.map(([k,q])=>{const o=getObj(k),v=o?(lastOf(o)-q.avg)*q.q:0;return `<tr><td class="n">${esc(k)}</td><td>${q.q}</td><td>${fmt(q.avg)}</td><td class="n ${cls(v)}">${signed(v)}</td></tr>`}),'—');
+}
+function perfForm(){
+  const p=PERF[ME.id]||{};
+  return `<h4>${t('pfT')}</h4><form id="pfF"><div class="pfCol" role="radiogroup" aria-label="${esc(t('pfColor'))}">`+
+    ['laton','sube','baja','cielo','lila','tiza'].map(c=>`<label><input type="radio" name="pfc" value="${c}"${(p.color||'laton')===c?' checked':''} aria-label="${c}"><span class="mono ${c}">${esc(ME.nombre.slice(0,1).toUpperCase())}</span></label>`).join('')+
+    `</div><div class="fila2"><input id="pfFr" maxlength="140" value="${esc(p.frase||'')}" aria-label="${esc(t('pfFrase'))}" placeholder="${esc(t('pfFrase'))}"></div>`+
+    `<div class="fila2"><input id="pfFv" maxlength="8" value="${esc(p.fav||'')}" aria-label="${esc(t('pfFav'))}" placeholder="${esc(t('pfFav'))}" style="flex:0 0 120px;min-width:0">`+
+    `<select id="pfEs" aria-label="${esc(t('pfEstilo'))}">${Object.entries(t('pfEstilos')).map(([k,v])=>`<option value="${k}"${(p.estilo||'')===k?' selected':''}>${v}</option>`).join('')}</select></div>`+
+    `<div class="fila2"><label class="chk2"><input type="checkbox" id="pfCa"${p.cartera===false?'':' checked'}> ${t('pfCartera')}</label><button class="prim">${t('pfGuardar')}</button></div></form>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;perfVer=b.dataset.pf;$('jug').open=false;if($('sala').hidden)openSala('jug');else{salaTab='jug';renderSala()}});
+
 // jugadores de la partida: quién está conectado y qué vota; tus amigos primero, y desde aquí se piden amistades
 let AMIGOS={a:[],r:[],e:[]},jugCache='';
 const jugCuenta=()=>({c:1+GENTE.filter(g=>g.id!==ME.id&&onPrev?.has(g.id)).length,n:GENTE.length});
@@ -2056,7 +2101,7 @@ function jugHtml(){
   return L.map(({g,yo,c,am,v})=>{const id=esc(g.id),
     act=yo||am?'':AMIGOS.r.includes(g.id)?`<button data-am="${id}" data-op="aceptar">${t('amAcc')}</button>`:
       AMIGOS.e.includes(g.id)?`<span class="enviada">${t('amSent')}</span>`:`<button data-am="${id}" data-op="pedir">${t('amAdd')}</button>`;
-    return `<div class="jg"><div><b>${esc(g.n)}</b>${yo?` <span class="mu">(${t('jugTu')})</span>`:''}${am?`<span class="tag">${t('amTag')}</span>`:''}`+
+    return `<div class="jg">${mono(g.id)}<div><button class="enlace" data-pf="${id}" aria-label="${esc(t('pfVer',g.n))}"><b>${esc(g.n)}</b></button>${yo?` <span class="mu">(${t('jugTu')})</span>`:''}${am?`<span class="tag">${t('amTag')}</span>`:''}`+
       `<span class="est${c?' on':''}">${c?t('jugCon',esc(velLbl(v))):t('jugDes')}</span></div>${act}</div>`}).join('');
 }
 function renderJug(){
@@ -2069,7 +2114,7 @@ document.addEventListener('click',async e=>{
   try{const r=await srvPost('amigo',{id:b.dataset.am,op:b.dataset.op});if(r.ok&&r.amigos)AMIGOS=r.amigos;else say('dn','errGen')}catch(_){say('dn','errGen')}
   jugCache='';renderJug();if(!$('sala').hidden&&salaTab==='jug')renderSala(true);
 });
-$('jug').addEventListener('toggle',()=>{jugCache='';renderJug()});
+$('jug').addEventListener('toggle',()=>{jugCache='';if($('jug').open&&SRV)perfLoad().then(()=>{jugCache='';renderJug()});renderJug()});
 
 // chat privado: llaves ECDH P-256 por cuenta; la privada viaja cifrada con una llave sacada de la clave del chat (PBKDF2),
 // así que el servidor guarda la cuenta de cada uno sin poder leer nada. Cada mensaje es iv (12 bytes) + AES-GCM, en base64
@@ -2217,7 +2262,7 @@ function betHtml(){
 // ---- ventana «Sala»: mensajes, diario, resultados, personas, copias y cuenta ----
 const tabs=()=>[AJ('resumen')&&'nov','msg','jug',AJ('apuestas')&&S.cuentas&&'apuestas',AJ('votos')&&'votos','diario','res',AJ('retos')&&'retos',can('gestionar')&&'pers',
   can('gestionar')&&AJ('registro')&&'registro',can('gestionar')&&'ajustes',can('reiniciar')&&'copias','cuenta'].filter(Boolean);
-function openSala(tab){if(typeof tab==='string')salaTab=tab;ajDraft=null;$('salaT').textContent=SALA.nombre;$('salaDesc').textContent=t('scn')[SALA.tema][0]+(SALA.desc?'. '+SALA.desc:'');
+function openSala(tab){if(typeof tab==='string')salaTab=tab;if(tab!=='jug')perfVer=null;ajDraft=null;$('salaT').textContent=SALA.nombre;$('salaDesc').textContent=t('scn')[SALA.tema][0]+(SALA.desc?'. '+SALA.desc:'');
   $('sala').hidden=false;renderSala();$('salaClose').focus();}
 function closeSala(){$('sala').hidden=true;$('bSala').focus();}
 const salaSay=(c,k,a)=>{$('salaMsg').innerHTML=k?`<span class="${c}">${t(k,a)}</span>`:''};
@@ -2243,7 +2288,9 @@ async function renderSala(keepMsg){
       $('msgForm').onsubmit=async e=>{e.preventDefault();const x=$('msgTxt').value.trim();if(!x)return;
         const r=await srvPost('mensaje',{texto:x});if(r.ok){await renderSala();$('msgTxt').focus()}else if(r.st===429)salaSay('wa','lentoEspera',r.espera);else errSay(r)};
     }else if(salaTab==='jug'){
-      B.innerHTML=`<p class="mu2">${t('jugAria',jugCuenta())}</p>${jugHtml()}<p class="mu2">${t('amNote')}</p>`;
+      await perfLoad();if(renderSala.tok!==tok)return;
+      if(perfVer){B.innerHTML=perfHtml(perfVer);$('pfBack').onclick=()=>{perfVer=null;renderSala()}}
+      else B.innerHTML=`<p class="mu2">${t('jugAria',jugCuenta())}</p>${jugHtml()}<p class="mu2">${t('amNote')}</p>`;
     }else if(salaTab==='diario'){
       const d=await load('diario');
       B.innerHTML=table(t('diH'),d.map(diRow),t('diEmpty'))+`<p class="mu2">${t('diNote')}</p>`;
@@ -2360,11 +2407,14 @@ async function renderSala(keepMsg){
         const r=await srvPost('restaurar',{copia:b.dataset.c});
         r.ok?location.reload():errSay(r)});
     }else{
-      B.innerHTML=`<div class="cuGrid"><div><h4>${t('cuT')}</h4><form id="cuForm" class="fila2">${ojo('cuA',t('cuActual'),'current-password')}${ojo('cuN',t('cuNueva'),'new-password')}<button class="prim">${t('cuBtn')}</button></form>`+
+      await perfLoad();if(renderSala.tok!==tok)return;
+      B.innerHTML=`<div class="cuGrid"><div>${perfForm()}<h4>${t('cuT')}</h4><form id="cuForm" class="fila2">${ojo('cuA',t('cuActual'),'current-password')}${ojo('cuN',t('cuNueva'),'new-password')}<button class="prim">${t('cuBtn')}</button></form>`+
         `<h4>${t('cuCambiar')}</h4><p class="mu2">${t('cuCambiarP')}</p><div class="fila2"><button id="cuOtra">${t('cuCambiar')}</button><button id="cuOut">${t('cuSalir')}</button></div>`+
         `<h4>${t('ntT')}</h4><p class="mu2">${t('ntP')}</p>`+ntHtml()+`</div><div id="pv"></div></div>`;
       renderPriv();
       if($('ntBtn'))$('ntBtn').onclick=ntClick;
+      $('pfF').onsubmit=async e=>{e.preventDefault();const r=await srvPost('perfil',{color:B.querySelector('[name=pfc]:checked')?.value,frase:$('pfFr').value,fav:$('pfFv').value,estilo:$('pfEs').value,cartera:$('pfCa').checked});
+        if(r.ok){PERF[ME.id]=r.perfil;jugCache='';salaSay('up','pfOk')}else errSay(r)};
       $('cuForm').onsubmit=async e=>{e.preventDefault();const r=await srvPost('clave',{actual:$('cuA').value,nueva:$('cuN').value});
         if(r.ok){$('cuA').value=$('cuN').value='';salaSay('up','cuOk')}else errSay(r)};
       const irA=u=>{location.href=u};
@@ -2374,7 +2424,7 @@ async function renderSala(keepMsg){
 }
 if(SRV){
   $('bSala').onclick=openSala;$('salaClose').onclick=closeSala;
-  $('salaTabs').onclick=e=>{const b=e.target.closest('button');if(b){salaTab=b.dataset.k;ajDraft=null;renderSala()}};
+  $('salaTabs').onclick=e=>{const b=e.target.closest('button');if(b){salaTab=b.dataset.k;ajDraft=null;perfVer=null;renderSala()}};
   $('sala').addEventListener('keydown',e=>{if(e.key==='Tab')trap($('sala'),e)});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sala').hidden)closeSala()});   // en toda la página: al repintar una pestaña el foco puede salir de la ventana
   $('sala').onclick=e=>{if(e.target===$('sala'))return closeSala();

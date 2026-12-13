@@ -8,6 +8,7 @@
 // datos/privado/claves.php        llave pública de cada cuenta y su llave privada cifrada con la clave del chat (el servidor no puede abrirla)
 // datos/privado/indice.php        conversaciones privadas de cada cuenta: último mensaje, estado de la solicitud y quién la abrió
 // datos/privado/<a>-<b>.php       mensajes privados entre dos cuentas, cifrados en el navegador
+// datos/perfiles.php              perfil de cada cuenta: color, frase, valor favorito, estilo y si enseña su cartera
 // datos/invitaciones.php           códigos de un solo uso para registrarse (los crea el Dev)
 // datos/salas/indice.php           nombre de partida en minúsculas -> id
 // datos/salas/<id>/sala.php        nombre, temática, código de unión, personas (cuenta -> permisos y veto)
@@ -175,7 +176,10 @@ function salas_de(string $uid): array
 }
 // ---------- amigos: la amistad es mutua; una solicitud espera a que la otra persona la acepte ----------
 const F_AMIGOS = DIR_DATOS . '/amigos.php';
-const EN_LINEA = 8;                                   // segundos sin pulso: ya no cuenta como conectado
+const EN_LINEA = 8;
+const F_PERFILES = DIR_DATOS . '/perfiles.php';
+const COLORES = ['laton', 'sube', 'baja', 'cielo', 'lila', 'tiza'];
+const ESTILOS = ['largo', 'especula', 'dividendos', 'indice', 'cortos'];                                   // segundos sin pulso: ya no cuenta como conectado
 /** @return array{a:string[],r:string[],e:string[]}  amigos, solicitudes recibidas y enviadas */
 function amigos_de(string $uid): array
 {
