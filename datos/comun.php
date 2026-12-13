@@ -189,6 +189,7 @@ function amistad(string $uid, string $otro, string $op): string
         if ($op === 'pedir' && isset($d[$uid]['r'][$otro])) $op = 'aceptar';
         if ($op === 'pedir') {
             if (isset($d[$uid]['a'][$otro])) return 'ya';
+            if (isset($d[$otro]['r'][$uid])) return '';      // ya estaba pedida
             if (count($d[$otro]['r'] ?? []) >= 50) return 'lleno';
             $d[$otro]['r'][$uid] = time();
         } elseif ($op === 'aceptar') {
