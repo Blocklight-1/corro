@@ -1,9 +1,10 @@
 <?php
-// Guarda la partida compartida. Cada guardado sube la versión; si alguien guarda partiendo de una versión
-// que ya no es la última (porque el otro jugador guardó antes), se rechaza con 409 y el navegador carga la del servidor.
-//   GET  api.php          -> {"v":N,"state":{...}|null}
-//   GET  api.php?v        -> {"v":N}
-//   POST api.php?base=N   (cuerpo: el estado en JSON) -> {"v":N+1} o 409 {"v":actual}
+// API de la partida compartida. Todas las peticiones llevan la cookie de sesión y la cabecera X-Corro: 1.
+//   GET  ?a=estado                 partida, sala y quién soy
+//   GET  ?a=pulso&j=0|1            "sigo aquí" (j=1: estoy jugando); devuelve versión, turno, conectados y último mensaje
+//   POST ?a=guardar&base=N         guarda el estado (cuerpo JSON). 409 si otro guardó antes, 423 si otro tiene el turno
+//   GET  ?a=diario | ?a=mensajes | ?a=personas | ?a=copias
+//   POST ?a=mensaje | ?a=persona | ?a=permisos | ?a=vetar | ?a=restablecer | ?a=clave | ?a=restaurar   (cuerpo JSON)
 declare(strict_types=1);
 require __DIR__ . '/datos/comun.php';
 
@@ -11,58 +12,238 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
-function salir(int $codigo, string $json): never
+function salir(int $codigo, array|string $r): never
 {
     http_response_code($codigo);
-    echo $json;
+    echo is_string($r) ? $r : json_encode($r, JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-if (!autenticado()) salir(401, '{"error":"auth"}');
+$ses = sesion();
+if (!$ses) salir(401, ['error' => 'auth']);
 // cabecera propia: obliga a que la petición venga de la propia página (otra web no puede añadirla sin permiso CORS)
-if (($_SERVER['HTTP_X_CORRO'] ?? '') !== '1') salir(400, '{"error":"cabecera"}');
+if (($_SERVER['HTTP_X_CORRO'] ?? '') !== '1') salir(400, ['error' => 'cabecera']);
+[$sid, $uid, $sala, $yo] = $ses;
+$dir = dir_sala($sid);
+$a = (string)($_GET['a'] ?? '');
+$post = $_SERVER['REQUEST_METHOD'] === 'POST';
+$cuerpo = $post ? (string)file_get_contents('php://input') : '';
+$json = $post && $a !== 'guardar' ? (json_decode($cuerpo, true) ?: []) : [];
 
-const PARTIDA = DIR_DATOS . '/partida.php';
-
-// formato de partida.php: CABECERA, una línea {"v":N,"t":fecha} y el estado en JSON
-function version(): int
+function exige(bool $ok): void { if (!$ok) salir(403, ['error' => 'permiso']); }
+function yo_publico(array $sala, string $uid): array
 {
-    $h = @fopen(PARTIDA, 'r');
-    if (!$h) return 0;
-    fgets($h);
-    $m = json_decode((string)fgets($h), true);
-    fclose($h);
-    return (int)($m['v'] ?? 0);
+    $p = $sala['personas'][$uid];
+    return ['id' => $uid, 'nombre' => $p['nombre'], 'admin' => es_admin($sala, $uid),
+            'permisos' => es_admin($sala, $uid) ? PERMISOS : $p['permisos']];
 }
+function nombre_de(array $sala, string $uid): string { return $sala['personas'][$uid]['nombre'] ?? '?'; }
 
-if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    if (isset($_GET['v'])) salir(200, '{"v":' . version() . '}');
-    $h = @fopen(PARTIDA, 'r');
-    if (!$h) salir(200, '{"v":0,"state":null}');
+// ---------- partida: CABECERA, metadatos {v,t,u,d,e} en una línea y el estado ----------
+const META_VACIA = ['v' => 0];
+function meta_partida(string $f): array
+{
+    $h = @fopen($f, 'r');
+    if (!$h) return META_VACIA;
     flock($h, LOCK_SH);
     fgets($h);
     $m = json_decode((string)fgets($h), true);
-    $estado = stream_get_contents($h);
     fclose($h);
-    salir(200, '{"v":' . (int)($m['v'] ?? 0) . ',"state":' . ($estado !== '' ? $estado : 'null') . '}');
+    return is_array($m) ? $m : META_VACIA;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') salir(405, '{"error":"metodo"}');
+// copias: CABECERA, metadatos y el estado comprimido con gzip al máximo (unas 6 veces menos que el original)
+function copiar(string $dir, string $nombre, array $meta, string $estado): void
+{
+    $f = "$dir/copias/$nombre.php";
+    escribir_atomico($f, CABECERA . json_encode($meta, JSON_UNESCAPED_UNICODE) . "\n" . gzencode($estado, 9));
+    foreach (['dia-' => 7, 'antes-' => 5] as $tipo => $guardar) {                 // 7 días y las 5 últimas antes de reiniciar
+        $l = glob("$dir/copias/$tipo*.php") ?: [];
+        rsort($l);
+        foreach (array_slice($l, $guardar) as $viejo) @unlink($viejo);
+    }
+}
+function leer_copia(string $f): ?array
+{
+    $txt = @file_get_contents($f);
+    if ($txt === false) return null;
+    $txt = substr($txt, strlen(CABECERA));
+    $n = strpos($txt, "\n");
+    $estado = @gzdecode(substr($txt, $n + 1));
+    return $estado === false ? null : [json_decode(substr($txt, 0, $n), true) ?: [], $estado];
+}
 
-$cuerpo = file_get_contents('php://input');
-if ($cuerpo === false || strlen($cuerpo) > 40_000_000) salir(413, '{"error":"grande"}');
-$valido = $cuerpo !== '' && $cuerpo[0] === '{'
-    && (function_exists('json_validate') ? json_validate($cuerpo, 512) : json_decode($cuerpo, null, 512) !== null);
-if (!$valido) salir(400, '{"error":"json"}');
-$base = (int)($_GET['base'] ?? -1);
+// escribe una versión nueva de la partida: diario, copia del día y copia previa si se reinicia
+function guardar_partida(string $dir, array $sala, string $uid, int $base, string $estado, array $meta, bool $reinicio): array
+{
+    $f = "$dir/partida.php";
+    $cerrojo = fopen("$f.lock", 'c');
+    flock($cerrojo, LOCK_EX);
+    $previa = meta_partida($f);
+    $actual = (int)$previa['v'];
+    if ($base !== $actual) salir(409, ['v' => $actual]);
+    if ($reinicio && $actual > 0) {
+        $txt = (string)file_get_contents($f);
+        copiar($dir, 'antes-' . date('Ymd-His'), $previa, substr($txt, strpos($txt, "\n", strlen(CABECERA)) + 1));
+    }
+    $nueva = ['v' => $actual + 1, 't' => time(), 'u' => $uid, 'd' => $meta['d'] ?? null, 'e' => $meta['e'] ?? null];
+    if (!escribir_atomico($f, CABECERA . json_encode($nueva) . "\n" . $estado)) salir(500, ['error' => 'escritura']);
+    if (!is_file("$dir/copias/dia-" . date('Y-m-d') . '.php')) copiar($dir, 'dia-' . date('Y-m-d'), $nueva, $estado);
+    flock($cerrojo, LOCK_UN);
+    fclose($cerrojo);
 
-// el cerrojo evita que dos guardados simultáneos se pisen
-$cerrojo = fopen(DIR_DATOS . '/partida.lock', 'c');
-flock($cerrojo, LOCK_EX);
-$actual = version();
-if ($base !== $actual) salir(409, '{"v":' . $actual . '}');
-$nueva = $actual + 1;
-$tmp = PARTIDA . '.tmp';
-if (file_put_contents($tmp, CABECERA . json_encode(['v' => $nueva, 't' => time()]) . "\n" . str_replace("\n", '', $cuerpo)) === false
-    || !rename($tmp, PARTIDA)) salir(500, '{"error":"escritura"}');
-salir(200, '{"v":' . $nueva . '}');
+    // diario: los guardados seguidos de la misma persona (con menos de 30 min entre uno y otro) son una sola sesión
+    editar("$dir/diario.php", function (array &$d) use ($uid, $sala, $previa, $nueva, $reinicio) {
+        $i = count($d) - 1;
+        if (!$reinicio && $i >= 0 && $d[$i]['uid'] === $uid && time() - $d[$i]['t1'] < 1800 && empty($d[$i]['r'])) {
+            $d[$i]['t1'] = time(); $d[$i]['d1'] = $nueva['d']; $d[$i]['e1'] = $nueva['e'];
+        } else {
+            $d[] = ['uid' => $uid, 'n' => nombre_de($sala, $uid), 't0' => time(), 't1' => time(), 'r' => $reinicio ? 1 : 0,
+                    'd0' => $reinicio ? $nueva['d'] : ($previa['d'] ?? $nueva['d']), 'e0' => $reinicio ? $nueva['e'] : ($previa['e'] ?? $nueva['e']),
+                    'd1' => $nueva['d'], 'e1' => $nueva['e']];
+            if (count($d) > 300) array_splice($d, 0, count($d) - 300);
+        }
+    });
+    return $nueva;
+}
+
+switch ($a) {
+case 'estado':
+    $h = @fopen("$dir/partida.php", 'r');
+    $v = 0; $estado = 'null';
+    if ($h) { flock($h, LOCK_SH); fgets($h); $v = (int)(json_decode((string)fgets($h), true)['v'] ?? 0); $estado = stream_get_contents($h) ?: 'null'; fclose($h); }
+    $info = json_encode(['v' => $v, 'sala' => ['nombre' => $sala['nombre'], 'tema' => $sala['tema'], 'desc' => $sala['desc']],
+                         'yo' => yo_publico($sala, $uid)], JSON_UNESCAPED_UNICODE);
+    salir(200, substr($info, 0, -1) . ',"state":' . $estado . '}');
+
+case 'pulso':
+    $quiere = ($_GET['j'] ?? '0') === '1' && (puede($sala, $uid, 'jugar'));
+    $turno = editar("$dir/presencia.php", function (array &$p) use ($uid, $quiere) {
+        foreach ($p as $k => $v) if (time() - $v['t'] > 120) unset($p[$k]);
+        $otro = turno_de($p, $uid);
+        $p[$uid] = ['t' => time(), 'j' => $quiere && !$otro];
+        return $otro;
+    });
+    $conectados = [];
+    foreach (presencia($sid) as $k => $v) if ($k !== $uid && time() - $v['t'] <= 45 && !($sala['personas'][$k]['vetado'] ?? true)) $conectados[] = nombre_de($sala, (string)$k);
+    $msgs = leer("$dir/mensajes.php");
+    salir(200, ['v' => (int)meta_partida("$dir/partida.php")['v'], 'turno' => $turno ? nombre_de($sala, $turno) : null,
+                'conectados' => $conectados, 'msg' => $msgs ? end($msgs)['id'] : 0, 'yo' => yo_publico($sala, $uid)]);
+
+case 'guardar':
+    exige($post);
+    exige(puede($sala, $uid, 'jugar') || puede($sala, $uid, 'operar') || puede($sala, $uid, 'reiniciar'));
+    if (strlen($cuerpo) > 40_000_000) salir(413, ['error' => 'grande']);
+    if ($cuerpo === '' || $cuerpo[0] !== '{' || !(function_exists('json_validate') ? json_validate($cuerpo, 512) : json_decode($cuerpo, null, 512) !== null))
+        salir(400, ['error' => 'json']);
+    $otro = turno_de(presencia($sid), $uid);
+    if ($otro) salir(423, ['turno' => nombre_de($sala, $otro)]);
+    // reiniciar = partida nueva, archivo cargado o semilla distinta: hace falta permiso y antes se guarda una copia
+    $semilla = fn(string $j) => preg_match('/"seed":"([^"]*)"/', $j, $m) ? $m[1] : '';
+    $reinicio = ($_SERVER['HTTP_X_CORRO_RESET'] ?? '') === '1';
+    if (!$reinicio && is_file("$dir/partida.php")) {
+        $h = fopen("$dir/partida.php", 'r'); fgets($h); fgets($h); $ini = (string)fread($h, 2_000_000); fclose($h);
+        $s0 = $semilla($ini);
+        $reinicio = $s0 !== '' && $s0 !== $semilla($cuerpo);
+    }
+    exige(!$reinicio || puede($sala, $uid, 'reiniciar') || !is_file("$dir/partida.php"));
+    $meta = json_decode((string)($_SERVER['HTTP_X_CORRO_META'] ?? ''), true);
+    $meta = ['d' => is_numeric($meta['d'] ?? null) ? +$meta['d'] : null, 'e' => is_numeric($meta['e'] ?? null) ? round(+$meta['e'], 2) : null];
+    $n = guardar_partida($dir, $sala, $uid, (int)($_GET['base'] ?? -1), str_replace("\n", '', $cuerpo), $meta, $reinicio);
+    salir(200, ['v' => $n['v']]);
+
+case 'diario':
+    salir(200, array_reverse(leer("$dir/diario.php")));
+
+case 'mensajes':
+    salir(200, leer("$dir/mensajes.php"));
+
+case 'mensaje':
+    exige($post);
+    $x = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)($json['texto'] ?? '')) ?? '');
+    if ($x === '' || mb_strlen($x) > 500) salir(400, ['error' => 'texto']);
+    editar("$dir/mensajes.php", function (array &$m) use ($uid, $sala, $x) {
+        $m[] = ['id' => ($m ? end($m)['id'] : 0) + 1, 'uid' => $uid, 'n' => nombre_de($sala, $uid), 't' => time(), 'x' => $x];
+        if (count($m) > 200) array_splice($m, 0, count($m) - 200);
+    });
+    salir(200, ['ok' => 1]);
+
+case 'personas':
+    exige(puede($sala, $uid, 'gestionar'));
+    $l = [];
+    foreach ($sala['personas'] as $k => $p) $l[] = ['id' => (string)$k, 'nombre' => $p['nombre'], 'admin' => es_admin($sala, (string)$k),
+        'permisos' => es_admin($sala, (string)$k) ? PERMISOS : $p['permisos'], 'vetado' => $p['vetado'], 'alta' => $p['alta']];
+    salir(200, $l);
+
+case 'persona':
+    exige($post && puede($sala, $uid, 'gestionar'));
+    $nombre = trim((string)($json['nombre'] ?? '')); $clave = (string)($json['clave'] ?? '');
+    $permisos = array_values(array_intersect(PERMISOS, (array)($json['permisos'] ?? [])));
+    if (!nombre_valido($nombre, 2, 24)) salir(400, ['error' => 'nombre']);
+    if (strlen($clave) < 8) salir(400, ['error' => 'clave']);
+    if (in_array('gestionar', $permisos, true) && !es_admin($sala, $uid)) salir(403, ['error' => 'permiso']);
+    $ok = editar_sala($sid, function (array &$s) use ($nombre, $clave, $permisos) {
+        foreach ($s['personas'] as $p) if (minus($p['nombre']) === minus($nombre)) return false;
+        $s['personas']['u' . bin2hex(random_bytes(4))] = persona_nueva($nombre, $clave, $permisos);
+        return true;
+    });
+    $ok ? salir(200, ['ok' => 1]) : salir(409, ['error' => 'existe']);
+
+// cambios sobre otra persona: nunca sobre el admin; solo el admin da o quita «gestionar»
+case 'permisos':
+case 'vetar':
+case 'restablecer':
+    exige($post && puede($sala, $uid, 'gestionar'));
+    $id = (string)($json['id'] ?? '');
+    if (!isset($sala['personas'][$id]) || es_admin($sala, $id) || $id === $uid) salir(403, ['error' => 'permiso']);
+    if ($a === 'restablecer' && strlen((string)($json['clave'] ?? '')) < 8) salir(400, ['error' => 'clave']);
+    $esAdmin = es_admin($sala, $uid);
+    $r = editar_sala($sid, function (array &$s) use ($a, $id, $json, $esAdmin) {
+        $p = &$s['personas'][$id];
+        if (!$esAdmin && in_array('gestionar', $p['permisos'], true)) return false;   // un gestor no toca a otro gestor
+        if ($a === 'permisos') {
+            $nuevos = array_values(array_intersect(PERMISOS, (array)($json['permisos'] ?? [])));
+            if (!$esAdmin && in_array('gestionar', $nuevos, true)) return false;
+            $p['permisos'] = $nuevos;
+        } elseif ($a === 'vetar') {
+            $p['vetado'] = (bool)($json['vetado'] ?? true);
+            $p['ver']++;                                     // el vetado pierde la sesión al momento
+        } else {
+            $p['hash'] = password_hash((string)$json['clave'], PASSWORD_DEFAULT);
+            $p['ver']++;
+        }
+        return true;
+    });
+    $r ? salir(200, ['ok' => 1]) : salir(403, ['error' => 'permiso']);
+
+case 'clave':
+    exige($post);
+    if (!password_verify((string)($json['actual'] ?? ''), $yo['hash'])) { registrar_fallo(); salir(403, ['error' => 'actual']); }
+    if (strlen((string)($json['nueva'] ?? '')) < 8) salir(400, ['error' => 'clave']);
+    $ver = editar_sala($sid, function (array &$s) use ($uid, $json) {
+        $s['personas'][$uid]['hash'] = password_hash((string)$json['nueva'], PASSWORD_DEFAULT);
+        return ++$s['personas'][$uid]['ver'];
+    });
+    poner_cookie(token_nuevo($sid, $uid, $ver), time() + DURACION);   // las demás sesiones de esta persona se cierran
+    salir(200, ['ok' => 1]);
+
+case 'copias':
+    exige(puede($sala, $uid, 'reiniciar'));
+    $l = [];
+    foreach (glob("$dir/copias/*.php") ?: [] as $f) {
+        $h = fopen($f, 'r'); fgets($h); $m = json_decode((string)fgets($h), true) ?: []; fclose($h);
+        $l[] = ['id' => basename($f, '.php'), 't' => filemtime($f), 'kb' => round(filesize($f) / 1024), 'd' => $m['d'] ?? null, 'e' => $m['e'] ?? null,
+                'n' => isset($m['u']) ? nombre_de($sala, (string)$m['u']) : null];
+    }
+    usort($l, fn($x, $y) => $y['t'] <=> $x['t']);
+    salir(200, $l);
+
+case 'restaurar':
+    exige($post && puede($sala, $uid, 'reiniciar'));
+    $id = (string)($json['copia'] ?? '');
+    if (!preg_match('/^(dia|antes)-[0-9-]+$/', $id) || !($c = leer_copia("$dir/copias/$id.php"))) salir(404, ['error' => 'copia']);
+    if ($otro = turno_de(presencia($sid), $uid)) salir(423, ['turno' => nombre_de($sala, $otro)]);
+    $n = guardar_partida($dir, $sala, $uid, (int)meta_partida("$dir/partida.php")['v'], $c[1], ['d' => $c[0]['d'] ?? null, 'e' => $c[0]['e'] ?? null], true);
+    salir(200, ['v' => $n['v']]);
+}
+salir(404, ['error' => 'accion']);

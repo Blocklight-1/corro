@@ -29,15 +29,16 @@ Abre `index.html` en cualquier navegador moderno. No hace falta instalar nada ni
 2. En el repositorio, ve a **Settings → Pages**, elige la rama `main` y la carpeta `/ (root)`.
 3. En un par de minutos estará en `https://<tu-usuario>.github.io/<repositorio>/`.
 
-## Partida compartida con contraseña (servidor con PHP)
+## Versión cooperativa: partidas compartidas (servidor con PHP)
 
-Para jugar entre varias personas la misma partida, el juego puede servirse desde un hosting con PHP 8:
+En la rama `cooperativa`, el juego se sirve desde un hosting con PHP 8 y varias personas juegan la misma partida:
 
-1. Copia `datos/config.example.php` como `datos/config.php` y pon la contraseña en `CLAVE` y un texto largo al azar en `SECRETO`.
-2. Guarda los datos del FTP en `%USERPROFILE%\_netrc` y ejecuta `.\subir.ps1` (sube el juego a la carpeta `corro/`).
-3. Entra en `https://tu-dominio/corro/`. Cada navegador pide la contraseña una vez y la recuerda un año; `?salir` cierra la sesión.
+- **Partidas con nombre y temática** (uno de los escenarios y una descripción). Para crear una hace falta el código Dev; quien la crea es su admin.
+- **Para entrar** hay que saber el nombre de la partida y tener usuario en ella. El admin añade a cada persona, puede vetarla y le da permisos: *jugar* (avanzar el tiempo), *operar*, *reiniciar* y *gestionar*. Cada navegador recuerda la sesión un año.
+- **Turnos**: quien tiene el tiempo en marcha tiene el turno; los demás ven la partida actualizarse sola, pero no pueden jugar ni operar hasta que pare.
+- **Ventana «Sala»**: mensajes entre jugadores, diario de sesiones (quién jugó, cuándo y con qué resultado), resultado de las operaciones de cada uno, personas y permisos, copias de seguridad comprimidas (una al día durante 7 días y una antes de cada reinicio) y cambio de contraseña. El historial de operaciones indica quién hizo cada una.
 
-Hay una sola partida para todos y se guarda en el servidor cada 10 segundos. Si dos personas juegan a la vez, gana quien guarda primero y al otro se le carga esa partida, así que conviene jugar por turnos.
+Para instalarlo: copia `datos/config.example.php` como `datos/config.php` y rellena `SECRETO` y `DEV_CODIGO`; guarda los datos del FTP en `%USERPROFILE%\_netrc` y ejecuta `.\subir.ps1`, que lo sube a `public/corro/` sin tocar las partidas guardadas.
 
 ## Licencia
 

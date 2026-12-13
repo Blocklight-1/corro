@@ -1,38 +1,140 @@
 <?php
-// Código compartido por index.php y api.php. La carpeta datos/ no se sirve por web (ver datos/.htaccess).
+// Código compartido por index.php y api.php. La carpeta datos/ no se sirve por web (ver datos/.htaccess) y,
+// por si el servidor ignorase .htaccess, todos los archivos de datos empiezan por CABECERA y no muestran nada.
+//
+// datos/salas/indice.php           nombre de partida en minúsculas -> id
+// datos/salas/<id>/sala.php        nombre, temática, personas (contraseña cifrada, permisos, vetos)
+// datos/salas/<id>/partida.php     la partida: CABECERA, línea de metadatos y estado del juego en JSON
+// datos/salas/<id>/diario.php      quién jugó, cuándo y con qué resultado
+// datos/salas/<id>/mensajes.php    notas entre jugadores
+// datos/salas/<id>/presencia.php   quién tiene la partida abierta y quién la está jugando
+// datos/salas/<id>/copias/         copias de seguridad comprimidas
 declare(strict_types=1);
 
 const DIR_DATOS = __DIR__;
+const DIR_SALAS = __DIR__ . '/salas';
 const COOKIE = 'corro_sesion';
 const DURACION = 365 * 86400;          // la sesión dura un año en cada navegador
-const CABECERA = "<?php exit; ?>\n";   // los archivos de datos son .php: aunque el servidor ignore .htaccess, no se ven
+const CABECERA = "<?php exit; ?>\n";
+const PERMISOS = ['jugar', 'operar', 'reiniciar', 'gestionar'];
+const ESCENARIOS = ['normal', 'crash87', 'crisis08', 'bubble'];
+const TURNO_SEG = 30;                  // sin noticias de quien juega durante este tiempo, el turno queda libre
 
 if (is_file(__DIR__ . '/config.php')) require __DIR__ . '/config.php';
 
 function configurado(): bool
 {
-    return defined('CLAVE') && defined('SECRETO') && strlen(CLAVE) >= 8 && CLAVE !== 'cambia-esto' && strlen(SECRETO) >= 32;
+    return defined('SECRETO') && strlen(SECRETO) >= 32 && defined('DEV_CODIGO') && strlen(DEV_CODIGO) >= 4;
 }
 
-// la cookie lleva su caducidad firmada con una clave que depende de la contraseña: cambiar la contraseña cierra todas las sesiones
-function clave_firma(): string
+// ---------- archivos de datos (JSON tras CABECERA), siempre con cerrojo ----------
+function leer(string $f, mixed $porDefecto = []): mixed
 {
-    return hash('sha256', SECRETO . "\0" . CLAVE, true);
+    $h = @fopen($f, 'r');
+    if (!$h) return $porDefecto;
+    flock($h, LOCK_SH);
+    $txt = stream_get_contents($h);
+    fclose($h);
+    $d = json_decode(substr((string)$txt, strlen(CABECERA)), true);
+    return $d ?? $porDefecto;
 }
 
-function token_nuevo(): string
+function escribir_atomico(string $f, string $contenido): bool
 {
-    $exp = (string)(time() + DURACION);
-    return $exp . '.' . hash_hmac('sha256', $exp, clave_firma());
+    $tmp = $f . '.' . bin2hex(random_bytes(4)) . '.tmp';
+    if (file_put_contents($tmp, $contenido) === false) return false;
+    if (!rename($tmp, $f)) { @unlink($tmp); return false; }
+    return true;
 }
 
-function autenticado(): bool
+// lee, modifica y guarda un archivo de datos sin que otra petición lo pise a la vez
+function editar(string $f, callable $cambio, mixed $porDefecto = []): mixed
 {
-    if (!configurado()) return false;
+    $cerrojo = fopen($f . '.lock', 'c');
+    flock($cerrojo, LOCK_EX);
+    $d = leer($f, $porDefecto);
+    $r = $cambio($d);
+    escribir_atomico($f, CABECERA . json_encode($d, JSON_UNESCAPED_UNICODE));
+    flock($cerrojo, LOCK_UN);
+    fclose($cerrojo);
+    return $r;
+}
+
+// ---------- nombres ----------
+function minus(string $s): string { return mb_strtolower(trim($s), 'UTF-8'); }
+// letras, números, espacios y - _ . : nada que pueda colarse como HTML
+function nombre_valido(string $s, int $min, int $max): bool
+{
+    $s = trim($s);
+    return (bool)preg_match('/^[\p{L}\p{N}][\p{L}\p{N} _.\-]*$/u', $s) && mb_strlen($s) >= $min && mb_strlen($s) <= $max;
+}
+
+// ---------- salas ----------
+function dir_sala(string $id): string { return DIR_SALAS . '/' . $id; }
+function sala(string $id): ?array
+{
+    if (!preg_match('/^[a-f0-9]{16}$/', $id)) return null;
+    $s = leer(dir_sala($id) . '/sala.php', null);
+    return is_array($s) ? $s : null;
+}
+function id_sala(string $nombre): ?string { return leer(DIR_SALAS . '/indice.php')[minus($nombre)] ?? null; }
+
+function crear_sala(string $nombre, string $tema, string $desc, string $admin, string $clave): ?string
+{
+    @mkdir(DIR_SALAS, 0755, true);
+    $id = bin2hex(random_bytes(8));
+    $uid = 'u' . bin2hex(random_bytes(4));   // con letra delante: PHP convertiría a número una clave solo de cifras
+    $libre = editar(DIR_SALAS . '/indice.php', function (array &$ind) use ($nombre, $id) {
+        if (isset($ind[minus($nombre)])) return false;
+        $ind[minus($nombre)] = $id;
+        return true;
+    });
+    if (!$libre) return null;
+    mkdir(dir_sala($id) . '/copias', 0755, true);
+    escribir_atomico(dir_sala($id) . '/sala.php', CABECERA . json_encode([
+        'nombre' => trim($nombre), 'tema' => $tema, 'desc' => $desc, 'creada' => time(), 'admin' => $uid,
+        'personas' => [$uid => persona_nueva($admin, $clave, PERMISOS)],
+    ], JSON_UNESCAPED_UNICODE));
+    return $id;
+}
+
+function persona_nueva(string $nombre, string $clave, array $permisos): array
+{
+    return ['nombre' => trim($nombre), 'hash' => password_hash($clave, PASSWORD_DEFAULT), 'permisos' => array_values(array_intersect(PERMISOS, $permisos)),
+            'vetado' => false, 'ver' => 1, 'alta' => time()];
+}
+
+function editar_sala(string $id, callable $cambio): mixed
+{
+    return editar(dir_sala($id) . '/sala.php', $cambio, null);
+}
+
+// ---------- sesión: cookie firmada con sala, persona y versión (cambiar contraseña o vetar la anula) ----------
+function firma(string $datos): string { return hash_hmac('sha256', $datos, SECRETO); }
+
+function token_nuevo(string $sid, string $uid, int $ver): string
+{
+    $d = $sid . '.' . $uid . '.' . $ver . '.' . (time() + DURACION);
+    return $d . '.' . firma($d);
+}
+
+/** @return array{0:string,1:string,2:array,3:array}|null  [id sala, id persona, sala, persona] */
+function sesion(): ?array
+{
+    if (!configurado()) return null;
     $t = $_COOKIE[COOKIE] ?? '';
-    if (!is_string($t) || !preg_match('/^(\d{1,12})\.([0-9a-f]{64})$/', $t, $m)) return false;
-    if ((int)$m[1] < time()) return false;
-    return hash_equals(hash_hmac('sha256', $m[1], clave_firma()), $m[2]);
+    if (!is_string($t) || !preg_match('/^([a-f0-9]{16})\.(u[a-f0-9]{8})\.(\d{1,9})\.(\d{1,12})\.([a-f0-9]{64})$/', $t, $m)) return null;
+    if ((int)$m[4] < time() || !hash_equals(firma("$m[1].$m[2].$m[3].$m[4]"), $m[5])) return null;
+    $s = sala($m[1]);
+    $p = $s['personas'][$m[2]] ?? null;
+    if (!$p || $p['vetado'] || $p['ver'] !== (int)$m[3]) return null;
+    return [$m[1], $m[2], $s, $p];
+}
+
+function es_admin(array $s, string $uid): bool { return $s['admin'] === $uid; }
+function puede(array $s, string $uid, string $permiso): bool
+{
+    return es_admin($s, $uid) || in_array($permiso, $s['personas'][$uid]['permisos'] ?? [], true);
 }
 
 function es_https(): bool
@@ -45,37 +147,29 @@ function poner_cookie(string $valor, int $caduca): void
     setcookie(COOKIE, $valor, ['expires' => $caduca, 'secure' => es_https(), 'httponly' => true, 'samesite' => 'Lax']);
 }
 
-// ---------- límite de intentos: 8 fallos seguidos bloquean esa IP 15 minutos ----------
-const INTENTOS = DIR_DATOS . '/intentos.php';
-
-function intentos_editar(callable $f): mixed
+// ---------- límite de intentos: 8 fallos (contraseña o código Dev) bloquean esa IP 15 minutos ----------
+function intentos(callable $f): mixed
 {
-    $h = fopen(INTENTOS, 'c+');
-    if (!$h) return null;
-    flock($h, LOCK_EX);
-    $txt = stream_get_contents($h);
-    $d = json_decode(substr($txt ?: '', strlen(CABECERA)), true) ?: [];
-    foreach ($d as $ip => $v) if (time() - $v[1] > 900) unset($d[$ip]);   // se olvidan los fallos viejos
-    $r = $f($d);
-    ftruncate($h, 0);
-    rewind($h);
-    fwrite($h, CABECERA . json_encode($d));
-    flock($h, LOCK_UN);
-    fclose($h);
-    return $r;
+    return editar(DIR_DATOS . '/intentos.php', function (array &$d) use ($f) {
+        foreach ($d as $ip => $v) if (time() - $v[1] > 900) unset($d[$ip]);
+        return $f($d);
+    });
 }
+function ip(): string { return $_SERVER['REMOTE_ADDR'] ?? ''; }
+function bloqueado(): bool { $ip = ip(); return (bool)intentos(fn(array &$d) => ($d[$ip][0] ?? 0) >= 8); }
+function registrar_fallo(): void { $ip = ip(); intentos(function (array &$d) use ($ip) { $d[$ip] = [($d[$ip][0] ?? 0) + 1, time()]; }); sleep(1); }
+function limpiar_fallos(): void { $ip = ip(); intentos(function (array &$d) use ($ip) { unset($d[$ip]); }); }
 
-function bloqueado(string $ip): bool
+// ---------- presencia y turno ----------
+// quien está jugando (con el tiempo en marcha) tiene el turno: los demás solo pueden mirar hasta que pare
+function presencia(string $sid): array
 {
-    return (bool)intentos_editar(fn(array &$d) => ($d[$ip][0] ?? 0) >= 8);
+    $p = leer(dir_sala($sid) . '/presencia.php');
+    foreach ($p as $uid => $v) if (time() - $v['t'] > 120) unset($p[$uid]);
+    return $p;
 }
-
-function registrar_fallo(string $ip): void
+function turno_de(array $presencia, string $salvo = ''): ?string
 {
-    intentos_editar(function (array &$d) use ($ip) { $d[$ip] = [($d[$ip][0] ?? 0) + 1, time()]; });
-}
-
-function limpiar_fallos(string $ip): void
-{
-    intentos_editar(function (array &$d) use ($ip) { unset($d[$ip]); });
+    foreach ($presencia as $uid => $v) if ($uid !== $salvo && $v['j'] && time() - $v['t'] <= TURNO_SEG) return (string)$uid;
+    return null;
 }
