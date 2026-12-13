@@ -1,8 +1,10 @@
 <?php
+// Corro, hecho por Blocklight. Contacto: pepelacor847 (arroba) gmail.com
 // Código compartido por index.php y api.php. La carpeta datos/ no se sirve por web (ver datos/.htaccess) y,
 // por si el servidor ignorase .htaccess, todos los archivos de datos empiezan por CABECERA y no muestran nada.
 //
 // datos/cuentas.php                cuentas: usuario para entrar (no cambia), nick que ven los demás, contraseña cifrada, si crea partidas, si está bloqueada
+// datos/amigos.php                 amistades (mutuas) y solicitudes pendientes de cada cuenta
 // datos/invitaciones.php           códigos de un solo uso para registrarse (los crea el Dev)
 // datos/salas/indice.php           nombre de partida en minúsculas -> id
 // datos/salas/<id>/sala.php        nombre, temática, código de unión, personas (cuenta -> permisos y veto)
@@ -167,6 +169,48 @@ function salas_de(string $uid): array
     }
     return $l;
 }
+// ---------- amigos: la amistad es mutua; una solicitud espera a que la otra persona la acepte ----------
+const F_AMIGOS = DIR_DATOS . '/amigos.php';
+const EN_LINEA = 8;                                   // segundos sin pulso: ya no cuenta como conectado
+/** @return array{a:string[],r:string[],e:string[]}  amigos, solicitudes recibidas y enviadas */
+function amigos_de(string $uid): array
+{
+    $d = leer(F_AMIGOS);
+    $e = [];
+    foreach ($d as $k => $x) if (isset($x['r'][$uid])) $e[] = (string)$k;
+    return ['a' => array_map('strval', array_keys($d[$uid]['a'] ?? [])), 'r' => array_map('strval', array_keys($d[$uid]['r'] ?? [])), 'e' => $e];
+}
+// pedir (si el otro ya me lo pidió, es aceptar), aceptar, rechazar o quitar. Devuelve '' si ha cambiado algo
+function amistad(string $uid, string $otro, string $op): string
+{
+    $c = cuentas();
+    if ($otro === $uid || !isset($c[$otro]) || !in_array($op, ['pedir', 'aceptar', 'rechazar', 'quitar'], true)) return 'datos';
+    return editar(F_AMIGOS, function (array &$d) use ($uid, $otro, $op) {
+        if ($op === 'pedir' && isset($d[$uid]['r'][$otro])) $op = 'aceptar';
+        if ($op === 'pedir') {
+            if (isset($d[$uid]['a'][$otro])) return 'ya';
+            if (count($d[$otro]['r'] ?? []) >= 50) return 'lleno';
+            $d[$otro]['r'][$uid] = time();
+        } elseif ($op === 'aceptar') {
+            if (!isset($d[$uid]['r'][$otro])) return 'datos';
+            unset($d[$uid]['r'][$otro]);
+            $d[$uid]['a'][$otro] = $d[$otro]['a'][$uid] = time();
+        } elseif ($op === 'rechazar') {
+            unset($d[$uid]['r'][$otro]);
+        } else {                                      // quitar: también anula una solicitud que yo envié
+            unset($d[$uid]['a'][$otro], $d[$otro]['a'][$uid], $d[$otro]['r'][$uid]);
+        }
+        return '';
+    });
+}
+// ¿tiene esta cuenta alguna partida abierta ahora? Devuelve los ids de esas salas
+function conectado_en(string $uid): array
+{
+    $l = [];
+    foreach (salas_de($uid) as $sid => $s) if (time() - (leer(dir_sala((string)$sid) . '/presencia.php')[$uid]['t'] ?? 0) <= EN_LINEA) $l[] = (string)$sid;
+    return $l;
+}
+
 // cambia el nick y lo pone en todas sus partidas; el anterior se guarda para que su cartera siga siendo suya
 function cambiar_nick(string $uid, string $nuevo): bool
 {

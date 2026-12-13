@@ -1,4 +1,5 @@
 <?php
+// Corro, hecho por Blocklight. Contacto: pepelacor847 (arroba) gmail.com
 // Puerta de entrada. Cada persona tiene una cuenta (se registra con una invitación de un solo uso que da el Dev),
 // entra con su usuario y contraseña y elige una de sus partidas, se une a otra con un código o crea una si la cuenta puede.
 // Con una partida elegida sirve el juego (datos/juego.php).
@@ -23,6 +24,12 @@ $T = $en ? [
     'entrar' => 'Sign in', 'pEntrar' => 'Use your Corro account.', 'registro' => 'Create an account', 'pRegistro' => 'You need an invitation code from the Dev. Each code works once.',
     'usuario' => 'User', 'clave' => 'Password', 'clave2' => 'Repeat the password', 'invitacion' => 'Invitation code', 'bEntrar' => 'Sign in', 'bRegistro' => 'Create account',
     'aRegistro' => 'I have an invitation', 'aEntrar' => 'I already have an account', 'salir' => 'Sign out',
+    'amigos' => 'Friends', 'pAmigos' => 'Your friends can see when you are online and add you to their games.', 'solic' => 'Want to be your friend',
+    'bAceptar' => 'Accept', 'bRechazar' => 'Decline', 'enviadas' => 'Requests you sent', 'bAnular' => 'Cancel', 'bQuitar' => 'Remove',
+    'conEn' => 'Online in “%s”', 'con' => 'Online', 'descon' => 'Offline', 'anadirA' => 'Add to “%s”', 'pedirAmigo' => 'Add a friend by nick',
+    'bPedir' => 'Send request', 'okPedida' => 'Request sent.', 'okAmigo' => 'Done.', 'okAnadido' => 'Your friend is now in the game.',
+    'noNick' => 'Nobody has that nick.', 'sinAmigos' => 'No friends yet. Add them here by nick, or from the player list inside a game.',
+    'lleno' => 'That person has too many pending requests.', 'yaEsta' => 'Your friend is already in that game.',
     'mis' => 'My games', 'pMis' => 'Choose a game to play.', 'ninguna' => 'You aren’t in any game yet. Ask an admin to add you, or join with a game code.',
     'unirse' => 'Join with a code', 'codigo' => 'Game code', 'bUnirse' => 'Join', 'crear' => 'Create a game', 'pCrear' => 'You will be the game’s admin.',
     'partida' => 'Game name', 'tema' => 'Theme', 'desc' => 'Description (optional)', 'descPh' => 'e.g. Only banks, long term', 'bCrear' => 'Create game', 'admin' => 'admin',
@@ -44,6 +51,12 @@ $T = $en ? [
     'entrar' => 'Entrar', 'pEntrar' => 'Con tu cuenta de Corro.', 'registro' => 'Crear una cuenta', 'pRegistro' => 'Necesitas un código de invitación que da el Dev. Cada código sirve una sola vez.',
     'usuario' => 'Usuario', 'clave' => 'Contraseña', 'clave2' => 'Repite la contraseña', 'invitacion' => 'Código de invitación', 'bEntrar' => 'Entrar', 'bRegistro' => 'Crear cuenta',
     'aRegistro' => 'Tengo una invitación', 'aEntrar' => 'Ya tengo cuenta', 'salir' => 'Salir',
+    'amigos' => 'Amigos', 'pAmigos' => 'Tus amigos ven si estás conectado y pueden añadirte a sus partidas.', 'solic' => 'Quieren ser tus amigos',
+    'bAceptar' => 'Aceptar', 'bRechazar' => 'Rechazar', 'enviadas' => 'Solicitudes enviadas', 'bAnular' => 'Anular', 'bQuitar' => 'Quitar',
+    'conEn' => 'Conectado en «%s»', 'con' => 'Conectado', 'descon' => 'Sin conexión', 'anadirA' => 'Añadir a «%s»', 'pedirAmigo' => 'Añadir un amigo por su nick',
+    'bPedir' => 'Enviar solicitud', 'okPedida' => 'Solicitud enviada.', 'okAmigo' => 'Hecho.', 'okAnadido' => 'Tu amigo ya está en la partida.',
+    'noNick' => 'No hay nadie con ese nick.', 'sinAmigos' => 'Todavía no tienes amigos. Añádelos aquí por su nick o desde la lista de jugadores de una partida.',
+    'lleno' => 'Esa persona tiene demasiadas solicitudes pendientes.', 'yaEsta' => 'Tu amigo ya está en esa partida.',
     'mis' => 'Mis partidas', 'pMis' => 'Elige una partida para jugar.', 'ninguna' => 'Todavía no estás en ninguna partida. Pide a su admin que te añada o únete con el código de una partida.',
     'unirse' => 'Unirse con un código', 'codigo' => 'Código de la partida', 'bUnirse' => 'Unirse', 'crear' => 'Crear una partida', 'pCrear' => 'Serás su admin.',
     'partida' => 'Nombre de la partida', 'tema' => 'Temática', 'desc' => 'Descripción (opcional)', 'descPh' => 'Por ejemplo: solo bancos, a largo plazo', 'bCrear' => 'Crear partida', 'admin' => 'admin',
@@ -128,6 +141,26 @@ if (!$yo && in_array($accion, ['entrar', 'registro'], true)) {
         }
     }
     if ($ok) { limpiar_fallos(); $yo = sesion_cuenta(); $conToken(); }
+} elseif ($yo && in_array($accion, ['amigo', 'amigoNick'], true)) {
+    // amigos: por su nick o con un botón (aceptar, rechazar, quitar)
+    $otro = $accion === 'amigoNick' ? id_nick($campo('nick')) : $campo('otro');
+    $op = $accion === 'amigoNick' ? 'pedir' : $campo('op');
+    $r = $otro === null ? 'noNick' : amistad($yo[1], (string)$otro, $op);
+    if ($r === '' || $r === 'ya') $ok = $op === 'pedir' && !in_array((string)$otro, amigos_de($yo[1])['a'], true) ? 'okPedida' : 'okAmigo';
+    else $error = $r === 'lleno' ? 'lleno' : 'noNick';
+} elseif ($yo && $accion === 'amigoSala') {
+    // añadir a un amigo a una partida que gestiono, con permiso para jugar y operar
+    $otro = $campo('otro'); $sid = $campo('sala');
+    $s = salas_de($yo[1])[$sid] ?? null;
+    $c = cuentas()[$otro] ?? null;
+    if ($s && $c && !$c['bloqueada'] && puede($s, $yo[1], 'gestionar') && in_array($otro, amigos_de($yo[1])['a'], true)) {
+        $nuevo = editar_sala($sid, function (array &$x) use ($otro, $c) {
+            if (isset($x['personas'][$otro])) return false;        // ya está, o está vetado: no se toca
+            $x['personas'][$otro] = persona_nueva(nick($c), ['jugar', 'operar']);
+            return true;
+        });
+        if ($nuevo) { registrar($sid, $s, nick($yo[2]), 'alta', nick($c)); $ok = 'okAnadido'; } else $error = 'yaEsta';
+    }
 } elseif ($yo && $accion === 'elegir') {
     $sid = $campo('sala');
     if (isset(salas_de($yo[1])[$sid])) $entrar($sid, $yo[1], $yo[2]['ver']);
@@ -198,6 +231,41 @@ if ($yo):
       <button><span><?= h($s['nombre']) ?><small class="linea2"><?= h($ultimo((string)$sid)) ?></small></span><small><?= $T['scn'][$s['tema']] ?? '' ?><?= $s['admin'] === $yo[1] ? ' · ' . $T['admin'] : '' ?></small></button></form>
 <?php endforeach ?>
   </div>
+<?php
+    $am = amigos_de($yo[1]); $cs = cuentas();
+    $quien = fn(string $id) => isset($cs[$id]) ? h(nick($cs[$id])) : '?';
+    $boton = fn(string $op, string $id, string $txt, string $cl = '') => '<form method="post" action="./?partidas">' . $token .
+        '<input type="hidden" name="accion" value="amigo"><input type="hidden" name="op" value="' . $op . '"><input type="hidden" name="otro" value="' . h($id) . '">' .
+        '<button' . ($cl ? ' class="' . $cl . '"' : '') . '>' . $txt . '</button></form>'; ?>
+  <h2 class="sep"><?= $T['amigos'] ?></h2>
+  <p><?= $am['a'] || $am['r'] ? $T['pAmigos'] : $T['sinAmigos'] ?></p>
+<?php if ($am['r']): ?>
+  <h3><?= $T['solic'] ?></h3>
+<?php foreach ($am['r'] as $id): ?>
+  <div class="amigo"><span><b><?= $quien($id) ?></b></span><?= $boton('aceptar', $id, $T['bAceptar']) ?><?= $boton('rechazar', $id, $T['bRechazar'], 'sec') ?></div>
+<?php endforeach; endif ?>
+<?php foreach ($am['a'] as $id):
+    $donde = conectado_en($id);
+    $comun = array_values(array_filter($donde, fn($x) => isset($mias[$x])));
+    $estado = $comun ? sprintf($T['conEn'], h($mias[$comun[0]]['nombre'])) : ($donde ? $T['con'] : $T['descon']); ?>
+  <div class="amigo"><span><b><?= $quien($id) ?></b><small class="<?= $donde ? 'on' : '' ?>"><?= $estado ?></small></span><?= $boton('quitar', $id, $T['bQuitar'], 'sec') ?>
+<?php foreach ($mias as $sid => $s) if (puede($s, $yo[1], 'gestionar') && !isset($s['personas'][$id])): ?>
+    <form method="post" action="./?partidas" class="ancho"><?= $token ?><input type="hidden" name="accion" value="amigoSala"><input type="hidden" name="otro" value="<?= h($id) ?>"><input type="hidden" name="sala" value="<?= h((string)$sid) ?>"><button class="sec"><?= sprintf($T['anadirA'], h($s['nombre'])) ?></button></form>
+<?php endif ?>
+  </div>
+<?php endforeach ?>
+<?php if ($am['e']): ?>
+  <h3><?= $T['enviadas'] ?></h3>
+<?php foreach ($am['e'] as $id): ?>
+  <div class="amigo"><span><?= $quien($id) ?></span><?= $boton('quitar', $id, $T['bAnular'], 'sec') ?></div>
+<?php endforeach; endif ?>
+  <details<?= $abierto('amigoNick') ?>><summary><?= $T['pedirAmigo'] ?></summary>
+  <form method="post" action="./?partidas"><?= $token ?>
+    <input type="hidden" name="accion" value="amigoNick">
+    <label for="nickAmigo"><?= $T['nick'] ?></label>
+    <input id="nickAmigo" name="nick" required minlength="2" maxlength="24" autocomplete="off">
+    <button type="submit"><?= $T['bPedir'] ?></button>
+  </form></details>
   <details<?= $abierto('unirse') ?>><summary><?= $T['unirse'] ?></summary>
   <form method="post" action="./?partidas"><?= $token ?>
     <input type="hidden" name="accion" value="unirse">

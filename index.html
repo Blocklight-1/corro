@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Corro, hecho por Blocklight. Contacto: pepelacor847 (arroba) gmail.com -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -49,7 +50,8 @@ header{display:grid;grid-template-columns:auto auto 1fr auto;align-items:end;gap
 .dato label{display:block;font:400 12px var(--texto);color:var(--gris);margin-bottom:5px}
 .dato.grande{font-size:30px;color:var(--laton)}
 .dato select{font:600 18px var(--cond);padding:1px 6px}
-.mandos{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:8px 22px;background:var(--hondo);border-bottom:1px solid var(--raya)}
+.mandos{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:8px 22px;background:var(--hondo);border-bottom:1px solid var(--raya)}
+.mandos>.fila{flex-wrap:nowrap}
 .seg{display:flex}
 .seg button{border-radius:0;margin-left:-1px;font:600 15px var(--cond);padding:4px 12px;background:transparent}
 .seg button:first-child{border-radius:3px 0 0 3px}.seg button:last-child{border-radius:0 3px 3px 0}
@@ -157,7 +159,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
   #lado section:last-child{flex:none}#news{max-height:420px;overflow:auto}
   #chartBox{min-height:420px}
 }
-@media (max-width:600px){header{grid-template-columns:1fr 1fr;padding:14px 16px}.marca{grid-column:1/-1}.cuenta{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}body{overflow-x:hidden}.titulo>div:first-child{flex-basis:100%}#wl td:nth-child(4),#pizarra th:nth-child(4){display:none}.dato.grande{font-size:26px}
+@media (max-width:600px){.mandos>.fila{flex-wrap:wrap}header{grid-template-columns:1fr 1fr;padding:14px 16px}.marca{grid-column:1/-1}.cuenta{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}body{overflow-x:hidden}.titulo>div:first-child{flex-basis:100%}#wl td:nth-child(4),#pizarra th:nth-child(4){display:none}.dato.grande{font-size:26px}
   .mandos{flex-wrap:wrap;padding:8px 16px}.seg{flex-wrap:wrap}.zona,#chartBox,#lado section{padding-left:16px;padding-right:16px}#wl td:first-child{padding-left:16px}#pizarra h2{padding:0 16px}
   #cPx{font-size:36px}#chartBox{min-height:360px}#pf th:nth-child(3),#pf td:nth-child(3){display:none}}
 
@@ -262,9 +264,34 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 #chatSec{display:flex;flex-direction:column;max-height:24%}#chatSec[hidden],#chatBody[hidden]{display:none}
 #chatBody{display:flex;flex-direction:column;min-height:0;flex:1}
 #lado:has(#chatSec:not([hidden])) #pfSec{max-height:26%}#lado:has(#chatSec:not([hidden])) #calSec{max-height:17%}
-#chatBtn{display:flex;align-items:center;gap:6px;width:100%;padding:0;background:transparent;border:0;font:inherit;color:inherit;text-align:left}
-#chatBtn::after{content:"▾";margin-left:auto;color:var(--gris);font-size:14px}#chatBtn[aria-expanded=false]::after{content:"▸"}
-#chatBtn:focus-visible{outline:2px solid var(--laton);outline-offset:2px}
+/* títulos que pliegan su panel: chat, calendario y «¿Se comporta como un valor real?» */
+.pleg{display:flex;align-items:baseline;gap:6px;width:100%;padding:0;background:transparent;border:0;font:inherit;color:inherit;text-align:left}
+.pleg::after{content:"▾";margin-left:auto;color:var(--gris);font-size:14px}.pleg[aria-expanded=false]::after{content:"▸"}
+.pleg:focus-visible{outline:2px solid var(--laton);outline-offset:2px}
+#realism h2{margin:0}#realism h2+#stats{margin-top:10px}#calSec h2{margin:0}#cal{margin-top:10px}
+/* menús desplegables de la barra: jugadores y «Más» */
+.desp{position:relative}
+.desp>summary{list-style:none;cursor:pointer;border:1px solid var(--raya);border-radius:3px;padding:6px 10px;font:500 14px var(--texto);color:var(--gris);white-space:nowrap}
+.desp>summary::-webkit-details-marker{display:none}
+.desp>summary::after{content:"▾";margin-left:6px}
+.desp>summary:hover,.desp[open]>summary{border-color:var(--gris);color:var(--tiza)}
+.desp>summary:focus-visible{outline:2px solid var(--laton);outline-offset:2px}
+.desp .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:45;width:max-content;min-width:220px;max-width:calc(100vw - 32px);background:var(--pizarra);border:1px solid var(--raya);border-radius:3px;padding:8px;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 28px rgba(0,0,0,.4)}
+#mas .menu>button{text-align:left;border-color:transparent}#mas .menu>button:hover{border-color:var(--raya);color:var(--tiza)}
+#mas .seg{margin:6px 0 2px 10px}#mas #hSeed{padding:4px 10px 2px;border-top:1px solid var(--raya);margin-top:4px}
+a.boton{display:inline-block;border:1px solid var(--raya);border-radius:3px;padding:6px 10px;font:500 14px var(--texto);text-decoration:none;white-space:nowrap}
+a.boton:hover{border-color:var(--gris);color:var(--tiza)}
+#jugList{min-width:300px;max-height:60vh;overflow:auto}
+.jg{display:flex;align-items:center;gap:12px;padding:7px 4px;border-bottom:1px solid var(--raya)}.jg:last-child{border:0}
+.jg>div{flex:1;min-width:0}.jg b{font-weight:600}.jg .est{display:block;font-size:12px;color:var(--gris)}.jg .est.on{color:var(--sube)}
+.jg button{padding:3px 9px;font-size:13px;white-space:nowrap}.jg .enviada{font-size:12px;color:var(--gris)}
+.jg .tag{font:600 13px var(--cond);color:var(--laton);margin-left:6px}
+#sala .jg{border-color:#E0DCCE}#sala .jg .est,#sala .jg .enviada{color:#5E7168}#sala .jg .est.on{color:#2B7A4B}#sala .jg .tag{color:#8A6A1E}
+#sala .jg button{background:#fff;color:var(--pizarra);border-color:#B9B5A6}
+/* crédito */
+#pie{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;padding:3px 22px;font-size:12px;color:var(--gris);background:var(--pizarra);border-top:1px solid var(--raya)}
+#pie button{background:none;border:0;padding:0;font-size:12px;color:var(--gris);text-decoration:underline;text-underline-offset:2px}
+#pie button:hover{color:var(--tiza)}#pie a{color:var(--tiza)}
 #chatList{flex:1;min-height:40px;max-height:170px;overflow:auto;font-size:13px}
 #chatSec .msg{margin:0;padding:5px 0;border-bottom:1px solid var(--raya);overflow-wrap:anywhere}
 #chatSec mark.men{background:rgba(200,162,74,.28);color:inherit;padding:0 2px;border-radius:2px}#chatSec mark.men.yo{background:rgba(232,132,111,.35);font-weight:600}
@@ -300,15 +327,19 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
     <label class="chk"><input type="checkbox" id="autoP"><span data-t="autoPause"></span></label></div>
   <div class="fila" style="margin:0">
     <span id="srvBar" hidden></span>
-    <span id="hSeed"></span>
-    <button id="bTour" data-t="tutBtn"></button>
-    <div class="seg" id="langs" role="group" data-ta="langAria"><button data-l="es" lang="es">ES</button><button data-l="en" lang="en">EN</button></div>
+    <details class="desp" id="jug" hidden><summary id="jugSum"></summary><div class="menu" id="jugList"></div></details>
     <button id="bSala" class="sutil" hidden></button>
-    <button id="bHist" class="sutil" data-t="histBtn"></button>
-    <button id="bSave" class="sutil" data-t="saveBtn" data-tt="saveTitle"></button>
-    <button id="bLoad" class="sutil" data-t="loadBtn" data-tt="loadTitle"></button>
-    <input type="file" id="ldFile" accept=".json,application/json" hidden>
-    <button id="bNew" data-t="newGame"></button>
+    <a id="bMis" class="sutil boton" href="?partidas" data-t="misBtn" hidden></a>
+    <details class="desp" id="mas"><summary data-t="masBtn"></summary><div class="menu">
+      <button id="bTour" class="sutil" data-t="tutBtn"></button>
+      <button id="bHist" class="sutil" data-t="histBtn"></button>
+      <button id="bSave" class="sutil" data-t="saveBtn" data-tt="saveTitle"></button>
+      <button id="bLoad" class="sutil" data-t="loadBtn" data-tt="loadTitle"></button>
+      <input type="file" id="ldFile" accept=".json,application/json" hidden>
+      <button id="bNew" class="sutil" data-t="newGame"></button>
+      <div class="seg" id="langs" role="group" data-ta="langAria"><button data-l="es" lang="es">ES</button><button data-l="en" lang="en">EN</button></div>
+      <span id="hSeed"></span>
+    </div></details>
   </div>
 </div>
 <main>
@@ -343,21 +374,22 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
           <input id="alPx" type="number" step="0.01" min="0" style="width:100px" data-tp="pxPh" data-ta="alPxAria"><button id="alAdd" data-t="alAdd"></button></div><div id="alList"></div></div>
         <div id="msg" role="status"></div>
       </div>
-      <div class="zona" id="realism"><h2><span data-t="realTitle"></span><span class="mu" data-t="realSub"></span></h2><div id="stats"></div></div>
+      <div class="zona" id="realism"><h2><button class="pleg" id="realBtn" aria-controls="stats"><span data-t="realTitle"></span><span class="mu" data-t="realSub"></span></button></h2><div id="stats"></div></div>
     </div>
   </div>
   <aside id="lado">
     <section id="pfSec"><h2 data-t="pf"></h2><table><thead><tr><th data-t="thSym"></th><th data-t="thQty"></th><th data-t="thAvg"></th><th data-t="thVal"></th><th data-t="thRes"></th></tr></thead><tbody id="pf"></tbody></table>
       <div id="pfSum"></div></section>
     <section><h2 data-t="ords"></h2><div id="ords"></div></section>
-    <section id="calSec"><h2 data-t="cal"></h2><div id="cal"></div></section>
-    <section id="chatSec" hidden><h2><button id="chatBtn" aria-controls="chatBody"><span data-t="chatT"></span><span id="chatBadge"></span></button></h2>
+    <section id="calSec"><h2><button class="pleg" id="calBtn" aria-controls="cal"><span data-t="cal"></span></button></h2><div id="cal"></div></section>
+    <section id="chatSec" hidden><h2><button class="pleg" id="chatBtn" aria-controls="chatBody"><span data-t="chatT"></span><span id="chatBadge"></span></button></h2>
       <div id="chatBody"><div id="chatList"></div>
         <form id="chatForm" class="fila"><input id="chatTxt" maxlength="500" autocomplete="off"><button data-t="msgSend"></button></form>
         <p id="chatNote" class="mu"></p><p id="chatSay" role="status"></p></div></section>
     <section><h2 data-t="newsT"></h2><div id="news" aria-live="polite"></div></section>
   </aside>
 </main>
+<footer id="pie"><span data-t="hecho"></span><button type="button" id="bMail" data-t="verMail"></button></footer>
 <div id="tour" hidden>
   <div id="tourHole"></div>
   <div id="tourCard" class="nota" role="dialog" aria-modal="true" aria-labelledby="tourT">
@@ -561,7 +593,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  srvTurn:a=>`${a} está jugando: espera a que pare para jugar u operar`,srvTurnLost:'Otro jugador ha empezado a jugar antes: se ha cargado su partida',
  srvNoPerm:a=>`No tienes permiso para ${a}. Pídeselo al admin de la partida.`,srvNoPerm2:'Ya no tienes permiso para cambiar la partida: se ha cargado la del servidor',
  srvDown:'No se puede conectar con el servidor. Recarga la página dentro de un rato.',srvBad:'La partida guardada no se puede leer. Pide al Dev que la revise; no se ha tocado nada.',srvAs:a=>`juegas como ${a}`,srvPlaying:a=>`${a} está jugando: puedes mirar`,srvOnline:a=>`También aquí: ${a}`,
- salaBtn:'Sala',unread:a=>`${a} mensajes sin leer`,tab:{nov:'Novedades',msg:'Mensajes',votos:'Votaciones',diario:'Diario',res:'Resultados',retos:'Retos',pers:'Personas',registro:'Registro',ajustes:'Ajustes',copias:'Copias',cuenta:'Mi cuenta'},
+ salaBtn:'Sala',unread:a=>`${a} mensajes sin leer`,tab:{nov:'Novedades',msg:'Mensajes',jug:'Jugadores',votos:'Votaciones',diario:'Diario',res:'Resultados',retos:'Retos',pers:'Personas',registro:'Registro',ajustes:'Ajustes',copias:'Copias',cuenta:'Mi cuenta'},
  msgPh:'Escribe un mensaje para los demás',msgSend:'Enviar',msgEmpty:'Todavía no hay mensajes.',
  diH:['Quién','Cuándo','En la partida','Patrimonio al acabar','Resultado'],diEmpty:'Todavía nadie ha jugado.',diReset:'Empezó otra partida',
  diNote:'Cada fila es una sesión: lo que pasó en la partida mientras esa persona jugaba.',
@@ -626,8 +658,12 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
   chat:'Un panel plegable junto al juego con los últimos mensajes, para escribir sin abrir la Sala.',
   actividad:'Un aviso breve cuando otra persona opera, cambia su voto de velocidad, entra o sale.',
   sistema:'Cada persona puede activar en Sala > Mi cuenta las notificaciones del navegador: menciones, votaciones aprobadas y cambios de velocidad mientras está en pausa.'},
- chatT:'Chat',actSuya:'su cartera',actOrd:a=>`${a.n}: ${a.w} ${a.q} ${a.sym} · ${a.acc}`,actCancel:a=>`${a.n} cancela una orden · ${a.acc}`,
- actLev:a=>`${a.n} pone el apalancamiento a ${a.l}× · ${a.acc}`,actVel:a=>`${a.n} vota ${a.v}`,actIn:a=>`${a} entra en la partida`,actOut:a=>`${a} sale de la partida`,
+ chatT:'Chat',actSuya:'su cartera',actComun:'la cartera común',actCompra:'compra',actVende:'vende',actOrd:a=>`${a.n} ${a.w} ${a.q} ${a.sym} en ${a.acc}`,
+ actCancel:a=>`${a.n} cancela una orden en ${a.acc}`,actLev:a=>`${a.n} pone el apalancamiento a ${a.l}× en ${a.acc}`,
+ masBtn:'Más',misBtn:'Mis partidas',jugBtn:a=>`Jugadores ${a.c}/${a.n}`,jugAria:a=>`${a.c} de ${a.n} jugadores conectados`,jugTu:'tú',
+ jugCon:a=>`Conectado, vota ${a}`,jugDes:'Sin conexión',amAdd:'Añadir amigo',amSent:'Solicitud enviada',amAcc:'Aceptar amistad',amTag:'amigo',
+ amNote:'Tus amigos salen primero. En «Mis partidas» ves si están conectados y puedes añadirlos a las partidas que gestionas.',
+ hecho:'Hecho por Blocklight',verMail:'Ver email',actVel:a=>`${a.n} vota ${a.v}`,actIn:a=>`${a} entra en la partida`,actOut:a=>`${a} sale de la partida`,
  ntT:'Avisos del navegador',ntP:'Con la pestaña en segundo plano, te avisa cuando te mencionan, cuando aprueban una propuesta tuya y cuando alguien cambia su voto de velocidad mientras estás en pausa.',
  ntOn:'Activar avisos',ntOff:'Desactivar avisos',ntActivo:'Avisos activados en este navegador.',ntApagado:'Avisos desactivados.',
  ntNo:'El navegador ha bloqueado los avisos. Si los quieres, permítelos en la configuración del sitio.',ntSin:'Este navegador no admite avisos.',ntAdm:'El admin ha desactivado los avisos del sistema en esta partida.',
@@ -649,7 +685,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
   ['Tu cartera','Aquí ves tus posiciones y cuánto ganas o pierdes con cada una, además de comisiones, intereses e impuestos. El efectivo sin invertir cobra intereses, que suben y bajan con el tipo del banco central (el dinero de los cortos queda como garantía y no cobra nada), y al cerrar cada año pagas impuestos por tus ganancias según la normativa española.'],
   ['Calendario y noticias','El calendario anuncia resultados, dividendos, datos de inflación y reuniones del banco central, con lo que espera el mercado: solo mueve la bolsa lo que sorprende. El teletipo trae el resto: rumores que se confirman o se desmienten, OPAs, quiebras y crisis que se desarrollan durante días. Arriba, el índice del miedo mide lo nervioso que está el mercado.'],
   ['¿Es realista?','Este panel compara el valor elegido con el comportamiento de acciones reales: volatilidad, colas gruesas y rachas de volatilidad. Así puedes comprobarlo tú mismo.'],
-  ['A jugar','Prueba esto: elige un valor en la pizarra, compra 10 acciones y pulsa 1×. Con «Empezar una partida nueva» puedes elegir escenarios como el lunes negro o una burbuja, y compartir la semilla para jugar el mismo mercado que otra persona.']]},
+  ['A jugar','Prueba esto: elige un valor en la pizarra, compra 10 acciones y pulsa 1×. Con «Empezar una partida nueva», en el menú «Más», puedes elegir escenarios como el lunes negro o una burbuja, y compartir la semilla para jugar el mismo mercado que otra persona.']]},
 en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'Net worth',pnl:'Return',cash:'Cash',lev:'Leverage',
  levTitle:'Maximum exposure: net worth multiplied by leverage',mar:'Margin level',
  marTitle:'Net worth compared with the required margin. Below 50%, positions are closed automatically.',speedAria:'Speed',langAria:'Language',
@@ -744,7 +780,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  srvTurn:a=>`${a} is playing: wait until they stop to play or trade`,srvTurnLost:'Another player started playing first: their game has been loaded',
  srvNoPerm:a=>`You aren’t allowed to ${a}. Ask the game’s admin.`,srvNoPerm2:'You’re no longer allowed to change the game: the server’s game has been loaded',
  srvDown:'Can’t reach the server. Reload the page in a while.',srvBad:'The saved game can’t be read. Ask the Dev to check it; nothing has been changed.',srvAs:a=>`playing as ${a}`,srvPlaying:a=>`${a} is playing: you can watch`,srvOnline:a=>`Also here: ${a}`,
- salaBtn:'Room',unread:a=>`${a} unread messages`,tab:{nov:'What’s new',msg:'Messages',votos:'Votes',diario:'Log',res:'Results',retos:'Challenges',pers:'People',registro:'Activity',ajustes:'Settings',copias:'Backups',cuenta:'My account'},
+ salaBtn:'Room',unread:a=>`${a} unread messages`,tab:{nov:'What’s new',msg:'Messages',jug:'Players',votos:'Votes',diario:'Log',res:'Results',retos:'Challenges',pers:'People',registro:'Activity',ajustes:'Settings',copias:'Backups',cuenta:'My account'},
  msgPh:'Write a message for the others',msgSend:'Send',msgEmpty:'No messages yet.',
  diH:['Who','When','In the game','Equity at the end','Result'],diEmpty:'Nobody has played yet.',diReset:'Started another game',
  diNote:'Each row is a session: what happened in the game while that person was playing.',
@@ -809,8 +845,12 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
   chat:'A collapsible panel next to the game with the latest messages, to write without opening the Room.',
   actividad:'A short notice when someone else trades, changes their speed vote, joins or leaves.',
   sistema:'Each person can turn on browser notifications in Room > My account: mentions, approved votes and speed changes while they are paused.'},
- chatT:'Chat',actSuya:'their portfolio',actOrd:a=>`${a.n}: ${a.w} ${a.q} ${a.sym} · ${a.acc}`,actCancel:a=>`${a.n} cancels an order · ${a.acc}`,
- actLev:a=>`${a.n} sets leverage to ${a.l}× · ${a.acc}`,actVel:a=>`${a.n} votes ${a.v}`,actIn:a=>`${a} joins the game`,actOut:a=>`${a} leaves the game`,
+ chatT:'Chat',actSuya:'their portfolio',actComun:'the shared portfolio',actCompra:'buys',actVende:'sells',actOrd:a=>`${a.n} ${a.w} ${a.q} ${a.sym} in ${a.acc}`,
+ actCancel:a=>`${a.n} cancels an order in ${a.acc}`,actLev:a=>`${a.n} sets leverage to ${a.l}× in ${a.acc}`,
+ masBtn:'More',misBtn:'My games',jugBtn:a=>`Players ${a.c}/${a.n}`,jugAria:a=>`${a.c} of ${a.n} players online`,jugTu:'you',
+ jugCon:a=>`Online, votes ${a}`,jugDes:'Offline',amAdd:'Add friend',amSent:'Request sent',amAcc:'Accept friend',amTag:'friend',
+ amNote:'Your friends come first. In “My games” you can see whether they are online and add them to games you manage.',
+ hecho:'Made by Blocklight',verMail:'Show email',actVel:a=>`${a.n} votes ${a.v}`,actIn:a=>`${a} joins the game`,actOut:a=>`${a} leaves the game`,
  ntT:'Browser notifications',ntP:'With the tab in the background, you are notified when someone mentions you, when a proposal of yours is approved and when someone changes their speed vote while you are paused.',
  ntOn:'Turn on notifications',ntOff:'Turn off notifications',ntActivo:'Notifications are on in this browser.',ntApagado:'Notifications are off.',
  ntNo:'The browser has blocked notifications. If you want them, allow them in the site settings.',ntSin:'This browser doesn’t support notifications.',ntAdm:'The admin has turned off system notifications in this game.',
@@ -832,7 +872,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
   ['Your portfolio','Your positions and how much each one is making or losing appear here, along with commissions, interest and tax. Uninvested cash earns interest that rises and falls with the central bank rate (proceeds from short sales are held as collateral and earn nothing), and at the end of each year you pay tax on your gains under Spanish rules.'],
   ['Calendar and news','The calendar announces earnings, dividends, inflation data and central bank meetings, with what the market expects: only surprises move prices. The newswire brings the rest: rumours that are confirmed or denied, takeovers, bankruptcies and crises that unfold over days. At the top, the fear index shows how nervous the market is.'],
   ['Is it realistic?','This panel compares the selected stock with how real shares behave: volatility, fat tails and volatility clustering. You can check it for yourself.'],
-  ['Your turn','Try this: pick a stock on the board, buy 10 shares and press 1×. “Start a new game” lets you choose scenarios such as Black Monday or a bubble, and share the seed to play the same market as someone else.']]}};
+  ['Your turn','Try this: pick a stock on the board, buy 10 shares and press 1×. “Start a new game”, in the “More” menu, lets you choose scenarios such as Black Monday or a bubble, and share the seed to play the same market as someone else.']]}};
 let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='es'||q==='en')return q;const s=localStorage.getItem('corro.lang');if(s)return s}catch(e){}
   return (navigator.language||'es').toLowerCase().startsWith('es')?'es':'en'})();
 const t=(k,a)=>{const v=I18N[LANG][k];return typeof v==='function'?v(a):v??k};
@@ -1832,8 +1872,8 @@ function applyEv(e){
     S.orders=S.orders.filter(o=>o.id!==e.d.id);return null;
   }finally{actor=null}});
   // lo que hacen los demás sale como aviso; las órdenes de antes de entrar, no
-  if(e.u!==ME.id&&!r&&e.n>histN){const n=esc(e.nick),acc=e.c==='*'?t('accComun'):t('actSuya');
-    actSay(e.a==='orden'?t('actOrd',{n,w:t(e.d.side==='buy'?'oBuy':'oSell'),q:esc(e.d.q),sym:esc(e.d.sym),acc}):e.a==='lev'?t('actLev',{n,l:esc(e.d.l),acc}):t('actCancel',{n,acc}))}
+  if(e.u!==ME.id&&!r&&e.n>histN){const n=esc(e.nick),acc=t(e.c==='*'?'actComun':'actSuya');
+    actSay(e.a==='orden'?t('actOrd',{n,w:t(e.d.side==='buy'?'actCompra':'actVende'),q:esc(e.d.q),sym:esc(e.d.sym),acc}):e.a==='lev'?t('actLev',{n,l:esc(e.d.l),acc}):t('actCancel',{n,acc}))}
   if(e.u===ME.id&&!alDia)r?say('dn',r.k,r.a):say('up',e.a==='orden'?(e.d.type==='mkt'?'m_done':'m_placed'):'m_ok');
 }
 function applyDue(){
@@ -1857,19 +1897,19 @@ async function srvPulse(){
     if(repinta){noteHtml='';render(true)}
     if(VOTOS_OK>okAntes){say('up','voAprobada');notify(t('voAprobada'),'voto')}
     if(MENC>menAntes&&AJ('menciones'))notify(t('ntMen',SALA.nombre),'men');
-    presence(o.conectados);
+    presence(o.conectados);AMIGOS=o.amigos||AMIGOS;
     // tu cartera se crea la primera vez que entras con permiso para jugar u operar
     if(!altaPedida&&!hasAcc(ME.id)&&!LOGQ.some(e=>e.a==='alta'&&e.u===ME.id)&&(can('jugar')||can('operar'))){altaPedida=true;sendEv('alta',{},ME.id)}
   }catch(_){if(!srvWarned){srvWarned=true;say('wa','srvOff')}}
-  renderSrvBar();renderChat();
+  renderSrvBar();renderChat();renderJug();
 }
 const seenKey=()=>'corro.msg.'+ME.id, seenMsg=()=>{try{return +localStorage.getItem(seenKey())||0}catch(_){return 0}};
 function renderSrvBar(){
   if(!SRV||!ME)return;
   $('srvBar').hidden=false;
-  $('srvBar').innerHTML=`<b>${esc(SALA.nombre)}</b> <span class="mu">${t('srvAs',esc(ME.nombre))}</span> `+
-    `<button class="sutil" id="bCart" aria-label="${esc(t('cartAria'))}">${esc(t('cartLbl',S.accOn==='*'?t('accComun'):t('cartTuya')))}</button> `+
-    (online.length?`<span class="mu">${t('srvOnline',online.map(x=>`${esc(x.n)} (${esc(velLbl(x.vel))})`).join(', '))}</span>`:'');
+  $('srvBar').innerHTML=`<b title="${esc(t('srvAs',ME.nombre))}">${esc(SALA.nombre)}</b> `+
+    `<button class="sutil" id="bCart" aria-label="${esc(t('cartAria'))}">${esc(t('cartLbl',S.accOn==='*'?t('accComun'):t('cartTuya')))}</button>`;
+  $('bMis').hidden=false;
   const unread=Math.max(0,lastMsg-seenMsg()), vo=VOTOS+VOTOS_OK;
   $('bSala').hidden=false;$('bSala').innerHTML=esc(t('salaBtn'))+(unread?` <span class="badge" aria-label="${esc(t('unread',unread))}">${unread}</span>`:'')+
     (MENC&&AJ('menciones')?` <span class="badge men" aria-label="${esc(t('menAria',MENC))}">@${MENC}</span>`:'')+
@@ -1940,8 +1980,32 @@ async function ntClick(){
   renderSala(true);
 }
 
+// jugadores de la partida: quién está conectado y qué vota; tus amigos primero, y desde aquí se piden amistades
+let AMIGOS={a:[],r:[],e:[]},jugCache='';
+const jugCuenta=()=>({c:1+GENTE.filter(g=>g.id!==ME.id&&onPrev?.has(g.id)).length,n:GENTE.length});
+function jugHtml(){
+  const L=GENTE.map(g=>{const yo=g.id===ME.id,c=yo||!!onPrev?.has(g.id);return {g,yo,c,am:AMIGOS.a.includes(g.id),v:yo?miVel:onPrev?.get(g.id)?.vel}})
+    .sort((a,b)=>b.yo-a.yo||b.c-a.c||b.am-a.am||a.g.n.localeCompare(b.g.n));
+  return L.map(({g,yo,c,am,v})=>{const id=esc(g.id),
+    act=yo||am?'':AMIGOS.r.includes(g.id)?`<button data-am="${id}" data-op="aceptar">${t('amAcc')}</button>`:
+      AMIGOS.e.includes(g.id)?`<span class="enviada">${t('amSent')}</span>`:`<button data-am="${id}" data-op="pedir">${t('amAdd')}</button>`;
+    return `<div class="jg"><div><b>${esc(g.n)}</b>${yo?` <span class="mu">(${t('jugTu')})</span>`:''}${am?`<span class="tag">${t('amTag')}</span>`:''}`+
+      `<span class="est${c?' on':''}">${c?t('jugCon',esc(velLbl(v))):t('jugDes')}</span></div>${act}</div>`}).join('');
+}
+function renderJug(){
+  if(!SRV||!ME)return;const n=jugCuenta();$('jug').hidden=false;
+  $('jugSum').textContent=t('jugBtn',n);$('jugSum').setAttribute('aria-label',t('jugAria',n));
+  if(!$('jug').open)return;const h=jugHtml();if(h!==jugCache)$('jugList').innerHTML=jugCache=h;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-am]');if(!b)return;b.disabled=true;
+  try{const r=await srvPost('amigo',{id:b.dataset.am,op:b.dataset.op});if(r.ok&&r.amigos)AMIGOS=r.amigos;else say('dn','errGen')}catch(_){say('dn','errGen')}
+  jugCache='';renderJug();if(!$('sala').hidden&&salaTab==='jug')renderSala(true);
+});
+$('jug').addEventListener('toggle',()=>{jugCache='';renderJug()});
+
 // ---- ventana «Sala»: mensajes, diario, resultados, personas, copias y cuenta ----
-const tabs=()=>[AJ('resumen')&&'nov','msg',AJ('votos')&&'votos','diario','res',AJ('retos')&&'retos',can('gestionar')&&'pers',
+const tabs=()=>[AJ('resumen')&&'nov','msg','jug',AJ('votos')&&'votos','diario','res',AJ('retos')&&'retos',can('gestionar')&&'pers',
   can('gestionar')&&AJ('registro')&&'registro',can('gestionar')&&'ajustes',can('reiniciar')&&'copias','cuenta'].filter(Boolean);
 function openSala(tab){if(typeof tab==='string')salaTab=tab;ajDraft=null;$('salaT').textContent=SALA.nombre;$('salaDesc').textContent=t('scn')[SALA.tema][0]+(SALA.desc?'. '+SALA.desc:'');
   $('sala').hidden=false;renderSala();$('salaClose').focus();}
@@ -1968,6 +2032,8 @@ async function renderSala(keepMsg){
       if(m.length){try{localStorage.setItem(seenKey(),m[m.length-1].id)}catch(_){}lastMsg=Math.max(lastMsg,m[m.length-1].id);MENC=0;renderSrvBar()}
       $('msgForm').onsubmit=async e=>{e.preventDefault();const x=$('msgTxt').value.trim();if(!x)return;
         const r=await srvPost('mensaje',{texto:x});if(r.ok){await renderSala();$('msgTxt').focus()}else if(r.st===429)salaSay('wa','lentoEspera',r.espera);else errSay(r)};
+    }else if(salaTab==='jug'){
+      B.innerHTML=`<p class="mu2">${t('jugAria',jugCuenta())}</p>${jugHtml()}<p class="mu2">${t('amNote')}</p>`;
     }else if(salaTab==='diario'){
       const d=await load('diario');
       B.innerHTML=table(t('diH'),d.map(diRow),t('diEmpty'))+`<p class="mu2">${t('diNote')}</p>`;
@@ -2130,6 +2196,19 @@ function migrate(){                                                         // p
   S.eqH??=[{t:S.date,e:r2(equity()),i:r2(S.idx.c)}];
   etf().spb=Math.max(etf().spb,3);
 }
+// menús de la barra: se cierran al pulsar fuera, con Escape o al elegir una opción de «Más» (salvo el idioma)
+document.addEventListener('click',e=>{for(const d of document.querySelectorAll('.desp[open]'))if(!d.contains(e.target))d.open=false});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const d=document.querySelector('.desp[open]');if(d){d.open=false;d.querySelector('summary').focus()}});
+$('mas').querySelector('.menu').addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#langs'))$('mas').open=false});
+// paneles que se pliegan desde su título; el navegador recuerda cómo los dejaste
+function pleg(b,body,key,cerrado){
+  let c=null;try{c=localStorage.getItem('corro.pleg.'+key)}catch(_){}
+  let shut=c===null?cerrado:c==='1';const set=()=>{b.setAttribute('aria-expanded',!shut);body.hidden=shut};set();
+  b.onclick=()=>{shut=!shut;try{localStorage.setItem('corro.pleg.'+key,shut?'1':'0')}catch(_){}set()};
+}
+pleg($('realBtn'),$('stats'),'real',true);pleg($('calBtn'),$('cal'),'cal',true);
+// el email se escribe al pulsar, para que no esté en el código de la página
+$('bMail').onclick=()=>{const m=['pepelacor847','gmail.com'].join('@'),a=document.createElement('a');a.href='mailto:'+m;a.textContent=m;$('bMail').replaceWith(a);a.focus()};
 let seen=false;try{seen=!!localStorage.getItem('corro.tour')}catch(_){}
 (async()=>{
   if(SRV){

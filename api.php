@@ -1,4 +1,5 @@
 <?php
+// Corro, hecho por Blocklight. Contacto: pepelacor847 (arroba) gmail.com
 // API de la partida compartida. Todas las peticiones llevan la cookie de sesión y la cabecera X-Corro: 1.
 //   GET  ?a=estado                 partida (semilla, reloj y órdenes), sala y quién soy
 //   GET  ?a=pulso&vel=N&desde=N    "sigo aquí" y mi voto de velocidad; devuelve el reloj, las órdenes nuevas, quién está y lo demás
@@ -6,7 +7,7 @@
 //   POST ?a=nueva                  empieza otra partida (semilla y escenario)
 //   GET  ?a=diario | ?a=mensajes | ?a=personas | ?a=copias
 //   POST ?a=mensaje | ?a=persona | ?a=permisos | ?a=vetar | ?a=clave | ?a=restaurar   (cuerpo JSON)
-//   GET  ?a=votos | ?a=registro | ?a=union    POST ?a=ajustes | ?a=nota | ?a=proponer | ?a=votar | ?a=cumplida | ?a=union
+//   GET  ?a=votos | ?a=registro | ?a=union    POST ?a=ajustes | ?a=nota | ?a=proponer | ?a=votar | ?a=cumplida | ?a=union | ?a=amigo
 declare(strict_types=1);
 require __DIR__ . '/datos/comun.php';
 
@@ -62,7 +63,6 @@ function votos_vivos(array $v): array
 // El servidor solo guarda el reloj (en qué tick va y a qué velocidad) y las órdenes de cada cartera con el tick en que se aplican.
 // Las órdenes y los cambios de velocidad se fijan RETRASO ms en el futuro: llegan a todos antes de que nadie pase ese tick.
 const RETRASO = 2000;
-const EN_LINEA = 8;                                       // segundos sin pulso: ya no cuenta como conectado
 const VELOCIDADES = [0, 1, 10, 60, 390, 3900, 19500];     // ticks por segundo, como los botones del juego
 function ms(): int { return (int)floor(microtime(true) * 1000); }
 function tick_en(array $reloj, int $ms): float
@@ -178,7 +178,8 @@ case 'pulso':
     foreach ($pres as $k => $x) if ($k !== $uid && time() - $x['t'] <= EN_LINEA && !($sala['personas'][$k]['vetado'] ?? true))
         $conectados[] = ['id' => (string)$k, 'n' => nombre_de($sala, (string)$k), 'vel' => $x['vel'] ?? 0];
     salir(200, ['partida' => $part, 'ahora' => ms(), 'conectados' => $conectados, 'msg' => $msgs ? end($msgs)['id'] : 0, 'yo' => yo_publico($sala, $uid),
-                'aj' => $aj, 'gente' => gente($sala), 'votos' => $pend, 'votosOk' => $aprobadas, 'men' => $men, 'notas' => $aj['notas'] ? leer("$dir/notas.php") : []]);
+                'aj' => $aj, 'gente' => gente($sala), 'votos' => $pend, 'votosOk' => $aprobadas, 'men' => $men, 'notas' => $aj['notas'] ? leer("$dir/notas.php") : [],
+                'amigos' => amigos_de($uid)]);
 
 // una orden sobre una cartera: la propia o la común. Se aplica en el tick que fija el servidor, igual en todos los navegadores
 case 'evento':
@@ -240,6 +241,14 @@ case 'mensaje':
         return 0;
     });
     $espera ? salir(429, ['error' => 'lento', 'espera' => $espera]) : salir(200, ['ok' => 1]);
+
+// amigos: pedir, aceptar, rechazar o quitar. Solo se pide amistad a alguien de esta partida
+case 'amigo':
+    exige($post);
+    $otro = $s($json['id'] ?? ''); $op = $s($json['op'] ?? '');
+    if ($op === 'pedir' && !isset($sala['personas'][$otro])) salir(404, ['error' => 'cuenta']);
+    $r = amistad($uid, $otro, $op);
+    $r === '' || $r === 'ya' ? salir(200, ['ok' => 1, 'amigos' => amigos_de($uid)]) : salir(400, ['error' => $r]);
 
 case 'personas':
     exige(puede($sala, $uid, 'gestionar'));
