@@ -114,7 +114,7 @@ $MSG = ['clave' => ['ok', 'Contraseña restablecida. Sus sesiones abiertas se ha
 $ACCION = ['alta' => 'Da de alta a', 'permisos' => 'Cambia los permisos de', 'veto' => 'Veta a', 'readmision' => 'Readmite a', 'restablecer' => 'Pone contraseña nueva a',
            'restaurar' => 'Recupera la copia', 'union' => 'Pone código de unión con permisos:', 'unionNo' => 'Quita el código de unión', 'unido' => 'Se une con el código', 'reinicio' => 'Empieza otra partida', 'ajustes' => 'Cambia los ajustes:', 'admin' => 'Hace admin a', 'descarga' => 'Descarga la partida'];
 $AJN = ['resumen' => 'resumen al entrar', 'votos' => 'votaciones', 'votoMin' => 'importe de las votaciones', 'votoLev' => 'votar el apalancamiento', 'avisos' => 'avisos de precio',
-        'notas' => 'notas', 'carteras' => 'carteras individuales', 'retos' => 'retos', 'listaRetos' => 'lista de retos', 'registro' => 'registro', 'pestana' => 'aviso en la pestaña', 'menciones' => 'menciones', 'chatLento' => 'modo lento del chat', 'chatSeg' => 'segundos del modo lento'];
+        'notas' => 'notas', 'carteras' => 'carteras individuales', 'retos' => 'retos', 'listaRetos' => 'lista de retos', 'registro' => 'registro', 'pestana' => 'aviso en la pestaña', 'menciones' => 'menciones', 'chatLento' => 'modo lento del chat', 'chatSeg' => 'segundos del modo lento', 'chat' => 'chat siempre visible', 'actividad' => 'actividad en directo', 'sistema' => 'avisos del sistema'];
 $fecha = fn($t) => $t ? date('d/m/Y H:i', (int)$t) : '—';
 $TEMAS = ['normal' => 'Mercado normal', 'crash87' => 'Lunes negro', 'crisis08' => 'Crisis financiera', 'bubble' => 'Burbuja tecnológica'];
 $PERM = ['jugar' => 'Jugar', 'operar' => 'Operar', 'reiniciar' => 'Reiniciar', 'gestionar' => 'Gestionar'];
