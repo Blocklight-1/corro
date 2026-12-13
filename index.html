@@ -557,7 +557,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  cuCambiar:'Cambiar de partida',cuCambiarP:'Vuelve a «Mis partidas» sin salir de tu cuenta.',
  err:{cuenta:'No hay nadie con ese nick.',voto:'Esa propuesta ya no está abierta.',datos:'Datos no válidos.',texto:'El texto es demasiado largo.',nombre:'El usuario debe tener de 2 a 24 letras, números o espacios.',clave:'La contraseña debe tener al menos 8 caracteres.',existe:'Esa persona ya está en la partida.',permiso:'No tienes permiso para hacer eso.',actual:'La contraseña actual no es correcta.'},
  errGen:'No se ha podido hacer. Prueba otra vez.',
- cpH:['Guardada','Tipo','En la partida','Patrimonio','Tamaño',''],cpDia:'Diaria',cpAntes:'Antes de reiniciar',cpRestaurar:'Recuperar',cpEmpty:'Todavía no hay copias.',cpOk:'Copia recuperada',
+ cpH:['Guardada','Tipo','Semilla','Órdenes','Tamaño',''],cpDia:'Diaria',cpAntes:'Antes de reiniciar',cpRestaurar:'Recuperar',cpEmpty:'Todavía no hay copias.',cpOk:'Copia recuperada',
  cpConfirm:'¿Recuperar esta copia? Sustituye a la partida actual para todos, aunque antes se guarda una copia de ella.',
  cpNote:'Cada día se guarda una copia comprimida (se conservan las de los últimos 7 días) y otra cada vez que alguien empieza otra partida o recupera una copia (las 5 últimas).',
  cuT:'Cambiar mi contraseña',cuActual:'Contraseña actual',cuNueva:'Contraseña nueva (mín. 8)',cuBtn:'Cambiar',cuOk:'Contraseña cambiada. Las demás sesiones abiertas con tu usuario se han cerrado.',
@@ -566,7 +566,9 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  alT:'Avisar si',alOpAria:'Condición del aviso',alUp:'sube a',alDn:'baja a',alPxAria:'Precio del aviso',alAdd:'Avisar',alOk:'Aviso guardado',alYa:'El precio ya está ahí: elige otro nivel',
  alItem:a=>`Aviso si ${a.op==='up'?'sube a':'baja a'} ${fmt(a.px)}${a.u?` · ${esc(a.u)}`:''}`,
  n_alert:a=>`Aviso${a.u?` de ${esc(a.u)}`:''}: ${a.sym} ${a.op==='up'?'ha subido a':'ha bajado a'} ${fmt(a.px)}`,
- accComun:'Cartera común',m_gone:'Ese valor ya no cotiza',tabTurno:'Turno libre',menAria:a=>`Te han mencionado ${a} veces`,voAria:a=>`${a} votaciones pendientes`,
+ accComun:'Cartera común',cartTuya:'la tuya',cartLbl:a=>`Cartera: ${a} ⇄`,cartAria:'Cambiar entre tu cartera y la común',velPausa:'pausa',
+ evSent:a=>`Orden enviada: se aplica para todos dentro de unos ${a} s`,m_ok:'Hecho',srvCatch:a=>`Poniéndose al día con la partida… ${a}`,
+ srvNoGame:'Esta partida aún no ha empezado. Espera a que entre alguien que pueda jugar.',m_gone:'Ese valor ya no cotiza',tabTurno:'Turno libre',menAria:a=>`Te han mencionado ${a} veces`,voAria:a=>`${a} votaciones pendientes`,
  msgPhMen:'Escribe un mensaje (con @nombre le avisas)',
  novDesde:a=>`Lo que ha pasado desde tu última visita (${a}).`,novPrimera:'Es tu primera visita a esta partida.',novNada:'Nada nuevo desde entonces.',
  novVotos:a=>a===1?'Hay una propuesta esperando tu voto en «Votaciones».':`Hay ${a} propuestas esperando tu voto en «Votaciones».`,
@@ -591,7 +593,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  ajN:{resumen:'Resumen al entrar',votos:'Votación de operaciones grandes',avisos:'Avisos de precio',notas:'Notas en los valores',carteras:'Carteras individuales',
   retos:'Retos',registro:'Registro de acciones',pestana:'Aviso en la pestaña',menciones:'Menciones con @',chatLento:'Modo lento del chat',chatSeg:'segundos del modo lento',votoMin:'importe mínimo',votoLev:'apalancamiento',listaRetos:'lista de retos'},
  ajD:{resumen:'Al entrar, cada persona ve lo que han hecho los demás desde su última visita.',
-  votos:'Las operaciones grandes necesitan el visto bueno de otra persona con permiso para operar. No se aplica con carteras individuales.',
+  votos:'Las operaciones grandes de la cartera común necesitan el visto bueno de otra persona con permiso para operar.',
   avisos:'Cualquiera puede pedir un aviso cuando un valor llegue a un precio. Salta en las noticias.',
   notas:'Una nota visible para todos en cada valor, por ejemplo «no vender antes de resultados».',
   carteras:'Cada persona juega con su propio dinero (10.000 €) en el mismo mercado, y hay clasificación. La cartera común se guarda y vuelve si lo desactivas.',
@@ -729,7 +731,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  cuCambiar:'Switch game',cuCambiarP:'Go back to “My games” without signing out.',
  err:{cuenta:'There is nobody with that nick.',voto:'That proposal is no longer open.',datos:'Invalid data.',texto:'The text is too long.',nombre:'The user name must be 2 to 24 letters, numbers or spaces.',clave:'The password must be at least 8 characters.',existe:'That person is already in the game.',permiso:'You aren’t allowed to do that.',actual:'The current password is not correct.'},
  errGen:'That didn’t work. Try again.',
- cpH:['Saved','Type','In the game','Equity','Size',''],cpDia:'Daily',cpAntes:'Before restart',cpRestaurar:'Restore',cpEmpty:'No backups yet.',cpOk:'Backup restored',
+ cpH:['Saved','Type','Seed','Orders','Size',''],cpDia:'Daily',cpAntes:'Before restart',cpRestaurar:'Restore',cpEmpty:'No backups yet.',cpOk:'Backup restored',
  cpConfirm:'Restore this backup? It replaces the current game for everyone, though a backup of it is saved first.',
  cpNote:'A compressed backup is saved every day (the last 7 days are kept) and another one whenever someone starts another game or restores a backup (the last 5).',
  cuT:'Change my password',cuActual:'Current password',cuNueva:'New password (min. 8)',cuBtn:'Change',cuOk:'Password changed. Your other open sessions have been closed.',
@@ -738,7 +740,9 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  alT:'Alert if it',alOpAria:'Alert condition',alUp:'rises to',alDn:'falls to',alPxAria:'Alert price',alAdd:'Alert me',alOk:'Alert saved',alYa:'The price is already there: pick another level',
  alItem:a=>`Alert if it ${a.op==='up'?'rises to':'falls to'} ${fmt(a.px)}${a.u?` · ${esc(a.u)}`:''}`,
  n_alert:a=>`Alert${a.u?` from ${esc(a.u)}`:''}: ${a.sym} has ${a.op==='up'?'risen to':'fallen to'} ${fmt(a.px)}`,
- accComun:'Shared portfolio',m_gone:'That stock is no longer listed',tabTurno:'Turn free',menAria:a=>`You were mentioned ${a} times`,voAria:a=>`${a} pending votes`,
+ accComun:'Shared portfolio',cartTuya:'yours',cartLbl:a=>`Portfolio: ${a} ⇄`,cartAria:'Switch between your portfolio and the shared one',velPausa:'pause',
+ evSent:a=>`Order sent: it applies for everyone in about ${a} s`,m_ok:'Done',srvCatch:a=>`Catching up with the game… ${a}`,
+ srvNoGame:'This game hasn’t started yet. Wait for someone who can play to join.',m_gone:'That stock is no longer listed',tabTurno:'Turn free',menAria:a=>`You were mentioned ${a} times`,voAria:a=>`${a} pending votes`,
  msgPhMen:'Write a message (@name notifies someone)',
  novDesde:a=>`What has happened since your last visit (${a}).`,novPrimera:'This is your first visit to this game.',novNada:'Nothing new since then.',
  novVotos:a=>a===1?'A proposal is waiting for your vote in “Votes”.':`${a} proposals are waiting for your vote in “Votes”.`,
@@ -763,7 +767,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  ajN:{resumen:'Summary on entry',votos:'Votes on large trades',avisos:'Price alerts',notas:'Notes on stocks',carteras:'Individual portfolios',
   retos:'Challenges',registro:'Action log',pestana:'Browser tab notice',menciones:'@mentions',chatLento:'Chat slow mode',chatSeg:'slow mode seconds',votoMin:'minimum amount',votoLev:'leverage',listaRetos:'challenge list'},
  ajD:{resumen:'On entry, each person sees what the others have done since their last visit.',
-  votos:'Large trades need the approval of someone else who can trade. Doesn’t apply with individual portfolios.',
+  votos:'Large trades in the shared portfolio need the approval of someone else who can trade.',
   avisos:'Anyone can ask for an alert when a stock reaches a price. It shows up in the news.',
   notas:'A note everyone can see on each stock, such as “don’t sell before earnings”.',
   carteras:'Each person plays with their own money (€10,000) in the same market, with a leaderboard. The shared portfolio is kept and comes back if you turn this off.',
@@ -871,7 +875,7 @@ function news(k,a=null,c='',big=false){
   const n={ms:S.date,mi:Math.min(S.minute,TPD-1),k,a,c};
   if(accOther)n.w=accOther;
   S.news.unshift(n); if(S.news.length>80)S.news.pop();
-  if(big&&!accOther){breaking={n,until:performance.now()+12000}; if(S.autoPause&&S.speed)S.speed=0; setTimeout(()=>render(true),12100);}
+  if(big&&!accOther&&!alDia){breaking={n,until:performance.now()+12000}; if(S.autoPause&&S.speed)S.speed=0; setTimeout(()=>render(true),12100);}
 }
 
 // ================== MOTOR DE PRECIOS ==================
@@ -1191,7 +1195,7 @@ function washApply(s,p,n){
 // historial de operaciones: se guardan las últimas TRMAX para no llenar el almacenamiento del navegador
 const TRMAX=2000;
 let actor=null;                                  // quién hace la operación (solo en partida compartida)
-const accWho=()=>actor||(accOther&&accOther!=='*'?accOther:null);
+const accWho=()=>actor||(accOther&&accOther!=='*'?accName(accOther):null);
 function logTrade(r){if(S.silent)return;const actor=accWho();if(actor){r.u=actor;const b=(S.byU??={})[actor]??={n:0,f:0,g:0};b.n++;b.f=r2(b.f+(r.f||0));if(r.g!=null)b.g=r2(b.g+r.g)}(S.trades??=[]).push({t:S.date,mi:Math.min(S.minute,TPD-1),...r});if(S.trades.length>TRMAX)S.trades.splice(0,S.trades.length-TRMAX);}
 const mark=(s,q)=>{const v=quote(s);return q>0?v.bid:v.ask};               // valoración al precio de cierre de la posición
 function grossExp(){let g=0;for(const k in S.pos)g+=Math.abs(S.pos[k].q)*px(getObj(k));return g}
@@ -1230,7 +1234,8 @@ const say=(c,k,a)=>{$('msg').innerHTML=`<span class="${c}">${t(k,a)}</span>`};
 function place(side){
   placeOrder({side,sym:sel,q:Math.floor(+$('oQty').value),type:$('oType').value,px:r2(+$('oPx').value),tif:$('oTif').value});
 }
-// voted: la orden ya tiene el visto bueno de otra persona
+// voted: la orden ya tiene el visto bueno de otra persona. En la partida compartida no se ejecuta aquí:
+// se envía y se aplica en el tick que fija el servidor, igual en todos los navegadores (applyEv)
 function placeOrder(d,voted){
   if(!mayAct('operar'))return false;
   const s=getObj(d.sym), {side,q,type}=d, p=d.px;
@@ -1240,18 +1245,18 @@ function placeOrder(d,voted){
   if((type==='lim'||type==='stop')&&!(p>0))return say('dn','m_px'),false;
   if(!voted&&voteNeeded()){const qt=quote(s),v=r2(q*(type==='lim'||type==='stop'?p:side==='buy'?qt.ask:qt.bid));
     if(v>SALA.ajustes.votoMin){propose('orden',{side,sym:s.sym,q,type,px:p||0,tif:d.tif,v});return false}}
-  if(type==='mkt'){
-    if(s.halt)return say('wa','m_auction');
-    if(S.halt)return say('wa','m_halt');
-    actor=ME?.nombre||null;const e=exec(side,s,q,fillPx(s,side,q));actor=null;
-    render(true);
-    if(e){say('dn',e.k,e.a);return false}
-    say('up','m_done');
-  }else{
-    S.orders.push({id:S.oid++,sym:s.sym,side,type,q,px:type==='lim'||type==='stop'?p:0,tif:type==='lim'||type==='stop'?d.tif:'gtc',...(ME?{u:ME.nombre}:{})});
-    say('up','m_placed');render(true);
-  }
-  return true;
+  if(SRV){sendEv('orden',{side,sym:s.sym,q,type,px:p||0,tif:d.tif},voted?'*':S.accOn);return true}
+  actor=ME?.nombre||null;const e=doOrder(d);actor=null;render(true);
+  e?say('dn',e.k,e.a):say('up',type==='mkt'?'m_done':'m_placed');
+  return !e;
+}
+// ejecuta una orden en la cartera en juego; devuelve null si va bien o el motivo
+function doOrder(d){
+  const s=getObj(d.sym),{side,q,type}=d;
+  if(!s||s===S.idx)return {k:'m_gone'};
+  if(type==='mkt'){if(s.halt)return {k:'m_auction'};if(S.halt)return {k:'m_halt'};return exec(side,s,q,fillPx(s,side,q))}
+  S.orders.push({id:S.oid++,sym:s.sym,side,type,q,px:type==='lim'||type==='stop'?d.px:0,tif:type==='lim'||type==='stop'?d.tif:'gtc',...(actor?{u:actor}:{})});
+  return null;
 }
 
 // ================== ESTADÍSTICAS DE REALISMO ==================
@@ -1356,7 +1361,7 @@ const pickRow=sym=>{sel=sym;noteEdit=null;noteHtml='';if(view==='acc')view='d6';
 $('wl').onclick=e=>{const r=e.target.closest('tr');if(r)pickRow(r.dataset.s)};
 $('pf').onclick=e=>{const r=e.target.closest('tr[data-s]');if(r)pickRow(r.dataset.s)};
 $('wl').onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('tr');if(r){pickRow(r.dataset.s);$('wl').querySelector(`[data-s="${sel}"]`)?.focus()}}};
-$('ords').onclick=e=>{const id=e.target.dataset.c;if(id&&mayAct('operar')){S.orders=S.orders.filter(o=>o.id!=id);render(true)}};
+$('ords').onclick=e=>{const id=e.target.dataset.c;if(id&&mayAct('operar')){if(SRV)return sendEv('cancelar',{id:+id});S.orders=S.orders.filter(o=>o.id!=id);render(true)}};
 $('oType').onchange=()=>{const v=$('oType').value,pr=v==='lim'||v==='stop';$('oPx').disabled=!pr;$('oTif').disabled=!pr;
   if(pr&&!$('oPx').value){const s=getObj(sel);if(s!==S.idx)$('oPx').value=r2(px(s))}};
 $('oBuy').onclick=()=>place('buy'); $('oSell').onclick=()=>place('sell');
@@ -1365,21 +1370,28 @@ $('oMax').onclick=()=>{const s=getObj(sel);if(s===S.idx)return;const {ask}=quote
 $('hLev').innerHTML=MARGIN.levels.map(l=>`<option value="${l}">${l}×</option>`).join('');
 $('hLev').onchange=e=>{const l=+e.target.value;e.target.value=S.lev;setLev(l)};
 function setLev(l,voted){
-  if(!mayAct('operar'))return false;const g=grossExp();
-  if(g>equity()*l+1e-6){say('wa','m_lev');return false}
-  if(l>S.lev&&g>0&&equity()<g/S.lev){say('wa','m_levLock');return false}   // no se puede subir con el margen en peligro
+  if(!mayAct('operar'))return false;
   if(l>S.lev&&!voted&&voteNeeded()&&SALA.ajustes.votoLev){propose('lev',{l});return false}
-  S.lev=l;render(true);return true;
+  if(SRV){sendEv('lev',{l},voted?'*':S.accOn);return true}
+  const e=doLev(l);e?say('wa',e.k):render(true);return !e;
+}
+function doLev(l){
+  const g=grossExp();
+  if(g>equity()*l+1e-6)return {k:'m_lev'};
+  if(l>S.lev&&g>0&&equity()<g/S.lev)return {k:'m_levLock'};               // no se puede subir con el margen en peligro
+  S.lev=l;return null;
 }
 $('autoP').onchange=e=>{S.autoPause=e.target.checked};
 $('oQty').oninput=()=>render(true);
 $('bNew').onclick=()=>{if(!mayAct('reiniciar'))return;$('ngSeed').value='';$('ng').hidden=false;S.speed=0;render(true);(document.querySelector('#ngScn input:checked')||document.querySelector('#ngScn input')).focus()};
 $('ngCancel').onclick=()=>{$('ng').hidden=true;$('bNew').focus()};
 $('ngGo').onclick=()=>{const scn=document.querySelector('#ngScn input:checked')?.value||'normal',seed=$('ngSeed').value.trim().toUpperCase()||newSeed();
-  $('ng').hidden=true;try{localStorage.removeItem(KEY)}catch(_){}srvReset=true;startGame(scn,seed)};
+  $('ng').hidden=true;
+  if(SRV)return srvPost('nueva',{scn,seed}).then(r=>r.ok?location.reload():say('dn','errGen'));
+  try{localStorage.removeItem(KEY)}catch(_){}startGame(scn,seed)};
 $('ng').addEventListener('keydown',e=>{if(e.key==='Escape')$('ngCancel').click();});
 const cvs=$('chart');cvs.onmousemove=e=>{hover={x:e.offsetX};drawChart()};cvs.onmouseleave=()=>{hover=null;$('cHover').textContent='';drawChart()};
-addEventListener('keydown',e=>{if(!S||tourI>=0||!$('ng').hidden||!$('hist').hidden)return;if(e.code==='Space'&&!['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();setSpeed(S.speed?0:1)}});
+addEventListener('keydown',e=>{if(!S||tourI>=0||!$('ng').hidden||!$('hist').hidden)return;if(e.code==='Space'&&!['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();setSpeed((SRV?miVel:S.speed)?0:1)}});
 addEventListener('resize',()=>{drawChart();if(tourI>=0)tourPlace()});
 
 function spark(o){
@@ -1432,7 +1444,7 @@ function render(force){
   $('hSeed').textContent=t('seedLbl',{scn:t('scn')[S.scn]?.[0]||'',seed:S.seed});
   const gx=grossExp(), ml=gx?eq/(gx/S.lev):0;
   $('hMar').innerHTML=gx?`<span class="${ml<1?'dn':ml<1.5?'wa':'up'}">${pctA(ml)}</span>`:'<span class="mu">—</span>';
-  document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',SPEEDS[b.dataset.i]===S.speed));
+  document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',SPEEDS[b.dataset.i]===(SRV?miVel:S.speed)));
   document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   const bk=breaking&&now<breaking.until; $('breaking').hidden=!bk;
   if(bk)$('breaking').innerHTML=`<b>${t('breaking')}</b><span>${newsText(breaking.n)}</span>`;
@@ -1578,11 +1590,11 @@ $('ldFile').onchange=async e=>{
   let st=null; try{if(f.size<50e6)st=gameFrom(JSON.parse(await f.text()))}catch(_){}
   if(!st)return say('dn','ldBad');
   if(!confirm(t('ldConfirm')))return;
-  srvReset=true;useState(st,true);say('up','ldOk');
+  useState(st,true);say('up','ldOk');
 };
 // pone en juego una partida ya validada; al sincronizar con el servidor (fresh=false) se conserva el valor y la vista que se estaban mirando
 function useState(st,fresh){
-  S=st;S.speed=0;S.silent=false;migrate();acctFix();
+  S=st;S.speed=0;S.silent=false;migrate();
   if(fresh||!S.stocks.some(s=>s.sym===sel))sel='SIM15';if(fresh)view='d6';
   breaking=null;calCache={day:-1,dates:[]};statDay=-1;$('oPx').value='';
   save();render(true);renderStats();if(!running){running=true;requestAnimationFrame(loop)}
@@ -1591,17 +1603,19 @@ addEventListener('scroll',()=>{if(tourI>=0)tourPlace()},{passive:true});
 
 // ================== GUARDADO Y BUCLE ==================
 let KEY='bolsaSim.v1', lastSave=0;
-function save(){try{S.rs=RS;localStorage.setItem(KEY,JSON.stringify(S));lastSave=performance.now()}catch(e){}srvQueue()}
+function save(){if(SRV)return;try{S.rs=RS;localStorage.setItem(KEY,JSON.stringify(S));lastSave=performance.now()}catch(e){}}
 function saveSoon(){if(performance.now()-lastSave>3000)save()}
 addEventListener('beforeunload',()=>{if(S)save()});
 
 // ---- partida compartida en el servidor: solo cuando la sirve index.php ----
-// Cada partida tiene nombre, temática y sus personas, cada una con sus permisos. Quien tiene el tiempo en marcha tiene
-// el turno: los demás miran (la partida se les actualiza sola) hasta que pare. Cada guardado lleva la versión de la que
-// parte: si otro guardó antes, el servidor lo rechaza y se carga la suya.
+// Todos juegan a la vez. El mercado sale entero de la semilla y no depende de lo que haga nadie, así que cada navegador
+// lo calcula igual siguiendo el reloj común del servidor. Las órdenes (de tu cartera o de la común) van al servidor,
+// que les pone el tick en que se aplican, unos segundos por delante: así llegan a todos antes de pasar por ese tick
+// y todos calculan lo mismo. La velocidad la vota cada uno con los botones; manda la mediana (con dos, la menor).
 const SRV=!!window.CORRO_SRV, API={headers:{'X-Corro':'1'},cache:'no-store'}, PERMS=['jugar','operar','reiniciar','gestionar'];
-let srvV=0,srvJson='',srvAt=-1e9,srvT=0,srvBusy=false,srvWarned=false,srvReset=false;
-let ME=null,SALA=null,turnoDe=null,online=[],lastMsg=0,salaTab='msg';
+let srvWarned=false,LOGQ=[],lastN=0,GEN=0,RELOJ=null,OFF=0,SAFE=0,miVel=0,alDia=false,altaPedida=false;
+const RETRASO=2000, NICK={};
+let ME=null,SALA=null,online=[],lastMsg=0,salaTab='msg';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const can=p=>!SRV||!!ME?.permisos.includes(p);
 const signed=v=>(v>0?'+':'')+money(v);
@@ -1612,43 +1626,28 @@ const ojo=(id,ph,ac)=>`<span class="ojo"><input id="${id}" type="password" minle
   `<path class="tacha" d="M4 4l16 16" stroke="currentColor" stroke-width="1.8"/></svg></button></span>`;
 const when=s=>new Date(s*1000).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 // ---- funciones de la partida que el admin activa o desactiva en Sala > Ajustes ----
-let GENTE=[],NOTAS={},VOTOS=0,VOTOS_OK=0,MENC=0,VISTO=0,accOther=null,turnFree=false,noteEdit=null,noteHtml='',alHtml='',ajDraft=null;
+let GENTE=[],NOTAS={},VOTOS=0,VOTOS_OK=0,MENC=0,VISTO=0,accOther=null,noteEdit=null,noteHtml='',alHtml='',ajDraft=null;
 const AJ=k=>SRV?!!SALA?.ajustes?.[k]:k==='avisos';           // sin servidor solo hay avisos de precio
-const accName=n=>n==='*'?t('accComun'):n;
-// cambiar la partida sin operar (avisos): basta con poder jugar u operar y que nadie más tenga el turno
-function mayEdit(){
-  if(!SRV)return true;
-  if(!can('jugar')&&!can('operar')){say('wa','srvNoPerm',t('permV').jugar);return false}
-  if(turnoDe){say('wa','srvTurn',esc(turnoDe));return false}
-  return true;
-}
+const accName=n=>n==='*'?t('accComun'):GENTE.find(g=>g.id===n)?.n||NICK[n]||'?';
 
-// carteras individuales: la cartera en juego está en S y las demás en S.cuentas (la común se llama «*»)
+// carteras: cada persona tiene la suya (por su id) y hay una común («*»). La que se ve y se opera está en S; las demás en S.cuentas
 const ACC=['cash','start','pos','orders','fees','divs','lev','realized','fin','yr','carry','carryL','wash','divsPaid','taxPaid','intE','eqH','years','retos'], START=10000;
 function newAcc(){return {cash:START,start:START,pos:{},orders:[],fees:0,divs:0,lev:1,realized:0,fin:0,yr:{real:0,fees:0,int:0,div:0,wht:0},carry:0,carryL:[],wash:{},
   divsPaid:0,taxPaid:0,intE:0,eqH:[{t:S.date,e:START,i:r2(S.idx.c)}],years:[],retos:{}}}
 function accTake(n){const o={};for(const k of ACC)o[k]=S[k];S.cuentas[S.accOn]=o;const a=S.cuentas[n];for(const k of ACC)S[k]=a[k];delete S.cuentas[n];S.accOn=n}
 // lo que el mercado hace con una cartera (órdenes, margen, dividendos, intereses, impuestos) se hace con todas
 function eachAcc(fn){
-  fn();if(!S.cuentas||!AJ('carteras'))return;const me=S.accOn;
+  fn();if(!S.cuentas)return;const me=S.accOn;
   for(const n of Object.keys(S.cuentas)){accTake(n);accOther=n;try{fn()}finally{accOther=null;accTake(me)}}
 }
-const playsG=g=>g.p.includes('jugar')||g.p.includes('operar');
-// alguien cambió de nick: su cartera pasa a llamarse como ahora
-const renamed=()=>S.cuentas?GENTE.flatMap(g=>(g.antes||[]).filter(v=>v!==g.n&&(S.cuentas[v]||S.accOn===v)&&!S.cuentas[g.n]&&S.accOn!==g.n).map(v=>[v,g.n])):[];
-const acctNeeds=()=>{if(!SRV||!ME||!S?.stocks)return false;const on=AJ('carteras');if(!S.cuentas)return on;if(renamed().length)return true;if(S.accOn!==(on?ME.nombre:'*'))return true;
-  return on&&GENTE.some(g=>playsG(g)&&g.n!==S.accOn&&!S.cuentas[g.n])};
-// pone en juego la cartera de quien mira (la común si no hay carteras individuales) y crea las que falten
-function acctFix(){
-  if(!acctNeeds())return false;const on=AJ('carteras'),want=on?ME.nombre:'*';
-  if(!S.cuentas){S.cuentas={};S.accOn='*'}
-  for(const [v,n] of renamed()){if(S.accOn===v)S.accOn=n;else{S.cuentas[n]=S.cuentas[v];delete S.cuentas[v]}}
-  if(on)for(const g of GENTE)if(playsG(g)&&g.n!==S.accOn&&!S.cuentas[g.n])S.cuentas[g.n]=newAcc();
-  if(S.accOn!==want){S.cuentas[want]??=newAcc();accTake(want)}
-  return true;
+function withAcc(c,fn){
+  if(c===S.accOn)return fn();if(!S.cuentas?.[c])return;const me=S.accOn;
+  accTake(c);accOther=c;try{return fn()}finally{accOther=null;accTake(me)}
 }
-// al cambiar de cartera por los ajustes no hay nada nuevo que guardar: solo cambia qué cartera se ve
-function acctSync(){if(!acctNeeds())return;const clean=srvJ()===srvJson;acctFix();if(clean)srvJson=srvJ();render(true)}
+const hasAcc=id=>S.accOn===id||!!S.cuentas?.[id];
+// la cartera que quieres ver: la tuya o la común (se recuerda en este navegador)
+let accWant=(()=>{try{return localStorage.getItem('corro.cartera')||'yo'}catch(_){return 'yo'}})();
+function accShow(){const w=accWant==='yo'&&hasAcc(ME.id)?ME.id:'*';if(S.accOn!==w){accTake(w);$('oPx').value='';render(true)}}
 function accBoard(){
   const me=S.accOn,one=n=>{const e=equity();return {n,e,r:e/S.start-1,i:S.idx.c/(S.eqH[0]?.i||S.idx.c)-1}},out=[one(me)];
   for(const n of Object.keys(S.cuentas||{})){accTake(n);out.push(one(n));accTake(me)}
@@ -1663,9 +1662,13 @@ function checkAlerts(){
     const p=lastOf(o);if(a.op==='up'?p<a.px:p>a.px)continue;
     S.alerts.splice(i,1);news('alert',{sym:a.sym,op:a.op,px:a.px,u:a.u||''},'wa');
     S.alertLog.unshift({...a,d:S.date,rt:Math.floor(Date.now()/1000)});if(S.alertLog.length>30)S.alertLog.pop();
-    if(!SRV||a.u===ME?.nombre)S.speed=0;                        // solo se para el juego si el aviso es de quien juega
+    S.speed=0;saveAl();                                          // pide pausa (en la partida compartida, vota pausa)
   }
 }
+// en la partida compartida los avisos son solo tuyos: se guardan en este navegador
+const alKey=()=>'corro.avisos.'+ME.id+'.'+GEN+'.'+SALA.nombre;
+function saveAl(){if(SRV)try{localStorage.setItem(alKey(),JSON.stringify({a:S.alerts,l:S.alertLog}))}catch(_){}}
+function loadAl(){try{const o=JSON.parse(localStorage.getItem(alKey()));if(o){S.alerts=o.a||[];S.alertLog=o.l||[]}}catch(_){}}
 function renderAlerts(o){
   const on=AJ('avisos')&&o!==S.idx;$('alBox').hidden=!on;if(!on)return;
   const h=(S.alerts||[]).filter(a=>a.sym===o.sym).map(a=>`<div class="o"><span>${t('alItem',a)}</span><button data-al="${a.id}">${t('cancel')}</button></div>`).join('');
@@ -1674,11 +1677,10 @@ function renderAlerts(o){
 $('alAdd').onclick=()=>{
   const o=getObj(sel),p=r2(+$('alPx').value),op=$('alOp').value;if(!o||o===S.idx)return;
   if(!(p>0))return say('dn','m_px');
-  if(!mayEdit())return;
   if(op==='up'?lastOf(o)>=p:lastOf(o)<=p)return say('wa','alYa');
-  S.alerts.push({id:S.oid++,sym:o.sym,op,px:p,...(ME?{u:ME.nombre}:{})});$('alPx').value='';alHtml='';say('up','alOk');save();render(true);
+  S.alerts.push({id:Date.now(),sym:o.sym,op,px:p});$('alPx').value='';alHtml='';say('up','alOk');save();saveAl();render(true);
 };
-$('alList').onclick=e=>{const id=e.target.dataset.al;if(id&&mayEdit()){S.alerts=S.alerts.filter(a=>a.id!=id);alHtml='';save();render(true)}};
+$('alList').onclick=e=>{const id=e.target.dataset.al;if(id){S.alerts=S.alerts.filter(a=>a.id!=id);alHtml='';save();saveAl();render(true)}};
 
 // notas en los valores: se guardan aparte de la partida, así que se pueden escribir aunque otro tenga el turno
 function renderNote(o){
@@ -1715,7 +1717,7 @@ function retoYear(ry,iy){for(const r of retoList())if(r.tipo==='indice'&&!S.reto
 const retoState=(st,r)=>st?.ok?`<span class="up">${t('reOk',dstr(st.ok))}</span>`:st?.ko?`<span class="dn">${t('reKo',dstr(st.ko))}</span>`:`<span class="mu">${t(r.tipo==='suelo'?'reAguanta':'reCurso')}</span>`;
 
 // votaciones: una operación grande (o subir el apalancamiento) necesita el visto bueno de otra persona que pueda operar
-const voteNeeded=()=>SRV&&AJ('votos')&&!AJ('carteras')&&GENTE.some(g=>g.n!==ME.nombre&&g.p.includes('operar'));
+const voteNeeded=()=>SRV&&AJ('votos')&&S.accOn==='*'&&GENTE.some(g=>g.id!==ME.id&&g.p.includes('operar'));
 async function propose(tipo,datos){
   try{const r=await srvPost('proponer',{tipo,datos});r.ok?say('wa','voSent'):say('dn','errGen')}catch(_){say('dn','errGen')}
 }
@@ -1739,7 +1741,7 @@ const msgP=x=>`<p class="msg"><b>${esc(x.n)}</b> <span class="mu">${when(x.t)}</
 // título de la pestaña: mensajes sin leer y aviso de turno libre mientras miras otra cosa
 function tabTitle(){
   if(!SRV||!ME)return;let s=t('title');
-  if(AJ('pestana')){const u=Math.max(0,lastMsg-seenMsg());if(turnFree)s=t('tabTurno')+' · '+s;if(u)s=`(${u}) `+s}
+  if(AJ('pestana')){const u=Math.max(0,lastMsg-seenMsg());if(u)s=`(${u}) `+s}
   document.title=s;
 }
 
@@ -1752,19 +1754,16 @@ async function novData(){
   const msg=m.filter(x=>x.t>VISTO&&x.uid!==ME.id), al=(S.alertLog||[]).filter(a=>a.rt>VISTO), re=retoList().filter(r=>S.retos?.[r.id]?.rt>VISTO);
   return {ses,tr,big,msg,al,re,n:ses.length+msg.length+al.length+re.length+VOTOS+VOTOS_OK};
 }
-// ¿puede esta persona cambiar ahora la partida? si no, dice por qué
+// ¿puede esta persona hacer esto? si no, dice por qué
 function mayAct(p){
-  if(!SRV)return true;
-  if(!can(p)){say('wa','srvNoPerm',t('permV')[p]);return false}
-  if(turnoDe){say('wa','srvTurn',esc(turnoDe));return false}
-  return true;
+  if(!SRV||can(p))return true;
+  say('wa','srvNoPerm',t('permV')[p]);return false;
 }
 function setSpeed(v){
   if(v&&!mayAct('jugar'))return;
-  const was=S.speed;S.speed=v;render(true);
-  if(SRV&&!!was!==!!v){srvPulse();if(!v){clearTimeout(srvT);srvT=0;srvPush()}}       // al parar se guarda ya y se suelta el turno
+  if(SRV){miVel=v;render(true);srvPulse();return}                // tu voto: el reloj cambia para todos cuando lo decide el servidor
+  S.speed=v;render(true);
 }
-const srvJ=()=>{S.rs=RS;return JSON.stringify(S)};
 async function srvGet(q){const r=await fetch('api.php?a='+q,API);if(r.status===401){location.reload();throw 0}if(!r.ok)throw 0;return r.json()}
 async function srvPost(a,o){
   const r=await fetch('api.php?a='+a,{method:'POST',cache:'no-store',headers:{...API.headers,'Content-Type':'application/json'},body:JSON.stringify(o)});
@@ -1772,47 +1771,62 @@ async function srvPost(a,o){
   return {...await r.json().catch(()=>({})),ok:r.ok,st:r.status};
 }
 function srvInfo(o){SALA=o.sala;ME=o.yo;GENTE=o.gente||GENTE}
-function srvQueue(){if(SRV&&ME&&!srvT)srvT=setTimeout(srvPush,Math.max(0,10000-(performance.now()-srvAt)))}  // como mucho un envío cada 10 s
-async function srvPush(){
-  srvT=0;if(!S||srvBusy||!ME)return;const j=srvJ();if(j===srvJson)return;
-  srvBusy=true;srvAt=performance.now();let fail=0;
-  try{const h={...API.headers,'X-Corro-Meta':JSON.stringify({d:S.date,e:r2(equity())})};if(srvReset)h['X-Corro-Reset']='1';
-    const r=await fetch('api.php?a=guardar&base='+srvV,{method:'POST',cache:'no-store',headers:h,body:j});
-    if(r.status===401)return location.reload();
-    if([403,409,423].includes(r.status))fail=r.status;else if(!r.ok)throw 0;
-    else{srvV=(await r.json()).v;srvJson=j;srvWarned=false;srvReset=false}
-  }catch(_){if(!srvWarned){srvWarned=true;say('wa','srvOff')}}finally{srvBusy=false}
-  if(fail){srvReset=false;srvPull({403:'srvNoPerm2',409:'srvClash',423:'srvTurnLost'}[fail])}
+// reloj común: tick y velocidad en un instante (ms del servidor)
+const seg=ms=>{let r=RELOJ[0];for(const x of RELOJ)if(x.t<=ms)r=x;return r};
+const tickAt=ms=>{const r=seg(ms);return r.k+Math.max(0,ms-r.t)/1000*r.v};
+function takePartida(p){
+  if(p.gen!==GEN)return location.reload();                       // otra partida o una copia recuperada: se empieza de nuevo
+  RELOJ=p.reloj;
+  for(const e of p.log)if(e.n>lastN){LOGQ.push(e);lastN=e.n}
 }
-async function srvPull(msg){
-  if(srvBusy)return;srvBusy=true;
-  try{const o=await srvGet('estado');srvInfo(o);const st=o.state&&gameFrom({app:'corro',state:o.state});
-    srvV=o.v;if(st){useState(st,false);srvJson=srvJ();if(msg)say('wa',msg)}
-  }catch(_){}finally{srvBusy=false;renderSrvBar()}
+async function sendEv(a,d,c){
+  try{const r=await srvPost('evento',{a,d,c});if(!r.ok)return say('dn','errGen');
+    if(a!=='alta')say('wa','evSent',Math.max(1,Math.round((r.k-S.k)/Math.max(1,seg(Date.now()+OFF).v))))}catch(_){say('dn','errGen')}
 }
-// cada 10 s: «sigo aquí» (y si estoy jugando), y de paso se sabe quién juega, quién está y si hay algo nuevo
+// aplica una orden en el tick que le toca, en la cartera que diga, como si la hiciera su autor
+function applyEv(e){
+  NICK[e.u]=e.nick;
+  if(e.a==='alta'){if(!hasAcc(e.u)){S.cuentas[e.u]=newAcc();if(e.u===ME.id)accShow()}return}
+  const r=withAcc(e.c,()=>{actor=e.nick;try{
+    if(e.a==='orden')return doOrder(e.d);
+    if(e.a==='lev')return doLev(e.d.l);
+    S.orders=S.orders.filter(o=>o.id!==e.d.id);return null;
+  }finally{actor=null}});
+  if(e.u===ME.id&&!alDia)r?say('dn',r.k,r.a):say('up',e.a==='orden'?(e.d.type==='mkt'?'m_done':'m_placed'):'m_ok');
+}
+function applyDue(){
+  while(LOGQ.length&&LOGQ[0].k<=S.k){
+    const e=LOGQ.shift();
+    if(e.k<S.k)return location.reload();                        // llegó tarde (no debería): se recalcula todo desde el principio
+    applyEv(e);
+  }
+}
+// cada segundo: «sigo aquí», mi voto de velocidad, y trae el reloj, las órdenes nuevas y lo demás
 async function srvPulse(){
-  if(!SRV||!ME||!S)return;
-  try{const o=await srvGet(`pulso&j=${S.speed?1:0}&vis=${document.hidden?0:1}&m=${seenMsg()}`);
-    if(turnoDe&&!o.turno&&document.hidden)turnFree=true;          // quien jugaba ha parado mientras mirabas otra pestaña
+  if(!SRV||!ME||!S||!RELOJ)return;
+  const mio=!alDia&&hasAcc(ME.id)?withAcc(ME.id,()=>`&e=${r2(equity())}&d=${S.date}`):'';
+  try{const t0=Date.now(),o=await srvGet(`pulso&vel=${miVel}&vis=${document.hidden?0:1}&m=${seenMsg()}&desde=${lastN}`+mio);
+    OFF=o.ahora-(t0+Date.now())/2;SAFE=o.ahora;srvWarned=false;
+    if(o.partida)takePartida(o.partida);
     const okAntes=VOTOS_OK;
     const notas=JSON.stringify(o.notas||{}),repinta=notas!==JSON.stringify(NOTAS)||(o.aj&&JSON.stringify(o.aj)!==JSON.stringify(SALA.ajustes));
-    ME=o.yo;turnoDe=o.turno;online=o.conectados;lastMsg=o.msg;GENTE=o.gente||[];NOTAS=JSON.parse(notas);VOTOS=o.votos||0;VOTOS_OK=o.votosOk||0;MENC=o.men||0;
+    ME=o.yo;online=o.conectados;lastMsg=o.msg;GENTE=o.gente||[];NOTAS=JSON.parse(notas);VOTOS=o.votos||0;VOTOS_OK=o.votosOk||0;MENC=o.men||0;
     if(o.aj)SALA.ajustes=o.aj;
     if(repinta){noteHtml='';render(true)}
-    if(!turnoDe)acctSync();
     if(VOTOS_OK>okAntes)say('up','voAprobada');
-    if(turnoDe&&S.speed){S.speed=0;render(true);say('wa','srvTurn',esc(turnoDe))}
-    if(o.v>srvV&&!srvBusy&&tourI<0&&$('ng').hidden){const mine=srvJ()!==srvJson;srvPull(mine?'srvClash':turnoDe?null:'srvSync')}
-  }catch(_){}
+    // tu cartera se crea la primera vez que entras con permiso para jugar u operar
+    if(!altaPedida&&!hasAcc(ME.id)&&!LOGQ.some(e=>e.a==='alta'&&e.u===ME.id)&&(can('jugar')||can('operar'))){altaPedida=true;sendEv('alta',{},ME.id)}
+  }catch(_){if(!srvWarned){srvWarned=true;say('wa','srvOff')}}
   renderSrvBar();
 }
 const seenKey=()=>'corro.msg.'+ME.id, seenMsg=()=>{try{return +localStorage.getItem(seenKey())||0}catch(_){return 0}};
 function renderSrvBar(){
   if(!SRV||!ME)return;
   $('srvBar').hidden=false;
+  const vl=v=>v?$('spd').querySelector(`[data-i="${SPEEDS.indexOf(v)}"]`)?.textContent||v+'×':t('velPausa');
   $('srvBar').innerHTML=`<b>${esc(SALA.nombre)}</b> <span class="mu">${t('srvAs',esc(ME.nombre))}</span> `+
-    (turnoDe?`<span class="wa">${t('srvPlaying',esc(turnoDe))}</span>`:online.length?`<span class="mu">${t('srvOnline',online.map(esc).join(', '))}</span>`:'');
+    `<button class="sutil" id="bCart" aria-label="${esc(t('cartAria'))}">${esc(t('cartLbl',S.accOn==='*'?t('accComun'):t('cartTuya')))}</button> `+
+    (online.length?`<span class="mu">${t('srvOnline',online.map(x=>`${esc(x.n)} (${esc(vl(x.vel))})`).join(', '))}</span>`:'');
   const unread=Math.max(0,lastMsg-seenMsg()), vo=VOTOS+VOTOS_OK;
   $('bSala').hidden=false;$('bSala').innerHTML=esc(t('salaBtn'))+(unread?` <span class="badge" aria-label="${esc(t('unread',unread))}">${unread}</span>`:'')+
     (MENC&&AJ('menciones')?` <span class="badge men" aria-label="${esc(t('menAria',MENC))}">@${MENC}</span>`:'')+
@@ -1821,7 +1835,7 @@ function renderSrvBar(){
 }
 
 // ---- ventana «Sala»: mensajes, diario, resultados, personas, copias y cuenta ----
-const tabs=()=>[AJ('resumen')&&'nov','msg',AJ('votos')&&!AJ('carteras')&&'votos','diario','res',AJ('retos')&&'retos',can('gestionar')&&'pers',
+const tabs=()=>[AJ('resumen')&&'nov','msg',AJ('votos')&&'votos','diario','res',AJ('retos')&&'retos',can('gestionar')&&'pers',
   can('gestionar')&&AJ('registro')&&'registro',can('gestionar')&&'ajustes',can('reiniciar')&&'copias','cuenta'].filter(Boolean);
 function openSala(tab){if(typeof tab==='string')salaTab=tab;ajDraft=null;$('salaT').textContent=SALA.nombre;$('salaDesc').textContent=t('scn')[SALA.tema][0]+(SALA.desc?'. '+SALA.desc:'');
   $('sala').hidden=false;renderSala();$('salaClose').focus();}
@@ -1876,7 +1890,7 @@ async function renderSala(keepMsg){
         r.ok?salaSay('up','voVotado'):errSay(r);srvPulse();renderSala(true)});
       B.querySelectorAll('button[data-x]').forEach(b=>b.onclick=()=>execProposal(L.find(x=>x.id===+b.dataset.x)));
     }else if(salaTab==='retos'){
-      const L=retoList(),accs=AJ('carteras')&&S.cuentas?[S.accOn,...Object.keys(S.cuentas)]:['*'];
+      const L=retoList(),accs=[S.accOn,...Object.keys(S.cuentas||{})];
       const stOf=n=>(n===S.accOn||!S.cuentas?S.retos:S.cuentas[n]?.retos)||{};
       B.innerHTML=(L.length?table([t('reT'),...(accs.length>1?accs.map(n=>esc(accName(n))):[t('reEstado')])],
         L.map(r=>`<tr><td>${retoTxt(r)}</td>${accs.map(n=>`<td>${retoState(stOf(n)[r.id],r)}</td>`).join('')}</tr>`),''):`<p class="mu">${t('reEmpty')}</p>`)+
@@ -1886,7 +1900,7 @@ async function renderSala(keepMsg){
       B.innerHTML=table(t('regH'),L.map(r=>`<tr><td>${when(r.t)}</td><td><b>${esc(r.q)}</b>${r.dev?' <span class="wa">Dev</span>':''}</td>`+
         `<td>${esc(t('regA')[r.a]||r.a)} ${esc(r.a==='ajustes'?r.s.split(', ').map(k=>t('ajN')[k]||k).join(', '):r.s)}</td></tr>`),t('regEmpty'))+`<p class="mu2">${t('regNote')}</p>`;
     }else if(salaTab==='ajustes'){
-      const A=ajDraft??=JSON.parse(JSON.stringify(SALA.ajustes)),KS=['resumen','votos','avisos','notas','carteras','retos','registro','pestana','menciones','chatLento'];
+      const A=ajDraft??=JSON.parse(JSON.stringify(SALA.ajustes)),KS=['resumen','votos','avisos','notas','retos','registro','pestana','menciones','chatLento'];
       B.innerHTML=KS.map(k=>`<label class="aj"><input type="checkbox" data-aj="${k}"${A[k]?' checked':''}><span><b>${t('ajN')[k]}</b><br><span class="mu">${t('ajD')[k]}</span></span></label>`+
           (k==='votos'?`<div class="fila2 ajSub"><label class="chk2">${t('ajVotoMin')} <input type="number" id="ajMin" min="0" step="100" value="${A.votoMin}" style="width:110px"></label>`+
             `<label class="chk2"><input type="checkbox" id="ajLev"${A.votoLev?' checked':''}> ${t('ajVotoLev')}</label></div>`:'')+
@@ -1906,11 +1920,11 @@ async function renderSala(keepMsg){
       $('ajUndo').onclick=()=>{ajDraft=null;renderSala()};
       $('ajSave').onclick=async()=>{const r=await srvPost('ajustes',A);
         if(!r.ok)return errSay(r);
-        SALA.ajustes=r.aj;ajDraft=null;acctSync();render(true);renderSrvBar();salaSay('up','ajOk');renderSala(true)};
+        SALA.ajustes=r.aj;ajDraft=null;render(true);renderSrvBar();salaSay('up','ajOk');renderSala(true)};
     }else if(salaTab==='res'){
       const u=S.byU||{};
-      if(AJ('carteras')&&S.cuentas){
-        B.innerHTML=table(t('lbH'),accBoard().sort((a,b)=>b.r-a.r).map((x,i)=>`<tr><td class="n">${i+1}</td><td><b>${esc(accName(x.n))}</b>${x.n===ME.nombre?` <span class="mu">${t('lbTu')}</span>`:''}</td>`+
+      if(S.cuentas){
+        B.innerHTML=table(t('lbH'),accBoard().sort((a,b)=>b.r-a.r).map((x,i)=>`<tr><td class="n">${i+1}</td><td><b>${esc(accName(x.n))}</b>${x.n===ME.id?` <span class="mu">${t('lbTu')}</span>`:''}</td>`+
           `<td>${money(x.e)}</td><td class="n ${cls(x.r)}">${pct(x.r)}</td><td class="n ${cls(x.r-x.i)}">${pct(x.r-x.i)}</td></tr>`),'')+`<p class="mu2">${t('lbNote')}</p><h4>${t('resT')}</h4>`;
       }else B.innerHTML='';
       B.innerHTML+=table(t('resH'),Object.keys(u).sort((a,b)=>u[b].g-u[a].g).map(k=>`<tr><td><b>${esc(k)}</b></td><td>${u[k].n}</td><td>${money(u[k].f)}</td><td class="n ${cls(u[k].g)}">${signed(u[k].g)}</td></tr>`),t('resEmpty'))+`<p class="mu2">${t('resNote')}</p>`;
@@ -1940,18 +1954,18 @@ async function renderSala(keepMsg){
         if(r.ok){salaSay('up','perOk');renderSala(true)}else errSay(r)};
     }else if(salaTab==='copias'){
       const L=await load('copias');
-      B.innerHTML=table(t('cpH'),L.map(c=>`<tr><td>${when(c.t)}</td><td>${c.id.startsWith('dia')?t('cpDia'):t('cpAntes')}</td><td>${c.d?dstr(c.d):'—'}</td>`+
-        `<td>${c.e!=null?money(c.e):'—'}</td><td>${c.kb} kB</td><td><button class="txt" data-c="${esc(c.id)}">${t('cpRestaurar')}</button></td></tr>`),t('cpEmpty'))+`<p class="mu2">${t('cpNote')}</p>`;
+      B.innerHTML=table(t('cpH'),L.map(c=>`<tr><td>${when(c.t)}</td><td>${c.id.startsWith('dia')?t('cpDia'):t('cpAntes')}</td><td>${esc(c.seed||'—')}</td>`+
+        `<td>${c.ev??'—'}</td><td>${fmt(c.kb,1)} kB</td><td><button class="txt" data-c="${esc(c.id)}">${t('cpRestaurar')}</button></td></tr>`),t('cpEmpty'))+`<p class="mu2">${t('cpNote')}</p>`;
       B.querySelectorAll('button[data-c]').forEach(b=>b.onclick=async()=>{
         if(!confirm(t('cpConfirm')))return;
         const r=await srvPost('restaurar',{copia:b.dataset.c});
-        if(r.ok){S.speed=0;await srvPull('cpOk');salaSay('up','cpOk');renderSala(true)}else if(r.st===423)salaSay('wa','srvTurn',esc(r.turno));else errSay(r)});
+        r.ok?location.reload():errSay(r)});
     }else{
       B.innerHTML=`<h4>${t('cuT')}</h4><form id="cuForm" class="fila2">${ojo('cuA',t('cuActual'),'current-password')}${ojo('cuN',t('cuNueva'),'new-password')}<button class="prim">${t('cuBtn')}</button></form>`+
         `<h4>${t('cuCambiar')}</h4><p class="mu2">${t('cuCambiarP')}</p><div class="fila2"><button id="cuOtra">${t('cuCambiar')}</button><button id="cuOut">${t('cuSalir')}</button></div>`;
       $('cuForm').onsubmit=async e=>{e.preventDefault();const r=await srvPost('clave',{actual:$('cuA').value,nueva:$('cuN').value});
         if(r.ok){$('cuA').value=$('cuN').value='';salaSay('up','cuOk')}else errSay(r)};
-      const irA=u=>{S.speed=0;clearTimeout(srvT);srvPush().finally(()=>location.href=u)};
+      const irA=u=>{location.href=u};
       $('cuOut').onclick=()=>irA('?salir');$('cuOtra').onclick=()=>irA('?partidas');
     }
   }catch(_){if(renderSala.tok===tok)salaSay('dn','errGen')}
@@ -1965,18 +1979,30 @@ if(SRV){
     const b=e.target.closest('.ojoBtn');if(!b)return;const i=b.previousElementSibling,ver=i.type==='password';
     i.type=ver?'text':'password';b.setAttribute('aria-pressed',ver);b.title=b.ariaLabel=t(ver?'ojoOcultar':'ojoVer')};
 }
-let last=performance.now(),acc=0,statDay=-1,running=false;
+let last=performance.now(),acc=0,statDay=-1,running=false,pinta=false;
 function loop(ts){
-  const dt=Math.min(.25,(ts-last)/1000);last=ts;acc+=dt*S.speed;let n=0;
-  while(acc>=1&&n<25000&&S.speed){tick();acc--;n++}
-  if(!S.speed)acc=0;
-  if(n){if(S.day!==statDay){statDay=S.day;renderStats()}render()}
+  const dt=Math.min(.25,(ts-last)/1000);last=ts;let n=0;
+  if(SRV){
+    const ahora=Date.now()+OFF,goal=Math.floor(Math.min(tickAt(ahora),tickAt(SAFE+RETRASO))),v=seg(ahora).v;
+    alDia=goal-S.k>3*Math.max(390,v);                            // muy atrás (al entrar): se pone al día sin efectos en pantalla
+    applyDue();
+    while(S.k<goal&&n<25000){S.speed=v||1;tick();S.k++;n++;applyDue();
+      if(!S.speed&&miVel&&!alDia){miVel=0;srvPulse()}}           // el juego pidió pausa (noticia, margen, aviso): votas pausa
+    S.speed=v;
+    $('loading').hidden=!alDia;if(alDia)$('loading').textContent=t('srvCatch',dstr(S.date));
+  }else{
+    acc+=dt*S.speed;
+    while(acc>=1&&n<25000&&S.speed){tick();acc--;n++}
+    if(!S.speed)acc=0;
+  }
+  if(n){if(S.day!==statDay){statDay=S.day;renderStats()}render();pinta=true}
+  else if(pinta){render(true);pinta=false}                       // el último repintado pudo saltarse (máx. uno cada 100 ms)
   requestAnimationFrame(loop);
 }
 // generar un año de histórico tarda casi un segundo: se muestra un aviso mientras tanto
 function startGame(scn,seed,then){
   $('loading').hidden=false;
-  setTimeout(()=>{newGame(scn,seed);acctFix();sel='SIM15';view='d6';$('loading').hidden=true;render(true);if(!running){running=true;requestAnimationFrame(loop)}if(then)then()},30);
+  setTimeout(()=>{newGame(scn,seed);sel='SIM15';view='d6';$('loading').hidden=true;render(true);if(!running){running=true;requestAnimationFrame(loop)}if(then)then()},30);
 }
 function migrate(){                                                         // partidas guardadas con versiones anteriores
   S.lev??=1;S.realized??=0;S.fin??=0;S.tilt??={m:0,s:{}};S.queue??=[];S.story??=null;S.crash??=0;S.rate??=3;S.infl??=2.4;S.cbCons??='hold';S.cpiCons??=2.4;
@@ -1998,20 +2024,32 @@ function migrate(){                                                         // p
 }
 let seen=false;try{seen=!!localStorage.getItem('corro.tour')}catch(_){}
 (async()=>{
-  // en el servidor manda la partida de la sala; si aún no tiene, se empieza una con su temática
-  let fromSrv=false;
   if(SRV){
-    let bad=false;
-    try{const o=await srvGet('estado');srvInfo(o);srvV=o.v||0;VISTO=o.visto||0;KEY='corro.srv.'+ME.id;const st=o.state&&gameFrom({app:'corro',state:o.state});if(st){S=st;fromSrv=true}else bad=!!o.state}catch(_){}
-    // si la partida guardada no se puede leer, no se empieza otra encima: se avisa
-    if(!ME||bad){$('loading').textContent=t(bad?'srvBad':'srvDown');$('loading').hidden=false;return}
-  }else try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+    // en el servidor: la partida es su semilla, su reloj y sus órdenes; se calcula desde el principio y se pone al día
+    let o=null;try{o=await srvGet('estado');srvInfo(o);VISTO=o.visto||0}catch(_){}
+    if(!ME){$('loading').textContent=t('srvDown');$('loading').hidden=false;return}
+    if(!o.partida){                                               // sala sin partida: la empieza quien pueda, con su temática
+      if(!can('jugar')&&!can('operar')){$('loading').textContent=t('srvNoGame');$('loading').hidden=false;return}
+      await srvPost('nueva',{scn:SALA.tema,seed:newSeed()});return location.reload();
+    }
+    GEN=o.partida.gen;OFF=o.ahora-Date.now();SAFE=o.ahora;takePartida(o.partida);
+    $('bLoad').hidden=true;                                        // cargar un archivo no encaja: la partida es de todos
+    applyLang();
+    startGame(o.partida.scn,o.partida.seed,()=>{
+      S.k=0;S.cuentas={};S.accOn='*';migrate();loadAl();
+      renderSrvBar();srvPulse();setInterval(srvPulse,1000);
+      $('srvBar').addEventListener('click',e=>{if(e.target.id!=='bCart')return;accWant=S.accOn==='*'?'yo':'*';
+        try{localStorage.setItem('corro.cartera',accWant)}catch(_){}accShow();renderSrvBar()});
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)srvPulse()});
+      if(!seen)tourShow(0);
+      else if(AJ('resumen')&&VISTO)setTimeout(()=>novData().then(N=>{if(N.n&&$('sala').hidden&&tourI<0)openSala('nov')}).catch(()=>{}),4000);
+    });
+    return;
+  }
+  try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(S){S.speed=0;S.silent=false}
-  if(S&&S.stocks){migrate();acctFix();if(fromSrv)srvJson=srvJ();applyLang();running=true;requestAnimationFrame(loop);if(!seen)tourShow(0);}
-  else{S=null;applyLang();startGame(SALA?.tema||'normal',newSeed(),()=>{if(!seen)tourShow(0)});}
-  if(SRV){renderSrvBar();while(!S?.stocks)await new Promise(r=>setTimeout(r,100));await srvPulse();setInterval(srvPulse,10000);
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(srvT);srvT=0;srvPush()}else{turnFree=false;srvPulse()}});
-    if(seen&&AJ('resumen')&&VISTO)novData().then(N=>{if(N.n&&$('sala').hidden&&tourI<0)openSala('nov')}).catch(()=>{})}
+  if(S&&S.stocks){migrate();applyLang();running=true;requestAnimationFrame(loop);if(!seen)tourShow(0);}
+  else{S=null;applyLang();startGame('normal',newSeed(),()=>{if(!seen)tourShow(0)});}
 })();
 </script>
 </body>

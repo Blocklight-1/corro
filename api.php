@@ -1,8 +1,9 @@
 <?php
 // API de la partida compartida. Todas las peticiones llevan la cookie de sesión y la cabecera X-Corro: 1.
-//   GET  ?a=estado                 partida, sala y quién soy
-//   GET  ?a=pulso&j=0|1            "sigo aquí" (j=1: estoy jugando); devuelve versión, turno, conectados y último mensaje
-//   POST ?a=guardar&base=N         guarda el estado (cuerpo JSON). 409 si otro guardó antes, 423 si otro tiene el turno
+//   GET  ?a=estado                 partida (semilla, reloj y órdenes), sala y quién soy
+//   GET  ?a=pulso&vel=N&desde=N    "sigo aquí" y mi voto de velocidad; devuelve el reloj, las órdenes nuevas, quién está y lo demás
+//   POST ?a=evento                 una orden de una cartera (la mía o la común); el servidor fija en qué tick se aplica
+//   POST ?a=nueva                  empieza otra partida (semilla y escenario)
 //   GET  ?a=diario | ?a=mensajes | ?a=personas | ?a=copias
 //   POST ?a=mensaje | ?a=persona | ?a=permisos | ?a=vetar | ?a=clave | ?a=restaurar   (cuerpo JSON)
 //   GET  ?a=votos | ?a=registro | ?a=union    POST ?a=ajustes | ?a=nota | ?a=proponer | ?a=votar | ?a=cumplida | ?a=union
@@ -29,7 +30,7 @@ $dir = dir_sala($sid);
 $a = (string)($_GET['a'] ?? '');
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 $cuerpo = $post ? (string)file_get_contents('php://input') : '';
-$json = $post && $a !== 'guardar' ? (json_decode($cuerpo, true) ?: []) : [];
+$json = $post ? (json_decode($cuerpo, true) ?: []) : [];
 $s = fn($v): string => is_string($v) ? $v : '';                  // texto que llega en el JSON; cualquier otro tipo cuenta como vacío
 
 function exige(bool $ok): void { if (!$ok) salir(403, ['error' => 'permiso']); }
@@ -44,7 +45,7 @@ function nombre_de(array $sala, string $uid): string { return $sala['personas'][
 function gente(array $sala): array
 {
     $g = [];
-    foreach ($sala['personas'] as $k => $p) if (!$p['vetado']) $g[] = ['n' => $p['nombre'], 'p' => es_admin($sala, (string)$k) ? PERMISOS : $p['permisos'], 'antes' => $p['antes'] ?? []];
+    foreach ($sala['personas'] as $k => $p) if (!$p['vetado']) $g[] = ['id' => (string)$k, 'n' => $p['nombre'], 'p' => es_admin($sala, (string)$k) ? PERMISOS : $p['permisos'], 'antes' => $p['antes'] ?? []];
     return $g;
 }
 function sala_publica(array $sala): array { return ['nombre' => $sala['nombre'], 'tema' => $sala['tema'], 'desc' => $sala['desc'], 'ajustes' => ajustes($sala)]; }
@@ -56,24 +57,51 @@ function votos_vivos(array $v): array
     return $v;
 }
 
-// ---------- partida: CABECERA, metadatos {v,t,u,d,e} en una línea y el estado ----------
-const META_VACIA = ['v' => 0];
-function meta_partida(string $f): array
+// ---------- partida: semilla, reloj común y registro de órdenes ----------
+// El mercado sale entero de la semilla y no depende de lo que hagan los jugadores, así que cada navegador lo calcula igual.
+// El servidor solo guarda el reloj (en qué tick va y a qué velocidad) y las órdenes de cada cartera con el tick en que se aplican.
+// Las órdenes y los cambios de velocidad se fijan RETRASO ms en el futuro: llegan a todos antes de que nadie pase ese tick.
+const RETRASO = 2000;
+const EN_LINEA = 8;                                       // segundos sin pulso: ya no cuenta como conectado
+const VELOCIDADES = [0, 1, 10, 60, 390, 3900, 19500];     // ticks por segundo, como los botones del juego
+function ms(): int { return (int)floor(microtime(true) * 1000); }
+function tick_en(array $reloj, int $ms): float
 {
-    $h = @fopen($f, 'r');
-    if (!$h) return META_VACIA;
-    flock($h, LOCK_SH);
-    fgets($h);
-    $m = json_decode((string)fgets($h), true);
-    fclose($h);
-    return is_array($m) ? $m : META_VACIA;
+    $r = $reloj[0];
+    foreach ($reloj as $x) if ($x['t'] <= $ms) $r = $x;
+    return $r['k'] + max(0, $ms - $r['t']) / 1000 * $r['v'];
+}
+function partida_nueva(string $scn, string $seed, int $gen): array
+{
+    return ['gen' => $gen, 'scn' => $scn, 'seed' => $seed, 'creada' => time(), 'n' => 0, 'reloj' => [['t' => ms(), 'k' => 0, 'v' => 0]], 'log' => []];
+}
+// Si la sala se quedó vacía, el reloj se paró EN_LINEA s después del último pulso (nadie pudo calcular más allá).
+// Con gente, la velocidad es la mediana de los votos de los conectados que pueden jugar (la menor si empatan: con dos, mandan los dos).
+function ajustar_reloj(array &$p, array $antes, array $ahora, array $sala): void
+{
+    $fin = end($p['reloj']);
+    $ultimo = $antes ? max(array_column($antes, 't')) : 0;
+    if ($fin['v'] > 0 && time() - $ultimo > EN_LINEA) {
+        $t = ($ultimo + EN_LINEA) * 1000;
+        $p['reloj'] = [['t' => $t, 'k' => tick_en($p['reloj'], $t), 'v' => 0]];
+        $fin = $p['reloj'][0];
+    }
+    $votos = [];
+    foreach ($ahora as $k => $x)
+        if (time() - $x['t'] <= EN_LINEA && puede($sala, (string)$k, 'jugar') && !($sala['personas'][$k]['vetado'] ?? true)) $votos[] = (int)($x['vel'] ?? 0);
+    sort($votos);
+    $v = $votos ? $votos[intdiv(count($votos) - 1, 2)] : 0;
+    while (count($p['reloj']) > 1 && $p['reloj'][1]['t'] <= ms()) array_shift($p['reloj']);   // tramos ya pasados
+    if ($v === $fin['v']) return;
+    $t = ms() + RETRASO;
+    $p['reloj'][] = ['t' => $t, 'k' => tick_en($p['reloj'], $t), 'v' => $v];
 }
 
-// copias: CABECERA, metadatos y el estado comprimido con gzip al máximo (unas 6 veces menos que el original)
-function copiar(string $dir, string $nombre, array $meta, string $estado): void
+// copias: CABECERA, metadatos y la partida comprimida con gzip al máximo
+function copiar(string $dir, string $nombre, array $p): void
 {
-    $f = "$dir/copias/$nombre.php";
-    escribir_atomico($f, CABECERA . json_encode($meta, JSON_UNESCAPED_UNICODE) . "\n" . gzencode($estado, 9));
+    $meta = ['t' => ms(), 'seed' => $p['seed'], 'ev' => count($p['log'])];
+    escribir_atomico("$dir/copias/$nombre.php", CABECERA . json_encode($meta) . "\n" . gzencode(json_encode($p, JSON_UNESCAPED_UNICODE), 9));
     foreach (['dia-' => 7, 'antes-' => 5] as $tipo => $guardar) {                 // 7 días y las 5 últimas antes de reiniciar
         $l = glob("$dir/copias/$tipo*.php") ?: [];
         rsort($l);
@@ -86,65 +114,56 @@ function leer_copia(string $f): ?array
     if ($txt === false) return null;
     $txt = substr($txt, strlen(CABECERA));
     $n = strpos($txt, "\n");
-    $estado = @gzdecode(substr($txt, $n + 1));
-    return $estado === false ? null : [json_decode(substr($txt, 0, $n), true) ?: [], $estado];
+    $p = json_decode((string)@gzdecode(substr($txt, $n + 1)), true);
+    return is_array($p) && isset($p['log']) ? [json_decode(substr($txt, 0, $n), true) ?: [], $p] : null;
 }
-
-// escribe una versión nueva de la partida: diario, copia del día y copia previa si se reinicia
-function guardar_partida(string $dir, array $sala, string $uid, int $base, string $estado, array $meta, bool $reinicio): array
+// datos de una orden, comprobados (también los usan las votaciones)
+function datos_orden(array $d): ?array
 {
-    $f = "$dir/partida.php";
-    $cerrojo = fopen("$f.lock", 'c');
-    flock($cerrojo, LOCK_EX);
-    $previa = meta_partida($f);
-    $actual = (int)$previa['v'];
-    if ($base !== $actual) salir(409, ['v' => $actual]);
-    if ($reinicio && $actual > 0) {
-        $txt = (string)file_get_contents($f);
-        copiar($dir, 'antes-' . date('Ymd-His'), $previa, substr($txt, strpos($txt, "\n", strlen(CABECERA)) + 1));
-    }
-    $nueva = ['v' => $actual + 1, 't' => time(), 'u' => $uid, 'd' => $meta['d'] ?? null, 'e' => $meta['e'] ?? null];
-    if (!escribir_atomico($f, CABECERA . json_encode($nueva) . "\n" . $estado)) salir(500, ['error' => 'escritura']);
-    if (!is_file("$dir/copias/dia-" . date('Y-m-d') . '.php')) copiar($dir, 'dia-' . date('Y-m-d'), $nueva, $estado);
-    flock($cerrojo, LOCK_UN);
-    fclose($cerrojo);
-
-    // diario: los guardados seguidos de la misma persona (con menos de 30 min entre uno y otro) son una sola sesión
-    editar("$dir/diario.php", function (array &$d) use ($uid, $sala, $previa, $nueva, $reinicio) {
-        $i = count($d) - 1;
-        if (!$reinicio && $i >= 0 && $d[$i]['uid'] === $uid && time() - $d[$i]['t1'] < 1800 && empty($d[$i]['r'])) {
-            $d[$i]['t1'] = time(); $d[$i]['d1'] = $nueva['d']; $d[$i]['e1'] = $nueva['e'];
-        } else {
-            $d[] = ['uid' => $uid, 'n' => nombre_de($sala, $uid), 't0' => time(), 't1' => time(), 'r' => $reinicio ? 1 : 0,
-                    'd0' => $reinicio ? $nueva['d'] : ($previa['d'] ?? $nueva['d']), 'e0' => $reinicio ? $nueva['e'] : ($previa['e'] ?? $nueva['e']),
-                    'd1' => $nueva['d'], 'e1' => $nueva['e']];
-            if (count($d) > 300) array_splice($d, 0, count($d) - 300);
-        }
-    });
-    return $nueva;
+    $o = ['side' => $d['side'] ?? '', 'sym' => is_string($d['sym'] ?? null) ? $d['sym'] : '', 'q' => (int)($d['q'] ?? 0), 'type' => $d['type'] ?? '',
+          'px' => round((float)($d['px'] ?? 0), 2), 'tif' => ($d['tif'] ?? '') === 'day' ? 'day' : 'gtc', 'v' => round((float)($d['v'] ?? 0), 2)];
+    return in_array($o['side'], ['buy', 'sell'], true) && preg_match('/^[A-Z0-9]{2,6}$/', $o['sym']) && $o['q'] >= 1 && $o['q'] <= 1e9
+        && in_array($o['type'], ['mkt', 'lim', 'stop', 'moo', 'moc'], true) ? $o : null;
 }
 
 switch ($a) {
 case 'estado':
-    $h = @fopen("$dir/partida.php", 'r');
-    $v = 0; $estado = 'null';
-    if ($h) { flock($h, LOCK_SH); fgets($h); $v = (int)(json_decode((string)fgets($h), true)['v'] ?? 0); $estado = stream_get_contents($h) ?: 'null'; fclose($h); }
+    // una partida guardada con la versión por turnos no se puede seguir: se aparta (no se borra) y la sala empieza otra
+    if (is_file("$dir/partida.php") && !isset(leer("$dir/partida.php", null)['reloj'])) rename("$dir/partida.php", "$dir/partida-por-turnos-" . date('Ymd-His') . '.php');
     // «visto»: la última vez que esta persona tuvo la partida delante, para el resumen de lo que ha pasado desde entonces
-    $info = json_encode(['v' => $v, 'sala' => sala_publica($sala), 'yo' => yo_publico($sala, $uid), 'gente' => gente($sala),
-                         'visto' => (int)(leer("$dir/presencia.php")[$uid]['vis'] ?? 0)], JSON_UNESCAPED_UNICODE);
-    salir(200, substr($info, 0, -1) . ',"state":' . $estado . '}');
+    $pres = leer("$dir/presencia.php");
+    $p = is_file("$dir/partida.php") ? editar("$dir/partida.php", function (array &$p) use ($pres, $sala) { ajustar_reloj($p, $pres, $pres, $sala); return $p; }) : null;
+    salir(200, ['partida' => $p, 'ahora' => ms(), 'sala' => sala_publica($sala), 'yo' => yo_publico($sala, $uid), 'gente' => gente($sala),
+                'visto' => (int)($pres[$uid]['vis'] ?? 0)]);
 
 case 'pulso':
-    $quiere = ($_GET['j'] ?? '0') === '1' && (puede($sala, $uid, 'jugar'));
+    $vel = (int)($_GET['vel'] ?? 0);
+    if (!in_array($vel, VELOCIDADES, true) || !puede($sala, $uid, 'jugar')) $vel = 0;
     $delante = ($_GET['vis'] ?? '0') === '1';
-    $turno = editar("$dir/presencia.php", function (array &$p) use ($uid, $quiere, $delante) {
-        $otro = turno_de($p, $uid);                     // las entradas viejas se quedan: el panel Dev las usa como última conexión
-        $p[$uid] = ['t' => time(), 'j' => $quiere && !$otro, 'vis' => $delante ? time() : ($p[$uid]['vis'] ?? 0)];
-        return $otro;
+    [$antes, $pres] = editar("$dir/presencia.php", function (array &$p) use ($uid, $vel, $delante) {
+        $antes = $p;                                    // las entradas viejas se quedan: el panel Dev las usa como última conexión
+        $p[$uid] = ['t' => time(), 'vel' => $vel, 'vis' => $delante ? time() : ($p[$uid]['vis'] ?? 0)];
+        return [$antes, $p];
+    });
+    $desde = (int)($_GET['desde'] ?? 0);
+    $part = is_file("$dir/partida.php") ? editar("$dir/partida.php", function (array &$p) use ($antes, $pres, $sala, $desde) {
+        ajustar_reloj($p, $antes, $pres, $sala);
+        return ['gen' => $p['gen'], 'reloj' => $p['reloj'], 'log' => array_values(array_filter($p['log'], fn($e) => $e['n'] > $desde))];
+    }) : null;
+    // diario: cada minuto como mucho, la fecha del juego y el patrimonio de mi cartera; con menos de 30 min entre pulsos es la misma sesión
+    $e = $_GET['e'] ?? null; $d = $_GET['d'] ?? null;
+    if (is_numeric($e) && is_numeric($d)) editar("$dir/diario.php", function (array &$di) use ($uid, $sala, $e, $d) {
+        $i = count($di) - 1;
+        if ($i >= 0 && $di[$i]['uid'] === $uid && time() - $di[$i]['t1'] < 1800) {
+            if (time() - $di[$i]['t1'] >= 60) { $di[$i]['t1'] = time(); $di[$i]['d1'] = +$d; $di[$i]['e1'] = round(+$e, 2); }
+            return;
+        }
+        $di[] = ['uid' => $uid, 'n' => nombre_de($sala, $uid), 't0' => time(), 't1' => time(), 'r' => 0, 'd0' => +$d, 'e0' => round(+$e, 2), 'd1' => +$d, 'e1' => round(+$e, 2)];
+        if (count($di) > 300) array_splice($di, 0, count($di) - 300);
     });
     $aj = ajustes($sala);
     $pend = 0; $aprobadas = 0;                         // propuestas que puedo votar y propuestas mías ya aprobadas
-    if ($aj['votos'] && !$aj['carteras'] && puede($sala, $uid, 'operar'))
+    if ($aj['votos'] && puede($sala, $uid, 'operar'))
         foreach (votos_vivos(leer("$dir/votos.php")) as $x) {
             if ($x['e'] === 'pend' && $x['uid'] !== $uid) $pend++;
             if ($x['e'] === 'ok' && $x['uid'] === $uid) $aprobadas++;
@@ -155,36 +174,52 @@ case 'pulso':
         $visto = (int)($_GET['m'] ?? 0);
         foreach ($msgs as $x) if ($x['id'] > $visto && $x['uid'] !== $uid && preg_match('/@' . preg_quote($yo['nombre'], '/') . '(?![\p{L}\p{N}])/iu', $x['x'])) $men++;
     }
-    $conectados = [];
-    foreach (presencia($sid) as $k => $v) if ($k !== $uid && time() - $v['t'] <= 45 && !($sala['personas'][$k]['vetado'] ?? true)) $conectados[] = nombre_de($sala, (string)$k);
-    salir(200, ['v' => (int)meta_partida("$dir/partida.php")['v'], 'turno' => $turno ? nombre_de($sala, $turno) : null,
-                'conectados' => $conectados, 'msg' => $msgs ? end($msgs)['id'] : 0, 'yo' => yo_publico($sala, $uid),
+    $conectados = [];                                   // quién más está y qué velocidad vota
+    foreach ($pres as $k => $x) if ($k !== $uid && time() - $x['t'] <= EN_LINEA && !($sala['personas'][$k]['vetado'] ?? true))
+        $conectados[] = ['n' => nombre_de($sala, (string)$k), 'vel' => $x['vel'] ?? 0];
+    salir(200, ['partida' => $part, 'ahora' => ms(), 'conectados' => $conectados, 'msg' => $msgs ? end($msgs)['id'] : 0, 'yo' => yo_publico($sala, $uid),
                 'aj' => $aj, 'gente' => gente($sala), 'votos' => $pend, 'votosOk' => $aprobadas, 'men' => $men, 'notas' => $aj['notas'] ? leer("$dir/notas.php") : []]);
 
-case 'guardar':
+// una orden sobre una cartera: la propia o la común. Se aplica en el tick que fija el servidor, igual en todos los navegadores
+case 'evento':
     exige($post);
-    exige(puede($sala, $uid, 'jugar') || puede($sala, $uid, 'operar') || puede($sala, $uid, 'reiniciar'));
-    if (strlen($cuerpo) > 40_000_000) salir(413, ['error' => 'grande']);
-    if ($cuerpo === '' || $cuerpo[0] !== '{' || !(function_exists('json_validate') ? json_validate($cuerpo, 512) : json_decode($cuerpo, null, 512) !== null))
-        salir(400, ['error' => 'json']);
-    // el juego no abre partidas con estos caracteres (podrían colarse como HTML): si se guardasen, nadie podría jugarla
-    if (preg_match('/[<>`&\']|\\\\"|\\\\u00(?:22|26|27|3c|3e|60)/i', $cuerpo)) salir(400, ['error' => 'json']);
-    $otro = turno_de(presencia($sid), $uid);
-    if ($otro) salir(423, ['turno' => nombre_de($sala, $otro)]);
-    // reiniciar = partida nueva, archivo cargado o semilla distinta: hace falta permiso y antes se guarda una copia
-    $semilla = fn(string $j) => preg_match('/"seed":"([^"]*)"/', $j, $m) ? $m[1] : '';
-    $reinicio = ($_SERVER['HTTP_X_CORRO_RESET'] ?? '') === '1';
-    if (!$reinicio && is_file("$dir/partida.php")) {
-        $h = fopen("$dir/partida.php", 'r'); fgets($h); fgets($h); $ini = (string)fread($h, 2_000_000); fclose($h);
-        $s0 = $semilla($ini);
-        $reinicio = $s0 !== '' && $s0 !== $semilla($cuerpo);
+    $c = $s($json['c'] ?? ''); $ac = $s($json['a'] ?? ''); $d = is_array($json['d'] ?? null) ? $json['d'] : [];
+    if ($ac === 'alta') { exige(puede($sala, $uid, 'jugar') || puede($sala, $uid, 'operar')); $c = $uid; $datos = []; }
+    else {
+        exige(puede($sala, $uid, 'operar') && ($c === '*' || $c === $uid));
+        $datos = match ($ac) {
+            'orden' => datos_orden($d),
+            'cancelar' => ['id' => (int)($d['id'] ?? 0)],
+            'lev' => in_array((int)($d['l'] ?? 0), [1, 2, 3, 5], true) ? ['l' => (int)$d['l']] : null,
+            default => null,
+        };
+        if ($datos === null) salir(400, ['error' => 'datos']);
     }
-    exige(!$reinicio || puede($sala, $uid, 'reiniciar') || !is_file("$dir/partida.php"));
-    $meta = json_decode((string)($_SERVER['HTTP_X_CORRO_META'] ?? ''), true);
-    $meta = ['d' => is_numeric($meta['d'] ?? null) ? +$meta['d'] : null, 'e' => is_numeric($meta['e'] ?? null) ? round(+$meta['e'], 2) : null];
-    $n = guardar_partida($dir, $sala, $uid, (int)($_GET['base'] ?? -1), str_replace("\n", '', $cuerpo), $meta, $reinicio);
-    if ($reinicio && $n['v'] > 1) registrar($sid, $sala, $yo['nombre'], 'reinicio');
-    salir(200, ['v' => $n['v']]);
+    if (!is_file("$dir/partida.php")) salir(409, ['error' => 'partida']);
+    $r = editar("$dir/partida.php", function (array &$p) use ($uid, $yo, $c, $ac, $datos) {
+        if ($ac === 'alta') foreach ($p['log'] as $e) if ($e['a'] === 'alta' && $e['u'] === $uid) return $e;   // la cartera ya existe
+        $e = ['n' => ++$p['n'], 'k' => (int)ceil(tick_en($p['reloj'], ms() + RETRASO)), 'u' => $uid, 'nick' => $yo['nombre'], 'c' => $c, 'a' => $ac, 'd' => $datos];
+        $p['log'][] = $e;                               // shortcut: el registro crece sin límite; con miles de órdenes, guardar una foto de las carteras y recortarlo
+        return $e;
+    });
+    $p = leer("$dir/partida.php");
+    if (!is_file("$dir/copias/dia-" . date('Y-m-d') . '.php')) copiar($dir, 'dia-' . date('Y-m-d'), $p);
+    salir(200, $r);
+
+case 'nueva':
+    exige($post);
+    $existe = is_file("$dir/partida.php");
+    // la primera partida de la sala la puede empezar cualquiera que juegue; cambiarla hace falta poder reiniciar
+    exige($existe ? puede($sala, $uid, 'reiniciar') : puede($sala, $uid, 'jugar') || puede($sala, $uid, 'operar'));
+    $scn = in_array($json['scn'] ?? '', ESCENARIOS, true) ? $json['scn'] : 'normal';
+    $seed = $s($json['seed'] ?? '');
+    if (!preg_match('/^[A-Z0-9-]{1,20}$/', $seed)) salir(400, ['error' => 'datos']);
+    editar("$dir/partida.php", function (array &$p) use ($dir, $scn, $seed) {
+        if ($p) copiar($dir, 'antes-' . date('Ymd-His'), $p);
+        $p = partida_nueva($scn, $seed, ($p['gen'] ?? 0) + 1);
+    });
+    if ($existe) registrar($sid, $sala, $yo['nombre'], 'reinicio');
+    salir(200, ['ok' => 1]);
 
 case 'diario':
     salir(200, array_reverse(leer("$dir/diario.php")));
@@ -277,8 +312,7 @@ case 'copias':
     $l = [];
     foreach (glob("$dir/copias/*.php") ?: [] as $f) {
         $h = fopen($f, 'r'); fgets($h); $m = json_decode((string)fgets($h), true) ?: []; fclose($h);
-        $l[] = ['id' => basename($f, '.php'), 't' => filemtime($f), 'kb' => round(filesize($f) / 1024), 'd' => $m['d'] ?? null, 'e' => $m['e'] ?? null,
-                'n' => isset($m['u']) ? nombre_de($sala, (string)$m['u']) : null];
+        $l[] = ['id' => basename($f, '.php'), 't' => filemtime($f), 'kb' => round(filesize($f) / 1024, 1), 'seed' => $m['seed'] ?? null, 'ev' => $m['ev'] ?? null];
     }
     usort($l, fn($x, $y) => $y['t'] <=> $x['t']);
     salir(200, $l);
@@ -287,10 +321,15 @@ case 'restaurar':
     exige($post && puede($sala, $uid, 'reiniciar'));
     $id = $s($json['copia'] ?? '');
     if (!preg_match('/^(dia|antes)-[0-9-]+$/', $id) || !($c = leer_copia("$dir/copias/$id.php"))) salir(404, ['error' => 'copia']);
-    if ($otro = turno_de(presencia($sid), $uid)) salir(423, ['turno' => nombre_de($sala, $otro)]);
-    $n = guardar_partida($dir, $sala, $uid, (int)meta_partida("$dir/partida.php")['v'], $c[1], ['d' => $c[0]['d'] ?? null, 'e' => $c[0]['e'] ?? null], true);
+    editar("$dir/partida.php", function (array &$p) use ($dir, $c) {
+        if ($p) copiar($dir, 'antes-' . date('Ymd-His'), $p);
+        $gen = ($p['gen'] ?? 0) + 1;
+        $p = $c[1];
+        $p['gen'] = $gen;                               // otra generación: todos los navegadores recargan
+        $p['reloj'] = [['t' => ms(), 'k' => tick_en($p['reloj'], (int)($c[0]['t'] ?? ms())), 'v' => 0]];   // en pausa, donde estaba al copiarla
+    });
     registrar($sid, $sala, $yo['nombre'], 'restaurar', $id);
-    salir(200, ['v' => $n['v']]);
+    salir(200, ['ok' => 1]);
 
 // ---------- ajustes de la partida ----------
 case 'ajustes':
@@ -340,10 +379,8 @@ case 'proponer':
         if ($datos['l'] < 1 || $datos['l'] > 10) salir(400, ['error' => 'datos']);
         $tipo = 'lev';
     } else {
-        $datos = ['side' => $d['side'] ?? '', 'sym' => $s($d['sym'] ?? ''), 'q' => (int)($d['q'] ?? 0), 'type' => $d['type'] ?? '',
-                  'px' => round((float)($d['px'] ?? 0), 2), 'tif' => ($d['tif'] ?? '') === 'day' ? 'day' : 'gtc', 'v' => round((float)($d['v'] ?? 0), 2)];
-        if (!in_array($datos['side'], ['buy', 'sell'], true) || !preg_match('/^[A-Z0-9]{2,6}$/', $datos['sym']) || $datos['q'] < 1 || $datos['q'] > 1e9
-            || !in_array($datos['type'], ['mkt', 'lim', 'stop', 'moo', 'moc'], true)) salir(400, ['error' => 'datos']);
+        $datos = datos_orden($d);
+        if (!$datos) salir(400, ['error' => 'datos']);
         $tipo = 'orden';
     }
     $id = editar("$dir/votos.php", function (array &$v) use ($uid, $yo, $tipo, $datos) {

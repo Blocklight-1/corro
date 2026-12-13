@@ -77,15 +77,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $existe = isset($s['personas'][$uid]);
     $quien = $existe ? $s['personas'][$uid]['nombre'] : '';
     switch ($campo('accion')) {
-    case 'descargar':                   // la partida, en el mismo formato que «Descargar» del juego (se puede cargar con «Cargar»)
-        $txt = @file_get_contents(dir_sala($sid) . '/partida.php');
-        if ($txt === false) $volver('vacia', $sid);
-        $txt = substr($txt, strlen(CABECERA));
-        $estado = substr($txt, strpos($txt, "\n") + 1);
+    case 'descargar':                   // la partida tal cual: semilla, reloj y órdenes (se puede recuperar a mano en datos/)
+        $p = leer(dir_sala($sid) . '/partida.php', null);
+        if (!$p) $volver('vacia', $sid);
         registrar($sid, $s, 'Dev', 'descarga', '', true);
         header('Content-Type: application/json; charset=utf-8');
         header('Content-Disposition: attachment; filename="corro-' . preg_replace('/[^a-z0-9]+/', '-', minus($s['nombre'])) . '-' . date('Ymd-His') . '.json"');
-        echo '{"app":"corro","v":1,"saved":"' . date('c') . '","state":' . $estado . '}';
+        echo json_encode($p, JSON_UNESCAPED_UNICODE);
         exit;
     case 'vetar':
         if (!$existe) $volver('nopersona', $sid);
@@ -118,7 +116,6 @@ $ACCION = ['alta' => 'Da de alta a', 'permisos' => 'Cambia los permisos de', 've
 $AJN = ['resumen' => 'resumen al entrar', 'votos' => 'votaciones', 'votoMin' => 'importe de las votaciones', 'votoLev' => 'votar el apalancamiento', 'avisos' => 'avisos de precio',
         'notas' => 'notas', 'carteras' => 'carteras individuales', 'retos' => 'retos', 'listaRetos' => 'lista de retos', 'registro' => 'registro', 'pestana' => 'aviso en la pestaña', 'menciones' => 'menciones', 'chatLento' => 'modo lento del chat', 'chatSeg' => 'segundos del modo lento'];
 $fecha = fn($t) => $t ? date('d/m/Y H:i', (int)$t) : '—';
-$euros = fn($e) => $e === null ? '—' : number_format((float)$e, 2, ',', '.') . ' €';
 $TEMAS = ['normal' => 'Mercado normal', 'crash87' => 'Lunes negro', 'crisis08' => 'Crisis financiera', 'bubble' => 'Burbuja tecnológica'];
 $PERM = ['jugar' => 'Jugar', 'operar' => 'Operar', 'reiniciar' => 'Reiniciar', 'gestionar' => 'Gestionar'];
 
@@ -127,9 +124,9 @@ foreach (leer(DIR_SALAS . '/indice.php') as $sid) {
     $s = sala((string)$sid);
     if (!$s) continue;
     $d = dir_sala((string)$sid);
-    $h = @fopen("$d/partida.php", 'r');
-    $meta = [];
-    if ($h) { fgets($h); $meta = json_decode((string)fgets($h), true) ?: []; fclose($h); }
+    $p = leer("$d/partida.php", null);
+    $meta = $p ? ['t' => filemtime("$d/partida.php"), 'seed' => $p['seed'] ?? '?', 'scn' => $p['scn'] ?? '', 'ev' => count($p['log'] ?? []),
+                  'vel' => end($p['reloj'])['v'] ?? 0] : [];
     $copias = glob("$d/copias/*.php") ?: [];
     $kb = 0; foreach (array_merge(glob("$d/*.php") ?: [], $copias) as $f) $kb += filesize($f);
     $salas[] = ['id' => (string)$sid, 's' => $s, 'meta' => $meta, 'visto' => leer("$d/presencia.php"), 'msgs' => count(leer("$d/mensajes.php")), 'reg' => array_slice(array_reverse(leer("$d/registro.php")), 0, 10),
@@ -217,13 +214,13 @@ cabeza(false, '1100px', 'Corro · Panel Dev'); ?>
       <span><?= h($TEMAS[$s['tema']] ?? $s['tema']) ?><?= $s['desc'] ? '. ' . h($s['desc']) : '' ?></span>
       <span>Admin: <?= h($s['personas'][$s['admin']]['nombre'] ?? '?') ?></span>
       <span><?= count($s['personas']) ?> personas</span>
-      <span>Última partida guardada: <?= $fecha($x['meta']['t'] ?? null) ?></span>
+      <span>Última actividad: <?= $fecha($x['meta']['t'] ?? null) ?></span>
     </summary>
     <div class="cifras">
       <span>Creada: <?= $fecha($s['creada']) ?></span>
-      <span>Fecha en el juego: <?= isset($x['meta']['d']) ? date('d/m/Y', (int)($x['meta']['d'] / 1000)) : '—' ?></span>
-      <span>Patrimonio: <?= $euros($x['meta']['e'] ?? null) ?></span>
-      <span>Guardados: <?= (int)($x['meta']['v'] ?? 0) ?></span>
+      <span>Semilla: <?= h($x['meta']['seed'] ?? '—') ?></span>
+      <span>Órdenes: <?= (int)($x['meta']['ev'] ?? 0) ?></span>
+      <span>Velocidad: <?= ($x['meta']['vel'] ?? 0) ? (int)$x['meta']['vel'] . ' ticks/s' : 'en pausa' ?></span>
       <span>Mensajes: <?= $x['msgs'] ?></span>
       <span>Copias: <?= $x['copias'] ?></span>
       <span>Ocupa: <?= $x['kb'] ?> kB</span>

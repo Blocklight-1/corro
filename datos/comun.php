@@ -6,10 +6,10 @@
 // datos/invitaciones.php           códigos de un solo uso para registrarse (los crea el Dev)
 // datos/salas/indice.php           nombre de partida en minúsculas -> id
 // datos/salas/<id>/sala.php        nombre, temática, código de unión, personas (cuenta -> permisos y veto)
-// datos/salas/<id>/partida.php     la partida: CABECERA, línea de metadatos y estado del juego en JSON
+// datos/salas/<id>/partida.php     la partida: semilla, escenario, reloj común y registro de órdenes
 // datos/salas/<id>/diario.php      quién jugó, cuándo y con qué resultado
 // datos/salas/<id>/mensajes.php    notas entre jugadores
-// datos/salas/<id>/presencia.php   quién tiene la partida abierta y quién la está jugando
+// datos/salas/<id>/presencia.php   quién tiene la partida abierta y qué velocidad vota
 // datos/salas/<id>/notas.php       una nota por valor
 // datos/salas/<id>/votos.php       propuestas de operaciones grandes y sus votos
 // datos/salas/<id>/registro.php    lo que han hecho el admin, los gestores y el Dev
@@ -24,10 +24,9 @@ const DURACION = 365 * 86400;          // la sesión dura un año en cada navega
 const CABECERA = "<?php exit; ?>\n";
 const PERMISOS = ['jugar', 'operar', 'reiniciar', 'gestionar'];
 const ESCENARIOS = ['normal', 'crash87', 'crisis08', 'bubble'];
-const TURNO_SEG = 30;                  // sin noticias de quien juega durante este tiempo, el turno queda libre
 // ajustes de cada partida, que cambia su admin (o quien tenga «gestionar») en Sala > Ajustes
 const AJUSTES = ['resumen' => true, 'votos' => false, 'votoMin' => 5000, 'votoLev' => true, 'avisos' => true, 'notas' => true,
-                 'carteras' => false, 'retos' => true, 'listaRetos' => [], 'registro' => true, 'pestana' => true, 'menciones' => true,
+                 'retos' => true, 'listaRetos' => [], 'registro' => true, 'pestana' => true, 'menciones' => true,
                  'chatLento' => false, 'chatSeg' => 30];
 const TIPOS_RETO = ['indice', 'objetivo', 'suelo', 'diversificar'];
 
@@ -293,17 +292,3 @@ function ip(): string { return $_SERVER['REMOTE_ADDR'] ?? ''; }
 function bloqueado(): bool { $ip = ip(); return (bool)intentos(fn(array &$d) => ($d[$ip][0] ?? 0) >= 8); }
 function registrar_fallo(): void { $ip = ip(); intentos(function (array &$d) use ($ip) { $d[$ip] = [($d[$ip][0] ?? 0) + 1, time()]; }); sleep(1); }
 function limpiar_fallos(): void { $ip = ip(); intentos(function (array &$d) use ($ip) { unset($d[$ip]); }); }
-
-// ---------- presencia y turno ----------
-// quien está jugando (con el tiempo en marcha) tiene el turno: los demás solo pueden mirar hasta que pare
-function presencia(string $sid): array
-{
-    $p = leer(dir_sala($sid) . '/presencia.php');
-    foreach ($p as $uid => $v) if (time() - $v['t'] > 120) unset($p[$uid]);
-    return $p;
-}
-function turno_de(array $presencia, string $salvo = ''): ?string
-{
-    foreach ($presencia as $uid => $v) if ($uid !== $salvo && $v['j'] && time() - $v['t'] <= TURNO_SEG) return (string)$uid;
-    return null;
-}
