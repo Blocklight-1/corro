@@ -52,6 +52,7 @@ button:hover{filter:brightness(1.08)}
 .partidas small{font-weight:400;opacity:.75}.partidas .linea2{display:block;font-size:13px}
 details{border-top:1px solid var(--raya);padding:10px 0}details>summary{cursor:pointer;font:600 18px "Barlow Condensed",sans-serif}details form{margin-top:6px}
 h2.sep{margin-top:26px}
+h2 .cuenta{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--baja);color:var(--pizarra);font-size:15px;line-height:22px;text-align:center;vertical-align:2px}
 h3{font:600 17px "Barlow Condensed",sans-serif;color:var(--gris);margin:14px 0 2px}
 .amigo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0;border-top:1px solid var(--raya)}
 .amigo>span{flex:1;min-width:0}.amigo small{display:block;color:var(--gris);font-size:13px}.amigo small.on{color:var(--sube)}

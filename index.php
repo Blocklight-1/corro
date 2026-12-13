@@ -30,6 +30,8 @@ $T = $en ? [
     'bPedir' => 'Send request', 'okPedida' => 'Request sent.', 'okAmigo' => 'Done.', 'okAnadido' => 'Your friend is now in the game.',
     'noNick' => 'Nobody has that nick.', 'sinAmigos' => 'No friends yet. Add them here by nick, or from the player list inside a game.',
     'lleno' => 'That person has too many pending requests.', 'yaEsta' => 'Your friend is already in that game.',
+    'abandonar' => 'Leave a game', 'pAbandonar' => 'You stop seeing it in your list. To come back, someone has to add you again or you join with a code. Your portfolio stays as it was.',
+    'bAbandonar' => 'Leave game', 'confAbandonar' => 'Leave this game?', 'okAbandona' => 'You left the game.', 'adminNo' => 'You are the admin: hand over the admin role before leaving.',
     'tuNick' => 'That nick is yours.', 'yaAmigos' => 'You are already friends.', 'amigoMal' => 'That couldn’t be done. Reload the page and try again.',
     'mis' => 'My games', 'pMis' => 'Choose a game to play.', 'ninguna' => 'You aren’t in any game yet. Ask an admin to add you, or join with a game code.',
     'unirse' => 'Join with a code', 'codigo' => 'Game code', 'bUnirse' => 'Join', 'crear' => 'Create a game', 'pCrear' => 'You will be the game’s admin.',
@@ -58,6 +60,8 @@ $T = $en ? [
     'bPedir' => 'Enviar solicitud', 'okPedida' => 'Solicitud enviada.', 'okAmigo' => 'Hecho.', 'okAnadido' => 'Tu amigo ya está en la partida.',
     'noNick' => 'No hay nadie con ese nick.', 'sinAmigos' => 'Todavía no tienes amigos. Añádelos aquí por su nick o desde la lista de jugadores de una partida.',
     'lleno' => 'Esa persona tiene demasiadas solicitudes pendientes.', 'yaEsta' => 'Tu amigo ya está en esa partida.',
+    'abandonar' => 'Abandonar una partida', 'pAbandonar' => 'Deja de salir en tu lista. Para volver, alguien tiene que añadirte otra vez o te unes con un código. Tu cartera se queda como estaba.',
+    'bAbandonar' => 'Abandonar partida', 'confAbandonar' => '¿Abandonar esta partida?', 'okAbandona' => 'Has abandonado la partida.', 'adminNo' => 'Eres el admin: pasa la administración a otra persona antes de irte.',
     'tuNick' => 'Ese nick es el tuyo.', 'yaAmigos' => 'Ya sois amigos.', 'amigoMal' => 'No se ha podido hacer. Recarga la página y prueba otra vez.',
     'mis' => 'Mis partidas', 'pMis' => 'Elige una partida para jugar.', 'ninguna' => 'Todavía no estás en ninguna partida. Pide a su admin que te añada o únete con el código de una partida.',
     'unirse' => 'Unirse con un código', 'codigo' => 'Código de la partida', 'bUnirse' => 'Unirse', 'crear' => 'Crear una partida', 'pCrear' => 'Serás su admin.',
@@ -164,6 +168,16 @@ if (!$yo && in_array($accion, ['entrar', 'registro'], true)) {
         });
         if ($nuevo) { registrar($sid, $s, nick($yo[2]), 'alta', nick($c)); $ok = 'okAnadido'; } else $error = 'yaEsta';
     } else $error = 'amigoMal';
+} elseif ($yo && $accion === 'abandonar') {
+    // dejar una partida: el admin no puede (antes tiene que pasar la administración); la cartera queda como estaba
+    $sid = $campo('sala'); $s = salas_de($yo[1])[$sid] ?? null;
+    if (!$s) $error = 'amigoMal';
+    elseif (es_admin($s, $yo[1])) $error = 'adminNo';
+    else {
+        editar_sala($sid, function (array &$x) use ($yo) { unset($x['personas'][$yo[1]]); });
+        registrar($sid, $s, nick($yo[2]), 'abandona');
+        $ok = 'okAbandona';
+    }
 } elseif ($yo && $accion === 'elegir') {
     $sid = $campo('sala');
     if (isset(salas_de($yo[1])[$sid])) $entrar($sid, $yo[1], $yo[2]['ver']);
@@ -234,13 +248,22 @@ if ($yo):
       <button><span><?= h($s['nombre']) ?><small class="linea2"><?= h($ultimo((string)$sid)) ?></small></span><small><?= $T['scn'][$s['tema']] ?? '' ?><?= $s['admin'] === $yo[1] ? ' · ' . $T['admin'] : '' ?></small></button></form>
 <?php endforeach ?>
   </div>
-<?php
+<?php $dejables = array_filter($mias, fn($s) => !es_admin($s, $yo[1])); if ($dejables): ?>
+  <details<?= $abierto('abandonar') ?>><summary><?= $T['abandonar'] ?></summary>
+  <p><?= $T['pAbandonar'] ?></p>
+  <form method="post" action="./?partidas" onsubmit="return confirm(<?= h(json_encode($T['confAbandonar'])) ?>)"><?= $token ?>
+    <input type="hidden" name="accion" value="abandonar">
+    <label for="salaDejar"><?= $T['partida'] ?></label>
+    <select id="salaDejar" name="sala"><?php foreach ($dejables as $sid => $s): ?><option value="<?= h((string)$sid) ?>"><?= h($s['nombre']) ?></option><?php endforeach ?></select>
+    <button type="submit" class="sec"><?= $T['bAbandonar'] ?></button>
+  </form></details>
+<?php endif;
     $am = amigos_de($yo[1]); $cs = cuentas();
     $quien = fn(string $id) => isset($cs[$id]) ? h(nick($cs[$id])) : '?';
     $boton = fn(string $op, string $id, string $txt, string $cl = '') => '<form method="post" action="./?partidas">' . $token .
         '<input type="hidden" name="accion" value="amigo"><input type="hidden" name="op" value="' . $op . '"><input type="hidden" name="otro" value="' . h($id) . '">' .
         '<button' . ($cl ? ' class="' . $cl . '"' : '') . '>' . $txt . '</button></form>'; ?>
-  <h2 class="sep"><?= $T['amigos'] ?></h2>
+  <h2 class="sep"><?= $T['amigos'] ?><?= $am['r'] ? ' <span class="cuenta">' . count($am['r']) . '</span>' : '' ?></h2>
   <p><?= $am['a'] || $am['r'] ? $T['pAmigos'] : $T['sinAmigos'] ?></p>
 <?php if ($am['r']): ?>
   <h3><?= $T['solic'] ?></h3>

@@ -141,7 +141,9 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 #ords .o{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:13px}
 #ords button{padding:2px 8px;font-size:12px}
 #news div{display:grid;grid-template-columns:3px 1fr;gap:0 10px;padding:7px 0;font-size:13px;line-height:1.35}
-#news div::before{content:"";background:var(--raya);grid-row:span 2;border-radius:2px}
+#news div::before{content:"";background:var(--raya);grid-row:span 3;border-radius:2px}
+#news .rx{display:flex;gap:3px;margin-top:3px}#news .rx button{padding:0 6px;font:600 12px/18px var(--cond);color:var(--gris);background:transparent;border-color:transparent;opacity:.55}
+#news div:hover .rx button,#news .rx button:focus-visible,#news .rx button.hay{opacity:1;border-color:var(--raya)}#news .rx button.yo{color:var(--pizarra);background:var(--laton);border-color:var(--laton)}
 #news div.up::before{background:var(--sube)}#news div.dn::before{background:var(--baja)}#news div.wa::before{background:var(--laton)}
 #news div.up,#news div.dn,#news div.wa{color:var(--tiza)}
 #news .t{color:var(--gris);font-size:11px}
@@ -260,6 +262,10 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 #sala .chk2{font-size:14px;display:flex;align-items:center;gap:4px}
 #sala input[type=checkbox]{accent-color:var(--tapete)}
 #salaMsg{min-height:1.4em;margin:10px 0 0;font-size:14px}
+/* tema claro: el resto pasa a papel; la pizarra de cotizaciones y el gráfico se quedan oscuros (los colores del lienzo son fijos) */
+body.claro{--tapete:#EFEBDF;--pizarra:#F8F5EC;--hondo:#E6E1D3;--raya:#CFC9B8;--tiza:#1C2B25;--gris:#5C6E65;--laton:#8A6A1E;--sube:#2B7A4B;--baja:#B0452C}
+body.claro #pizarra,body.claro #chartBox{--tapete:#10261F;--pizarra:#0A1A15;--hondo:#0D211B;--raya:#22433A;--tiza:#E9E6DA;--gris:#8FA79C;--laton:#C8A24A;--sube:#7CC99B;--baja:#E8846F;background:var(--tapete);color:var(--tiza)}
+body.claro .seg button.on,body.claro .badge{color:#F8F5EC}
 /* chat siempre visible y actividad de los demás */
 #chatSec{display:flex;flex-direction:column;max-height:24%}#chatSec[hidden],#chatBody[hidden]{display:none}
 #chatBody{display:flex;flex-direction:column;min-height:0;flex:1}
@@ -368,6 +374,7 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
       <input type="file" id="ldFile" accept=".json,application/json" hidden>
       <button id="bNew" class="sutil" data-t="newGame"></button>
       <div class="seg" id="langs" role="group" data-ta="langAria"><button data-l="es" lang="es">ES</button><button data-l="en" lang="en">EN</button></div>
+      <button id="bTema" class="sutil"></button>
       <span id="hSeed"></span>
     </div></details>
   </div>
@@ -672,7 +679,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  reT:'Reto',reEstado:'Estado',reEmpty:'No hay retos.',reNote:'Los retos los pone el admin de la partida.',reNoteAdm:'Los retos se ponen y se quitan en «Ajustes».',
  regH:['Cuándo','Quién','Qué'],regEmpty:'Todavía no hay nada apuntado.',regNote:'Se guardan las últimas 300 acciones. Lo que hace el Dev se apunta siempre.',
  regA:{alta:'Da de alta a',permisos:'Cambia los permisos de',veto:'Veta a',readmision:'Readmite a',restablecer:'Pone contraseña nueva a',restaurar:'Recupera la copia',
-  reinicio:'Empieza otra partida',union:'Pone código de unión con permisos:',unionNo:'Quita el código de unión',unido:'Se une con el código',ajustes:'Cambia los ajustes:',admin:'Hace admin a',descarga:'Descarga la partida'},
+  reinicio:'Empieza otra partida',union:'Pone código de unión con permisos:',unionNo:'Quita el código de unión',unido:'Se une con el código',ajustes:'Cambia los ajustes:',admin:'Hace admin a',descarga:'Descarga la partida',abandona:'Abandona la partida'},
  ajN:{resumen:'Resumen al entrar',votos:'Votación de operaciones grandes',avisos:'Avisos de precio',notas:'Notas en los valores',carteras:'Carteras individuales',
   retos:'Retos',registro:'Registro de acciones',pestana:'Aviso en la pestaña',menciones:'Menciones con @',chatLento:'Modo lento del chat',chat:'Chat siempre visible',actividad:'Actividad en directo',sistema:'Avisos del sistema',apuestas:'Apuestas',chatSeg:'segundos del modo lento',temporada:'temporadas',tempAnios:'años de la temporada',tempFecha:'fecha de fin',votoMin:'importe mínimo',votoLev:'apalancamiento',listaRetos:'lista de retos'},
  ajD:{resumen:'Al entrar, cada persona ve lo que han hecho los demás desde su última visita.',
@@ -700,7 +707,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  tmpFin:'Temporada terminada',tmpFinP:'El mercado se ha parado. Esta es la clasificación final.',tmpSig:'Empezar la siguiente temporada',
  tmpConf:'Se guardará la clasificación y empezará una partida nueva con otra semilla. ¿Seguir?',tmpHist:'Temporadas anteriores',
  tmpHastaA:a=>`La temporada acaba al empezar ${a}.`,tmpHastaF:a=>`La temporada acaba al terminar el ${a}.`,
- rank:a=>`Puesto ${a.p} de ${a.n} (${a.r})`,lgT:a=>`Logros (${a.n} de ${a.m})`,
+ rank:a=>`Puesto ${a.p} de ${a.n} (${a.r})`,temaClaro:'Tema claro',temaOsc:'Tema oscuro',amSol:a=>`${a} ${a>1?'solicitudes':'solicitud'} de amistad: respóndelas en`,ntAmigo:'Alguien quiere ser tu amigo en Corro',lgT:a=>`Logros (${a.n} de ${a.m})`,
  lgN:{diez:'+10 %',veinte:'+25 %',indice:'Gana al índice',diversa:'Diversificado',corto:'Primer corto',palanca:'Apalancado',dividendos:'Rentista',anio:'Año ganador',crash:'Superviviente'},
  lgD:{diez:'Patrimonio un 10 % por encima del inicial',veinte:'Patrimonio un 25 % por encima del inicial',indice:'Ir por delante del índice tras más de 20 sesiones',
   diversa:'Tener 5 valores distintos a la vez',corto:'Abrir una posición corta',palanca:'Usar apalancamiento de 3× o más',dividendos:'Cobrar 100 € en dividendos',
@@ -894,7 +901,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  reT:'Challenge',reEstado:'Status',reEmpty:'No challenges.',reNote:'Challenges are set by the game admin.',reNoteAdm:'Challenges are added and removed in “Settings”.',
  regH:['When','Who','What'],regEmpty:'Nothing recorded yet.',regNote:'The last 300 actions are kept. Dev actions are always recorded.',
  regA:{alta:'Adds',permisos:'Changes the permissions of',veto:'Bans',readmision:'Readmits',restablecer:'Sets a new password for',restaurar:'Restores backup',
-  reinicio:'Starts another game',union:'Sets a join code with permissions:',unionNo:'Removes the join code',unido:'Joins with the code',ajustes:'Changes settings:',admin:'Makes admin',descarga:'Downloads the game'},
+  reinicio:'Starts another game',union:'Sets a join code with permissions:',unionNo:'Removes the join code',unido:'Joins with the code',ajustes:'Changes settings:',admin:'Makes admin',descarga:'Downloads the game',abandona:'Leaves the game'},
  ajN:{resumen:'Summary on entry',votos:'Votes on large trades',avisos:'Price alerts',notas:'Notes on stocks',carteras:'Individual portfolios',
   retos:'Challenges',registro:'Action log',pestana:'Browser tab notice',menciones:'@mentions',chatLento:'Chat slow mode',chat:'Always-visible chat',actividad:'Live activity',sistema:'System notifications',apuestas:'Bets',chatSeg:'slow mode seconds',temporada:'seasons',tempAnios:'season years',tempFecha:'end date',votoMin:'minimum amount',votoLev:'leverage',listaRetos:'challenge list'},
  ajD:{resumen:'On entry, each person sees what the others have done since their last visit.',
@@ -922,7 +929,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  tmpFin:'Season over',tmpFinP:'The market has stopped. These are the final standings.',tmpSig:'Start the next season',
  tmpConf:'The standings will be saved and a new game with another seed will start. Continue?',tmpHist:'Past seasons',
  tmpHastaA:a=>`The season ends when ${a} begins.`,tmpHastaF:a=>`The season ends when ${a} is over.`,
- rank:a=>`Rank ${a.p} of ${a.n} (${a.r})`,lgT:a=>`Achievements (${a.n} of ${a.m})`,
+ rank:a=>`Rank ${a.p} of ${a.n} (${a.r})`,temaClaro:'Light theme',temaOsc:'Dark theme',amSol:a=>`${a} friend ${a>1?'requests':'request'}: answer in`,ntAmigo:'Someone wants to be your friend on Corro',lgT:a=>`Achievements (${a.n} of ${a.m})`,
  lgN:{diez:'+10%',veinte:'+25%',indice:'Beats the index',diversa:'Diversified',corto:'First short',palanca:'Leveraged',dividendos:'Income investor',anio:'Winning year',crash:'Survivor'},
  lgD:{diez:'Net worth 10% above the start',veinte:'Net worth 25% above the start',indice:'Ahead of the index after more than 20 sessions',
   diversa:'Hold 5 different stocks at once',corto:'Open a short position',palanca:'Use 3× leverage or more',dividendos:'Collect €100 in dividends',
@@ -1526,7 +1533,7 @@ function applyLang(){
   $('views').innerHTML=t('views').map((l,i)=>`<button data-v="${VIEWS[i]}">${l}</button>`).join('');
   const cur=document.querySelector('#ngScn input:checked')?.value||'normal';
   $('ngScn').innerHTML=Object.keys(SCN).map(k=>`<label class="opc"><input type="radio" name="scn" value="${k}"${k===cur?' checked':''}><b>${t('scn')[k][0]}</b><span>${t('scn')[k][1]}</span></label>`).join('');
-  $('loading').textContent=t('loading');
+  $('loading').textContent=t('loading');$('bTema').textContent=t(document.body.classList.contains('claro')?'temaOsc':'temaClaro');
   document.querySelectorAll('#langs button, .tourLang button').forEach(b=>{b.classList.toggle('on',b.dataset.l===LANG);b.setAttribute('aria-pressed',b.dataset.l===LANG)});
   $('msg').textContent='';
   if(S){render(true); if(tourI>=0)tourShow(tourI); if(!$('hist').hidden)renderHist();}
@@ -1659,7 +1666,8 @@ function render(force){
   $('ords').innerHTML=S.orders.map(o=>`<div class="o"><span>${o.side==='buy'?`<span class="up">${t('oBuy')}</span>`:`<span class="dn">${t('oSell')}</span>`} ${o.q} ${o.sym} ${ol(o)}${o.tif==='day'?`, ${t('oDay')}`:''}</span><button data-c="${o.id}">${t('cancel')}</button></div>`).join('')||`<span class="mu" style="font-size:13px">${t('ordsEmpty')}</span>`;
   const ev=upcoming(), ds=d=>new Date(d).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
   $('cal').innerHTML=ev.map(e=>`<div class="ev"><span class="t">${e.dd===0?t('calToday'):ds(e.date)}${e.hm?' '+e.hm:''}</span><span>${t('cal_'+e.k,e.a)}</span></div>`).join('')||`<span class="mu" style="font-size:13px">${t('calEmpty')}</span>`;
-  $('news').innerHTML=S.news.map(n=>`<div class="${n.c||''}"><span class="t">${n.d||dstr(n.ms)+' '+tstr(n.mi)}</span><span>${newsText(n)}</span></div>`).join('');
+  const nh=S.news.map(n=>`<div class="${n.c||''}"><span class="t">${n.d||dstr(n.ms)+' '+tstr(n.mi)}</span><span>${newsText(n)}</span>${SRV?rxHtml(n):''}</div>`).join('');
+  if(nh!==newsCache)$('news').innerHTML=newsCache=nh;              // solo si cambia: así se pueden pulsar las reacciones
   if(force||S.minute===0)renderStats();
   drawChart();
 }
@@ -1999,7 +2007,8 @@ async function srvPulse(){
     if(repinta){noteHtml='';render(true)}
     if(VOTOS_OK>okAntes){say('up','voAprobada');notify(t('voAprobada'),'voto')}
     if(MENC>menAntes&&AJ('menciones'))notify(t('ntMen',SALA.nombre),'men');
-    presence(o.conectados);AMIGOS=o.amigos||AMIGOS;privPulse(o.priv||{});
+    if(o.reac&&JSON.stringify(o.reac)!==JSON.stringify(REAC)){REAC=o.reac;render(true)}
+    presence(o.conectados);const amAntes=AMIGOS.r.length;AMIGOS=o.amigos||AMIGOS;if(AMIGOS.r.length>amAntes)notify(t('ntAmigo'),'amigo');privPulse(o.priv||{});
     // tu cartera se crea la primera vez que entras con permiso para jugar u operar
     if(!altaPedida&&!hasAcc(ME.id)&&!LOGQ.some(e=>e.a==='alta'&&e.u===ME.id)&&(can('jugar')||can('operar'))){altaPedida=true;sendEv('alta',{},ME.id)}
   }catch(_){if(!srvWarned){srvWarned=true;say('wa','srvOff')}}
@@ -2123,8 +2132,8 @@ function jugHtml(){
 }
 function renderJug(){
   if(!SRV||!ME)return;const n=jugCuenta();$('jug').hidden=false;
-  $('jugSum').textContent=t('jugBtn',n);$('jugSum').setAttribute('aria-label',t('jugAria',n));
-  if(!$('jug').open)return;const h=jugHtml();if(h!==jugCache)$('jugList').innerHTML=jugCache=h;
+  const sol=AMIGOS.r.length;$('jugSum').innerHTML=esc(t('jugBtn',n))+(sol?` <span class="badge men">${sol}</span>`:'');$('jugSum').setAttribute('aria-label',t('jugAria',n)+(sol?'. '+t('amSol',sol)+' '+t('misBtn'):''));
+  if(!$('jug').open)return;const h=(AMIGOS.r.length?`<p class="mu2" style="margin:0 0 6px">${t('amSol',AMIGOS.r.length)} <a href="?partidas">${t('misBtn')}</a></p>`:'')+jugHtml();if(h!==jugCache)$('jugList').innerHTML=jugCache=h;
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-am]');if(!b)return;b.disabled=true;
@@ -2236,6 +2245,19 @@ function seasonEnd(){
   if(finVisto)return;finVisto=true;if(miVel){miVel=0;srvPulse()}
   salaTab='res';openSala('res');
 }
+
+// reacciones al teletipo: símbolos sobrios, sin emojis
+let REAC={},newsCache='';
+const RX=['+1','↑','↓','!','?'];
+const rxKey=n=>{let h=5381;for(const c of n.ms+'|'+n.mi+'|'+n.k+'|'+JSON.stringify(n.a))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+function rxHtml(n){
+  const k=rxKey(n),R=REAC[k]||{};
+  return `<span class="rx">`+RX.map((s,i)=>{const L=R[i]||[],yo=L.includes(ME?.id);
+    return `<button data-rx="${k}" data-r="${i}" class="${L.length?'hay':''}${yo?' yo':''}" aria-pressed="${yo}" title="${esc(L.map(u=>accName(u)).join(', '))}">${s}${L.length?' '+L.length:''}</button>`}).join('')+`</span>`;
+}
+$('news').addEventListener('click',async e=>{const b=e.target.closest('[data-rx]');if(!b)return;
+  const k=b.dataset.rx,i=+b.dataset.r,L=((REAC[k]??={})[i]??=[]);REAC[k][i]=L.includes(ME.id)?L.filter(u=>u!==ME.id):[...L,ME.id];render(true);  // se ve al momento
+  try{await srvPost('reaccion',{k,r:i})}catch(_){}});
 
 // logros: se comprueban al cerrar cada día en todas las carteras (igual en todos los navegadores)
 const LOGROS={
@@ -2513,6 +2535,10 @@ function migrate(){                                                         // p
   S.eqH??=[{t:S.date,e:r2(equity()),i:r2(S.idx.c)}];
   etf().spb=Math.max(etf().spb,3);
 }
+// tema claro u oscuro, recordado en este navegador
+const tema=c=>{document.body.classList.toggle('claro',c);$('bTema').textContent=t(c?'temaOsc':'temaClaro');try{localStorage.setItem('corro.tema',c?'claro':'')}catch(_){}};
+$('bTema').onclick=()=>tema(!document.body.classList.contains('claro'));
+try{tema(localStorage.getItem('corro.tema')==='claro')}catch(_){tema(false)}
 // menús de la barra: se cierran al pulsar fuera, con Escape o al elegir una opción de «Más» (salvo el idioma)
 document.addEventListener('click',e=>{for(const d of document.querySelectorAll('.desp[open]'))if(!d.contains(e.target))d.open=false});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const d=document.querySelector('.desp[open]');if(d){d.open=false;d.querySelector('summary').focus()}});

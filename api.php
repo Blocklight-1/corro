@@ -193,7 +193,7 @@ case 'pulso':
         $conectados[] = ['id' => (string)$k, 'n' => nombre_de($sala, (string)$k), 'vel' => $x['vel'] ?? 0];
     salir(200, ['partida' => $part, 'ahora' => ms(), 'conectados' => $conectados, 'msg' => $msgs ? end($msgs)['id'] : 0, 'yo' => yo_publico($sala, $uid),
                 'aj' => $aj, 'gente' => gente($sala), 'votos' => $pend, 'votosOk' => $aprobadas, 'men' => $men, 'notas' => $aj['notas'] ? leer("$dir/notas.php") : [],
-                'amigos' => amigos_de($uid), 'priv' => leer(DIR_PRIVADO . '/indice.php')[$uid] ?? []]);
+                'amigos' => amigos_de($uid), 'priv' => leer(DIR_PRIVADO . '/indice.php')[$uid] ?? [], 'reac' => leer("$dir/reacciones.php")]);
 
 // una orden sobre una cartera: la propia o la común. Se aplica en el tick que fija el servidor, igual en todos los navegadores
 case 'evento':
@@ -336,6 +336,18 @@ case 'psol':
         return true;
     });
     $r ? salir(200, ['ok' => 1]) : salir(409, ['error' => 'datos']);
+
+// reacciones al teletipo: cada noticia tiene una clave (la calcula el navegador) y cinco símbolos; pulsar otra vez quita la tuya
+case 'reaccion':
+    exige($post && (puede($sala, $uid, 'jugar') || puede($sala, $uid, 'operar')));
+    $k = $s($json['k'] ?? ''); $r = (int)($json['r'] ?? -1);
+    if (!preg_match('/^[a-z0-9]{1,12}$/', $k) || $r < 0 || $r > 4) salir(400, ['error' => 'datos']);
+    editar("$dir/reacciones.php", function (array &$d) use ($k, $r, $uid) {
+        $l = $d[$k][$r] ?? [];
+        $d[$k][$r] = in_array($uid, $l, true) ? array_values(array_diff($l, [$uid])) : [...$l, $uid];
+        if (count($d) > 300) $d = array_slice($d, -300, null, true);
+    });
+    salir(200, ['ok' => 1]);
 
 // ---------- perfiles: los de la gente de esta partida (solo lectura) y el mío ----------
 case 'perfiles':
