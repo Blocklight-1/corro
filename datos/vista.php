@@ -61,6 +61,7 @@ h2.sep{margin-top:26px}
 .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:36px;align-items:start}
 .der{position:sticky;top:16px}#pvMsg{margin:8px 0 0;min-height:1.4em}
 @media (max-width:860px){.dos{grid-template-columns:1fr}.der{position:static}}
+@media (max-width:600px){body{padding:10px}main{padding:22px 16px}}
 h2 .cuenta{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--baja);color:var(--pizarra);font-size:15px;line-height:22px;text-align:center;vertical-align:2px}
 h3{font:600 17px "Barlow Condensed",sans-serif;color:var(--gris);margin:14px 0 2px}
 .amigo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0;border-top:1px solid var(--raya)}
