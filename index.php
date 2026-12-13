@@ -30,6 +30,7 @@ $T = $en ? [
     'bPedir' => 'Send request', 'okPedida' => 'Request sent.', 'okAmigo' => 'Done.', 'okAnadido' => 'Your friend is now in the game.',
     'noNick' => 'Nobody has that nick.', 'sinAmigos' => 'No friends yet. Add them here by nick, or from the player list inside a game.',
     'lleno' => 'That person has too many pending requests.', 'yaEsta' => 'Your friend is already in that game.',
+    'tuNick' => 'That nick is yours.', 'yaAmigos' => 'You are already friends.', 'amigoMal' => 'That couldn’t be done. Reload the page and try again.',
     'mis' => 'My games', 'pMis' => 'Choose a game to play.', 'ninguna' => 'You aren’t in any game yet. Ask an admin to add you, or join with a game code.',
     'unirse' => 'Join with a code', 'codigo' => 'Game code', 'bUnirse' => 'Join', 'crear' => 'Create a game', 'pCrear' => 'You will be the game’s admin.',
     'partida' => 'Game name', 'tema' => 'Theme', 'desc' => 'Description (optional)', 'descPh' => 'e.g. Only banks, long term', 'bCrear' => 'Create game', 'admin' => 'admin',
@@ -57,6 +58,7 @@ $T = $en ? [
     'bPedir' => 'Enviar solicitud', 'okPedida' => 'Solicitud enviada.', 'okAmigo' => 'Hecho.', 'okAnadido' => 'Tu amigo ya está en la partida.',
     'noNick' => 'No hay nadie con ese nick.', 'sinAmigos' => 'Todavía no tienes amigos. Añádelos aquí por su nick o desde la lista de jugadores de una partida.',
     'lleno' => 'Esa persona tiene demasiadas solicitudes pendientes.', 'yaEsta' => 'Tu amigo ya está en esa partida.',
+    'tuNick' => 'Ese nick es el tuyo.', 'yaAmigos' => 'Ya sois amigos.', 'amigoMal' => 'No se ha podido hacer. Recarga la página y prueba otra vez.',
     'mis' => 'Mis partidas', 'pMis' => 'Elige una partida para jugar.', 'ninguna' => 'Todavía no estás en ninguna partida. Pide a su admin que te añada o únete con el código de una partida.',
     'unirse' => 'Unirse con un código', 'codigo' => 'Código de la partida', 'bUnirse' => 'Unirse', 'crear' => 'Crear una partida', 'pCrear' => 'Serás su admin.',
     'partida' => 'Nombre de la partida', 'tema' => 'Temática', 'desc' => 'Descripción (opcional)', 'descPh' => 'Por ejemplo: solo bancos, a largo plazo', 'bCrear' => 'Crear partida', 'admin' => 'admin',
@@ -145,9 +147,10 @@ if (!$yo && in_array($accion, ['entrar', 'registro'], true)) {
     // amigos: por su nick o con un botón (aceptar, rechazar, quitar)
     $otro = $accion === 'amigoNick' ? id_nick($campo('nick')) : $campo('otro');
     $op = $accion === 'amigoNick' ? 'pedir' : $campo('op');
-    $r = $otro === null ? 'noNick' : amistad($yo[1], (string)$otro, $op);
-    if ($r === '' || $r === 'ya') $ok = $op === 'pedir' && !in_array((string)$otro, amigos_de($yo[1])['a'], true) ? 'okPedida' : 'okAmigo';
-    else $error = $r === 'lleno' ? 'lleno' : 'noNick';
+    $r = $otro === null ? 'noNick' : ($otro === $yo[1] ? 'tuNick' : amistad($yo[1], (string)$otro, $op));
+    if ($r === 'ya') $ok = 'yaAmigos';
+    elseif ($r === '') $ok = $op === 'pedir' && !in_array((string)$otro, amigos_de($yo[1])['a'], true) ? 'okPedida' : 'okAmigo';
+    else $error = in_array($r, ['noNick', 'tuNick', 'lleno'], true) ? $r : 'amigoMal';
 } elseif ($yo && $accion === 'amigoSala') {
     // añadir a un amigo a una partida que gestiono, con permiso para jugar y operar
     $otro = $campo('otro'); $sid = $campo('sala');
@@ -160,7 +163,7 @@ if (!$yo && in_array($accion, ['entrar', 'registro'], true)) {
             return true;
         });
         if ($nuevo) { registrar($sid, $s, nick($yo[2]), 'alta', nick($c)); $ok = 'okAnadido'; } else $error = 'yaEsta';
-    }
+    } else $error = 'amigoMal';
 } elseif ($yo && $accion === 'elegir') {
     $sid = $campo('sala');
     if (isset(salas_de($yo[1])[$sid])) $entrar($sid, $yo[1], $yo[2]['ver']);
