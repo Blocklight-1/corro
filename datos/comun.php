@@ -5,6 +5,9 @@
 //
 // datos/cuentas.php                cuentas: usuario para entrar (no cambia), nick que ven los demás, contraseña cifrada, si crea partidas, si está bloqueada
 // datos/amigos.php                 amistades (mutuas) y solicitudes pendientes de cada cuenta
+// datos/privado/claves.php        llave pública de cada cuenta y su llave privada cifrada con la clave del chat (el servidor no puede abrirla)
+// datos/privado/indice.php        conversaciones privadas de cada cuenta: último mensaje, estado de la solicitud y quién la abrió
+// datos/privado/<a>-<b>.php       mensajes privados entre dos cuentas, cifrados en el navegador
 // datos/invitaciones.php           códigos de un solo uso para registrarse (los crea el Dev)
 // datos/salas/indice.php           nombre de partida en minúsculas -> id
 // datos/salas/<id>/sala.php        nombre, temática, código de unión, personas (cuenta -> permisos y veto)
@@ -204,6 +207,10 @@ function amistad(string $uid, string $otro, string $op): string
         return '';
     });
 }
+// ---------- chat privado: los mensajes llegan ya cifrados; aquí solo se guardan y se controla quién puede escribir a quién ----------
+const DIR_PRIVADO = DIR_DATOS . '/privado';
+function conv_archivo(string $a, string $b): string { $x = [$a, $b]; sort($x); return DIR_PRIVADO . '/' . implode('-', $x) . '.php'; }
+
 // ¿tiene esta cuenta alguna partida abierta ahora? Devuelve los ids de esas salas
 function conectado_en(string $uid): array
 {

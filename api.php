@@ -8,6 +8,7 @@
 //   GET  ?a=diario | ?a=mensajes | ?a=personas | ?a=copias
 //   POST ?a=mensaje | ?a=persona | ?a=permisos | ?a=vetar | ?a=clave | ?a=restaurar   (cuerpo JSON)
 //   GET  ?a=votos | ?a=registro | ?a=union    POST ?a=ajustes | ?a=nota | ?a=proponer | ?a=votar | ?a=cumplida | ?a=union | ?a=amigo
+//   chat privado: GET ?a=pclave | ?a=pconv | ?a=pmsgs&con=ID&desde=N    POST ?a=pclave | ?a=penviar | ?a=psol
 declare(strict_types=1);
 require __DIR__ . '/datos/comun.php';
 
@@ -179,7 +180,7 @@ case 'pulso':
         $conectados[] = ['id' => (string)$k, 'n' => nombre_de($sala, (string)$k), 'vel' => $x['vel'] ?? 0];
     salir(200, ['partida' => $part, 'ahora' => ms(), 'conectados' => $conectados, 'msg' => $msgs ? end($msgs)['id'] : 0, 'yo' => yo_publico($sala, $uid),
                 'aj' => $aj, 'gente' => gente($sala), 'votos' => $pend, 'votosOk' => $aprobadas, 'men' => $men, 'notas' => $aj['notas'] ? leer("$dir/notas.php") : [],
-                'amigos' => amigos_de($uid)]);
+                'amigos' => amigos_de($uid), 'priv' => leer(DIR_PRIVADO . '/indice.php')[$uid] ?? []]);
 
 // una orden sobre una cartera: la propia o la común. Se aplica en el tick que fija el servidor, igual en todos los navegadores
 case 'evento':
@@ -241,6 +242,73 @@ case 'mensaje':
         return 0;
     });
     $espera ? salir(429, ['error' => 'lento', 'espera' => $espera]) : salir(200, ['ok' => 1]);
+
+// ---------- chat privado ----------
+// llaves: la pública en claro y la privada cifrada en el navegador con la clave del chat, que nunca llega aquí
+case 'pclave':
+    if (!$post) salir(200, ['mia' => leer(DIR_PRIVADO . '/claves.php')[$uid] ?? null]);
+    $k = [];
+    foreach (['pub' => 300, 'priv' => 400, 'sal' => 40, 'iv' => 40] as $c => $max) {
+        $v = $s($json[$c] ?? '');
+        if ($v === '' || strlen($v) > $max || !preg_match('/^[A-Za-z0-9+\/=_-]+$/', $v)) salir(400, ['error' => 'datos']);
+        $k[$c] = $v;
+    }
+    @mkdir(DIR_PRIVADO, 0755, true);
+    editar(DIR_PRIVADO . '/claves.php', function (array &$d) use ($uid, $k) { $d[$uid] = $k; });
+    salir(200, ['ok' => 1]);
+
+// mis conversaciones y con quién puedo empezar una (amigos y gente de esta partida), con su llave pública
+case 'pconv':
+    $cl = leer(DIR_PRIVADO . '/claves.php'); $cs = cuentas();
+    $ids = array_unique([...amigos_de($uid)['a'], ...array_map('strval', array_keys($sala['personas'])), ...array_map('strval', array_keys(leer(DIR_PRIVADO . '/indice.php')[$uid] ?? []))]);
+    $l = [];
+    foreach ($ids as $id) if ($id !== $uid && isset($cs[$id])) $l[] = ['id' => $id, 'n' => nick($cs[$id]), 'pub' => $cl[$id]['pub'] ?? null];
+    salir(200, ['gente' => $l, 'conv' => leer(DIR_PRIVADO . '/indice.php')[$uid] ?? []]);
+
+case 'pmsgs':
+    $otro = $s($_GET['con'] ?? '');
+    if (!isset((leer(DIR_PRIVADO . '/indice.php')[$uid] ?? [])[$otro])) salir(200, []);
+    $desde = (int)($_GET['desde'] ?? 0);
+    salir(200, array_values(array_slice(array_filter(leer(conv_archivo($uid, $otro)), fn($m) => $m['id'] > $desde), -200)));
+
+// enviar: entre amigos, directo; si no, el primer mensaje es una solicitud y hasta que la acepten no se puede escribir más
+case 'penviar':
+    exige($post);
+    $otro = $s($json['a'] ?? ''); $c = $s($json['c'] ?? '');
+    if ($otro === $uid || !isset(cuentas()[$otro]) || $c === '' || strlen($c) > 6000 || !preg_match('/^[A-Za-z0-9+\/=]+$/', $c)) salir(400, ['error' => 'datos']);
+    if (!isset(leer(DIR_PRIVADO . '/claves.php')[$otro])) salir(409, ['error' => 'sinClave']);
+    $amigos = in_array($otro, amigos_de($uid)['a'], true);
+    @mkdir(DIR_PRIVADO, 0755, true);
+    $r = editar(DIR_PRIVADO . '/indice.php', function (array &$ix) use ($uid, $otro, $c, $amigos) {
+        $e = $ix[$uid][$otro] ?? null;
+        if (!$e) $st = $amigos ? 'ok' : 'pend';
+        elseif ($amigos || $e['st'] === 'ok') $st = 'ok';
+        elseif ($e['st'] === 'pend') { if ($e['i'] === $uid) return 'espera'; $st = 'ok'; }      // contestar una solicitud es aceptarla
+        else { if ($e['por'] !== $uid) return 'rechazada'; $st = 'ok'; }                       // quien rechazó puede reabrirla escribiendo
+        $id = editar(conv_archivo($uid, $otro), function (array &$m) use ($uid, $c) {
+            $id = ($m ? end($m)['id'] : 0) + 1;
+            $m[] = ['id' => $id, 'de' => $uid, 't' => time(), 'c' => $c];
+            if (count($m) > 500) array_splice($m, 0, count($m) - 500);
+            return $id;
+        });
+        $i = $e['i'] ?? $uid;
+        $ix[$uid][$otro] = $ix[$otro][$uid] = ['u' => $id, 'st' => $st, 'i' => $i, 't' => time()];
+        return '';
+    });
+    $r === '' ? salir(200, ['ok' => 1]) : salir(409, ['error' => $r]);
+
+case 'psol':
+    exige($post);
+    $otro = $s($json['a'] ?? ''); $op = $s($json['op'] ?? '');
+    if (!in_array($op, ['aceptar', 'rechazar'], true)) salir(400, ['error' => 'datos']);
+    $r = editar(DIR_PRIVADO . '/indice.php', function (array &$ix) use ($uid, $otro, $op) {
+        $e = $ix[$uid][$otro] ?? null;
+        if (!$e || $e['st'] !== 'pend' || $e['i'] === $uid) return false;
+        $n = $op === 'aceptar' ? ['st' => 'ok'] : ['st' => 'no', 'por' => $uid];
+        $ix[$uid][$otro] = $n + $e; $ix[$otro][$uid] = $n + $e;
+        return true;
+    });
+    $r ? salir(200, ['ok' => 1]) : salir(409, ['error' => 'datos']);
 
 // amigos: pedir, aceptar, rechazar o quitar. Solo se pide amistad a alguien de esta partida
 case 'amigo':

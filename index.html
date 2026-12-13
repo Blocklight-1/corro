@@ -233,7 +233,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 #hist .mu2{font-size:12px;margin:6px 0 0}
 /* ---------- sala (partida compartida) ---------- */
 #srvBar b{font:600 17px var(--cond);color:var(--tiza)}
-.badge.vo{background:var(--sube)}.badge.men{background:var(--baja)}
+.badge.vo{background:var(--sube)}.badge.pv{background:var(--gris)}.badge.men{background:var(--baja)}
 #sala mark.men{background:#EFE3BF;color:inherit;padding:0 2px;border-radius:2px}#sala mark.men.yo{background:#F2C9BC;font-weight:600}
 #sala .aj{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E0DCCE;font-size:14px;cursor:pointer}
 #sala .aj input{margin-top:3px}#sala .aj .mu{font-size:13px}
@@ -288,6 +288,22 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
 .jg .tag{font:600 13px var(--cond);color:var(--laton);margin-left:6px}
 #sala .jg{border-color:#E0DCCE}#sala .jg .est,#sala .jg .enviada{color:#5E7168}#sala .jg .est.on{color:#2B7A4B}#sala .jg .tag{color:#8A6A1E}
 #sala .jg button{background:#fff;color:var(--pizarra);border-color:#B9B5A6}
+/* chat privado (Sala > Mi cuenta) */
+#sala .cuGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:start}
+.pvMain{display:grid;grid-template-columns:160px minmax(0,1fr);border:1px solid #CFCABA;border-radius:4px;height:380px;overflow:hidden;margin-top:8px}
+.pvList{border-right:1px solid #CFCABA;overflow:auto;background:#E2DECF}
+#sala .pvItem{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #CFCABA;border-radius:0;background:transparent;color:var(--pizarra);padding:8px 10px;font-size:14px}
+#sala .pvItem.on{background:#F3F0E5}#sala .pvItem small{display:block;color:#5E7168;font-size:12px}
+.pvItem .badge{float:right}
+.pvChat{display:flex;flex-direction:column;min-width:0}
+.pvHead{padding:8px 10px;border-bottom:1px solid #CFCABA;font:600 17px var(--cond)}
+.pvMsgs{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px;background:#F3F0E5}
+.pvB{max-width:80%;padding:6px 10px 4px;border-radius:8px;background:#fff;border:1px solid #E0DCCE;font-size:14px;overflow-wrap:anywhere;align-self:flex-start;white-space:pre-wrap}
+.pvB.yo{align-self:flex-end;background:#EADFB8;border-color:#D8C68C}
+.pvB time{display:block;font-size:11px;color:#5E7168;text-align:right;margin-top:2px}
+#sala .pvChat form{margin:0;padding:8px;border-top:1px solid #CFCABA}
+.pvSol{padding:8px 10px;font-size:13px;border-bottom:1px solid #CFCABA;background:#F6EFD6}
+@media (max-width:760px){#sala .cuGrid{grid-template-columns:1fr}.pvMain{grid-template-columns:1fr;height:auto}.pvList{max-height:130px;border-right:0;border-bottom:1px solid #CFCABA}.pvMsgs{height:300px;flex:none}}
 /* crédito */
 #pie{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;padding:3px 22px;font-size:12px;color:var(--gris);background:var(--pizarra);border-top:1px solid var(--raya)}
 #pie button{background:none;border:0;padding:0;font-size:12px;color:var(--gris);text-decoration:underline;text-underline-offset:2px}
@@ -663,7 +679,16 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  masBtn:'Más',misBtn:'Mis partidas',jugBtn:a=>`Jugadores ${a.c}/${a.n}`,jugAria:a=>`${a.c} de ${a.n} jugadores conectados`,jugTu:'tú',
  jugCon:a=>`Conectado, vota ${a}`,jugDes:'Sin conexión',amAdd:'Añadir amigo',amSent:'Solicitud enviada',amAcc:'Aceptar amistad',amTag:'amigo',
  amNote:'Tus amigos salen primero. En «Mis partidas» ves si están conectados y puedes añadirlos a las partidas que gestionas.',
- hecho:'Hecho por Blocklight',verMail:'Ver email',actVel:a=>`${a.n} vota ${a.v}`,actIn:a=>`${a} entra en la partida`,actOut:a=>`${a} sale de la partida`,
+ hecho:'Hecho por Blocklight',verMail:'Ver email',
+ pvT:'Mensajes privados',pvNota:'Se cifran en tu navegador con tu clave del chat: ni el servidor ni el Dev pueden leerlos.',
+ pvCrear:'Crea tu clave del chat (mínimo 8 caracteres). No es tu contraseña y nunca sale del navegador. Si la olvidas, pierdes los mensajes.',
+ pvClave:'Clave del chat',pvClave2:'Repite la clave',pvBtnCrear:'Crear clave',pvAbrir:'Escribe tu clave del chat para leer tus mensajes.',pvBtnAbrir:'Abrir',
+ pvRecordar:'Recordar en este navegador',pvOlvido:'He olvidado la clave',pvOlvidoConf:'Se crearán llaves nuevas y no podrás leer los mensajes anteriores. ¿Seguir?',
+ pvMal:'La clave no es correcta.',pvCorta:'La clave debe tener al menos 8 caracteres.',pvDistintas:'Las dos claves no coinciden.',pvNueva:'Escribir a',pvSinClave:'sin chat privado',
+ pvVacio:'Aún no tienes conversaciones.',pvElige:'Elige una conversación o escribe a alguien.',pvQuiere:'quiere escribirte',pvEspera:'esperando respuesta',pvRechazada:'rechazada',
+ pvAceptar:'Aceptar',pvRechazar:'Rechazar',pvEsperaNota:'Le has enviado una solicitud. Podrás seguir escribiendo cuando la acepte.',pvRechNota:'Ha rechazado tu solicitud.',
+ pvSolNota:'No sois amigos: tu primer mensaje le llega como solicitud.',pvIlegible:'No se puede leer: una de las dos cuentas cambió de llaves.',pvPh:'Escribe un mensaje',
+ pvErrSinClave:'Esa persona aún no ha creado su clave del chat.',pvOlvidar:'Cerrar en este navegador',ntPv:a=>`Mensaje privado de ${a}`,pvUnread:a=>`${a} mensajes privados sin leer`,actVel:a=>`${a.n} vota ${a.v}`,actIn:a=>`${a} entra en la partida`,actOut:a=>`${a} sale de la partida`,
  ntT:'Avisos del navegador',ntP:'Con la pestaña en segundo plano, te avisa cuando te mencionan, cuando aprueban una propuesta tuya y cuando alguien cambia su voto de velocidad mientras estás en pausa.',
  ntOn:'Activar avisos',ntOff:'Desactivar avisos',ntActivo:'Avisos activados en este navegador.',ntApagado:'Avisos desactivados.',
  ntNo:'El navegador ha bloqueado los avisos. Si los quieres, permítelos en la configuración del sitio.',ntSin:'Este navegador no admite avisos.',ntAdm:'El admin ha desactivado los avisos del sistema en esta partida.',
@@ -850,7 +875,16 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  masBtn:'More',misBtn:'My games',jugBtn:a=>`Players ${a.c}/${a.n}`,jugAria:a=>`${a.c} of ${a.n} players online`,jugTu:'you',
  jugCon:a=>`Online, votes ${a}`,jugDes:'Offline',amAdd:'Add friend',amSent:'Request sent',amAcc:'Accept friend',amTag:'friend',
  amNote:'Your friends come first. In “My games” you can see whether they are online and add them to games you manage.',
- hecho:'Made by Blocklight',verMail:'Show email',actVel:a=>`${a.n} votes ${a.v}`,actIn:a=>`${a} joins the game`,actOut:a=>`${a} leaves the game`,
+ hecho:'Made by Blocklight',verMail:'Show email',
+ pvT:'Private messages',pvNota:'They are encrypted in your browser with your chat key: neither the server nor the Dev can read them.',
+ pvCrear:'Create your chat key (at least 8 characters). It is not your password and never leaves the browser. If you forget it, you lose your messages.',
+ pvClave:'Chat key',pvClave2:'Repeat the key',pvBtnCrear:'Create key',pvAbrir:'Enter your chat key to read your messages.',pvBtnAbrir:'Open',
+ pvRecordar:'Remember on this browser',pvOlvido:'I forgot my key',pvOlvidoConf:'New keys will be created and you won’t be able to read earlier messages. Continue?',
+ pvMal:'The key is not correct.',pvCorta:'The key must be at least 8 characters.',pvDistintas:'The keys don’t match.',pvNueva:'Write to',pvSinClave:'no private chat',
+ pvVacio:'No conversations yet.',pvElige:'Pick a conversation or write to someone.',pvQuiere:'wants to write to you',pvEspera:'waiting for an answer',pvRechazada:'declined',
+ pvAceptar:'Accept',pvRechazar:'Decline',pvEsperaNota:'You sent a request. You can keep writing once they accept it.',pvRechNota:'They declined your request.',
+ pvSolNota:'You are not friends: your first message reaches them as a request.',pvIlegible:'Can’t be read: one of the two accounts changed its keys.',pvPh:'Write a message',
+ pvErrSinClave:'That person hasn’t created their chat key yet.',pvOlvidar:'Lock on this browser',ntPv:a=>`Private message from ${a}`,pvUnread:a=>`${a} unread private messages`,actVel:a=>`${a.n} votes ${a.v}`,actIn:a=>`${a} joins the game`,actOut:a=>`${a} leaves the game`,
  ntT:'Browser notifications',ntP:'With the tab in the background, you are notified when someone mentions you, when a proposal of yours is approved and when someone changes their speed vote while you are paused.',
  ntOn:'Turn on notifications',ntOff:'Turn off notifications',ntActivo:'Notifications are on in this browser.',ntApagado:'Notifications are off.',
  ntNo:'The browser has blocked notifications. If you want them, allow them in the site settings.',ntSin:'This browser doesn’t support notifications.',ntAdm:'The admin has turned off system notifications in this game.',
@@ -1897,7 +1931,7 @@ async function srvPulse(){
     if(repinta){noteHtml='';render(true)}
     if(VOTOS_OK>okAntes){say('up','voAprobada');notify(t('voAprobada'),'voto')}
     if(MENC>menAntes&&AJ('menciones'))notify(t('ntMen',SALA.nombre),'men');
-    presence(o.conectados);AMIGOS=o.amigos||AMIGOS;
+    presence(o.conectados);AMIGOS=o.amigos||AMIGOS;privPulse(o.priv||{});
     // tu cartera se crea la primera vez que entras con permiso para jugar u operar
     if(!altaPedida&&!hasAcc(ME.id)&&!LOGQ.some(e=>e.a==='alta'&&e.u===ME.id)&&(can('jugar')||can('operar'))){altaPedida=true;sendEv('alta',{},ME.id)}
   }catch(_){if(!srvWarned){srvWarned=true;say('wa','srvOff')}}
@@ -1913,7 +1947,8 @@ function renderSrvBar(){
   const unread=Math.max(0,lastMsg-seenMsg()), vo=VOTOS+VOTOS_OK;
   $('bSala').hidden=false;$('bSala').innerHTML=esc(t('salaBtn'))+(unread?` <span class="badge" aria-label="${esc(t('unread',unread))}">${unread}</span>`:'')+
     (MENC&&AJ('menciones')?` <span class="badge men" aria-label="${esc(t('menAria',MENC))}">@${MENC}</span>`:'')+
-    (vo&&AJ('votos')?` <span class="badge vo" aria-label="${esc(t('voAria',vo))}">✓${vo}</span>`:'');
+    (vo&&AJ('votos')?` <span class="badge vo" aria-label="${esc(t('voAria',vo))}">✓${vo}</span>`:'')+
+    (pvUnread()?` <span class="badge pv" aria-label="${esc(t('pvUnread',pvUnread()))}">${pvUnread()}</span>`:'');
   tabTitle();
 }
 
@@ -2003,6 +2038,103 @@ document.addEventListener('click',async e=>{
   jugCache='';renderJug();if(!$('sala').hidden&&salaTab==='jug')renderSala(true);
 });
 $('jug').addEventListener('toggle',()=>{jugCache='';renderJug()});
+
+// chat privado: llaves ECDH P-256 por cuenta; la privada viaja cifrada con una llave sacada de la clave del chat (PBKDF2),
+// así que el servidor guarda la cuenta de cada uno sin poder leer nada. Cada mensaje es iv (12 bytes) + AES-GCM, en base64
+const PV={mia:undefined,priv:null,gente:[],conv:{},con:null,msgs:{},keys:{},pubs:{}};
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))), unb64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+const SUB=crypto.subtle, TE=new TextEncoder(), TD=new TextDecoder();
+const kek=async(pass,sal)=>SUB.deriveKey({name:'PBKDF2',salt:sal,iterations:250000,hash:'SHA-256'},
+  await SUB.importKey('raw',TE.encode(pass),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const impPriv=pk=>SUB.importKey('pkcs8',pk,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
+// la llave abierta puede quedarse en este navegador (IndexedDB, sin poder exportarla)
+function idb(modo,fn){return new Promise((ok,ko)=>{const r=indexedDB.open('corro',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');
+  r.onerror=()=>ko(r.error);r.onsuccess=()=>{const tx=r.result.transaction('k',modo),q=fn(tx.objectStore('k'));tx.oncomplete=()=>ok(q.result);tx.onerror=()=>ko(tx.error)}})}
+const pvRead=o=>{try{return +localStorage.getItem('corro.pv.'+ME.id+'.'+o)||0}catch(_){return 0}};
+const pvSeen=(o,n)=>{try{localStorage.setItem('corro.pv.'+ME.id+'.'+o,n)}catch(_){}};
+const pvUnread=()=>SRV&&ME?Object.entries(PV.conv).reduce((n,[o,c])=>n+Math.max(0,c.u-pvRead(o)),0):0;
+const pvName=o=>PV.gente.find(g=>g.id===o)?.n||GENTE.find(g=>g.id===o)?.n||'?';
+function privPulse(c){
+  const antes=PV.conv;PV.conv=c;if(JSON.stringify(antes)===JSON.stringify(c))return;
+  for(const [o,x] of Object.entries(c))if(x.u>(antes[o]?.u||0)&&x.u>pvRead(o))notify(t('ntPv',pvName(o)),'pv'+o);
+  if(!$('sala').hidden&&salaTab==='cuenta'&&$('pv'))renderPriv(true);
+}
+async function convKey(o){
+  if(PV.keys[o])return PV.keys[o];const g=PV.gente.find(x=>x.id===o);if(!g?.pub)return null;
+  const pub=await SUB.importKey('raw',unb64(g.pub),{name:'ECDH',namedCurve:'P-256'},false,[]);
+  return PV.keys[o]=await SUB.deriveKey({name:'ECDH',public:pub},PV.priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function pvDec(o,m){try{const b=unb64(m.c);return TD.decode(await SUB.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await convKey(o),b.slice(12)))}catch(_){return null}}
+async function pvLoad(){
+  const [k,g]=await Promise.all([srvGet('pclave'),srvGet('pconv')]);PV.mia=k.mia;PV.gente=g.gente;PV.conv=g.conv;
+  if(PV.mia&&!PV.priv)try{const x=await idb('readonly',st=>st.get(ME.id));if(x&&x.pub===PV.mia.pub)PV.priv=x.k}catch(_){}
+}
+async function renderPriv(soloDatos){
+  const el=$('pv');if(!el)return;
+  try{if(PV.mia===undefined||soloDatos)await pvLoad()}catch(_){el.innerHTML=`<p class="dn">${t('errGen')}</p>`;return}
+  if(!$('pv'))return;
+  let h=`<h4>${t('pvT')}</h4><p class="mu2">${t('pvNota')}</p>`;
+  if(!PV.mia){
+    el.innerHTML=h+`<p class="mu2">${t('pvCrear')}</p><form id="pvF" class="fila2">${ojo('pvA',t('pvClave'),'new-password')}${ojo('pvB',t('pvClave2'),'new-password')}<button class="prim">${t('pvBtnCrear')}</button></form>`;
+    $('pvF').onsubmit=async e=>{e.preventDefault();const a=$('pvA').value;
+      if(a.length<8)return salaSay('dn','pvCorta');if(a!==$('pvB').value)return salaSay('dn','pvDistintas');await pvNuevas(a,true)};
+    return;
+  }
+  if(!PV.priv){
+    el.innerHTML=h+`<p class="mu2">${t('pvAbrir')}</p><form id="pvF" class="fila2">${ojo('pvA',t('pvClave'),'current-password')}<button class="prim">${t('pvBtnAbrir')}</button>`+
+      `<label class="chk2"><input type="checkbox" id="pvR" checked> ${t('pvRecordar')}</label></form><p><button class="txt" id="pvOlv">${t('pvOlvido')}</button></p>`;
+    $('pvF').onsubmit=async e=>{e.preventDefault();
+      try{const k=await kek($('pvA').value,unb64(PV.mia.sal)),pk=await SUB.decrypt({name:'AES-GCM',iv:unb64(PV.mia.iv)},k,unb64(PV.mia.priv));
+        PV.priv=await impPriv(pk);if($('pvR').checked)await idb('readwrite',st=>st.put({k:PV.priv,pub:PV.mia.pub},ME.id)).catch(()=>{});salaSay();renderPriv()}
+      catch(_){salaSay('dn','pvMal')}};
+    $('pvOlv').onclick=()=>{if(confirm(t('pvOlvidoConf'))){PV.mia=null;renderPriv()}};
+    return;
+  }
+  const L=Object.entries(PV.conv).sort((a,b)=>b[1].t-a[1].t),con=PV.con,c=PV.conv[con];
+  if(c&&!document.hidden)pvSeen(con,c.u);                         // la conversación abierta queda leída
+  const est=x=>x.st==='pend'?(x.i===ME.id?t('pvEspera'):t('pvQuiere')):x.st==='no'?t('pvRechazada'):'';
+  h+=`<div class="fila2"><select id="pvNew" aria-label="${esc(t('pvNueva'))}"><option value="">${t('pvNueva')}…</option>`+
+    PV.gente.filter(g=>!PV.conv[g.id]).map(g=>`<option value="${esc(g.id)}"${g.pub?'':' disabled'}>${esc(g.n)}${g.pub?'':' ('+t('pvSinClave')+')'}</option>`).join('')+
+    `</select><button class="txt" id="pvLock">${t('pvOlvidar')}</button></div>`+
+    `<div class="pvMain"><div class="pvList">${L.length?L.map(([o,x])=>{const u=Math.max(0,x.u-pvRead(o));
+      return `<button class="pvItem${o===con?' on':''}" data-pv="${esc(o)}">${u?`<span class="badge">${u}</span>`:''}${esc(pvName(o))}${est(x)?`<small>${est(x)}</small>`:''}</button>`}).join(''):`<p class="mu2" style="padding:8px">${t('pvVacio')}</p>`}</div>`+
+    `<div class="pvChat">`;
+  if(!con)h+=`<div class="pvMsgs"><p class="mu2">${t('pvElige')}</p></div>`;
+  else{
+    const M=PV.msgs[con]||=[],desde=M.length?M[M.length-1].id:0;
+    if(c&&c.u>desde)try{for(const m of await srvGet(`pmsgs&con=${encodeURIComponent(con)}&desde=${desde}`))M.push({...m,x:await pvDec(con,m)})}catch(_){}
+    if(!$('pv'))return;
+    const fin=c?.st==='pend'&&c.i===ME.id?'pvEsperaNota':c?.st==='no'&&c.por!==ME.id?'pvRechNota':'';
+    h+=`<div class="pvHead">${esc(pvName(con))}</div>`+
+      (c?.st==='pend'&&c.i!==ME.id?`<div class="pvSol">${t('pvQuiere')}. <button class="txt" data-ps="aceptar">${t('pvAceptar')}</button><button class="txt" data-ps="rechazar">${t('pvRechazar')}</button></div>`:'')+
+      `<div class="pvMsgs" id="pvMsgs">${M.map(m=>`<div class="pvB${m.de===ME.id?' yo':''}">${m.x===null?`<i>${t('pvIlegible')}</i>`:esc(m.x)}<time>${when(m.t)}</time></div>`).join('')}`+
+      (!c&&!AMIGOS.a.includes(con)?`<p class="mu2">${t('pvSolNota')}</p>`:'')+`</div>`+
+      (fin?`<p class="mu2" style="padding:8px">${t(fin)}</p>`:`<form id="pvSend" class="fila2"><input id="pvTxt" maxlength="1000" autocomplete="off" aria-label="${esc(t('pvPh'))}" placeholder="${esc(t('pvPh'))}"><button class="prim">${t('msgSend')}</button></form>`);
+  }
+  const foco=document.activeElement?.id==='pvTxt',txt=$('pvTxt')?.value||'';
+  el.innerHTML=h+`</div></div>`;renderSrvBar();
+  if($('pvMsgs'))$('pvMsgs').scrollTop=1e9;
+  if($('pvTxt')){$('pvTxt').value=txt;if(foco)$('pvTxt').focus()}
+  el.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{PV.con=b.dataset.pv;renderPriv()});
+  $('pvNew').onchange=e=>{if(e.target.value){PV.con=e.target.value;renderPriv()}};
+  $('pvLock').onclick=async()=>{PV.priv=null;PV.keys={};PV.msgs={};await idb('readwrite',st=>st.delete(ME.id)).catch(()=>{});renderPriv()};
+  el.querySelectorAll('[data-ps]').forEach(b=>b.onclick=async()=>{const r=await srvPost('psol',{a:con,op:b.dataset.ps});r.ok?renderPriv(true):errSay(r)});
+  if($('pvSend'))$('pvSend').onsubmit=async e=>{e.preventDefault();const x=$('pvTxt').value.trim();if(!x)return;
+    try{const k=await convKey(con);if(!k)return salaSay('dn','pvErrSinClave');
+      const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await SUB.encrypt({name:'AES-GCM',iv},k,TE.encode(x))),b=new Uint8Array(12+ct.length);b.set(iv);b.set(ct,12);
+      const r=await srvPost('penviar',{a:con,c:b64(b)});
+      if(r.ok){$('pvTxt').value='';salaSay();renderPriv(true)}else salaSay('dn',r.error==='sinClave'?'pvErrSinClave':r.error==='espera'?'pvEsperaNota':r.error==='rechazada'?'pvRechNota':'errGen')}
+    catch(_){salaSay('dn','errGen')}};
+}
+// llaves nuevas: la privada se cifra aquí con la clave del chat antes de enviarla
+async function pvNuevas(pass,recordar){
+  try{const par=await SUB.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']),sal=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const pk=await SUB.exportKey('pkcs8',par.privateKey),o={pub:b64(await SUB.exportKey('raw',par.publicKey)),priv:b64(await SUB.encrypt({name:'AES-GCM',iv},await kek(pass,sal),pk)),sal:b64(sal),iv:b64(iv)};
+    const r=await srvPost('pclave',o);if(!r.ok)return errSay(r);
+    PV.mia=o;PV.priv=await impPriv(pk);PV.keys={};PV.msgs={};
+    if(recordar)await idb('readwrite',st=>st.put({k:PV.priv,pub:o.pub},ME.id)).catch(()=>{});
+    salaSay();renderPriv(true)}catch(_){salaSay('dn','errGen')}
+}
 
 // ---- ventana «Sala»: mensajes, diario, resultados, personas, copias y cuenta ----
 const tabs=()=>[AJ('resumen')&&'nov','msg','jug',AJ('votos')&&'votos','diario','res',AJ('retos')&&'retos',can('gestionar')&&'pers',
@@ -2133,9 +2265,10 @@ async function renderSala(keepMsg){
         const r=await srvPost('restaurar',{copia:b.dataset.c});
         r.ok?location.reload():errSay(r)});
     }else{
-      B.innerHTML=`<h4>${t('cuT')}</h4><form id="cuForm" class="fila2">${ojo('cuA',t('cuActual'),'current-password')}${ojo('cuN',t('cuNueva'),'new-password')}<button class="prim">${t('cuBtn')}</button></form>`+
+      B.innerHTML=`<div class="cuGrid"><div><h4>${t('cuT')}</h4><form id="cuForm" class="fila2">${ojo('cuA',t('cuActual'),'current-password')}${ojo('cuN',t('cuNueva'),'new-password')}<button class="prim">${t('cuBtn')}</button></form>`+
         `<h4>${t('cuCambiar')}</h4><p class="mu2">${t('cuCambiarP')}</p><div class="fila2"><button id="cuOtra">${t('cuCambiar')}</button><button id="cuOut">${t('cuSalir')}</button></div>`+
-        `<h4>${t('ntT')}</h4><p class="mu2">${t('ntP')}</p>`+ntHtml();
+        `<h4>${t('ntT')}</h4><p class="mu2">${t('ntP')}</p>`+ntHtml()+`</div><div id="pv"></div></div>`;
+      renderPriv();
       if($('ntBtn'))$('ntBtn').onclick=ntClick;
       $('cuForm').onsubmit=async e=>{e.preventDefault();const r=await srvPost('clave',{actual:$('cuA').value,nueva:$('cuN').value});
         if(r.ok){$('cuA').value=$('cuN').value='';salaSay('up','cuOk')}else errSay(r)};
