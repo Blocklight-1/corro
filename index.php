@@ -3,6 +3,9 @@
 // Para crear una partida hace falta el código Dev (datos/config.php). Con sesión, sirve el juego (datos/juego.php).
 declare(strict_types=1);
 require __DIR__ . '/datos/comun.php';
+require __DIR__ . '/datos/vista.php';
+
+if (isset($_GET['dev'])) { require __DIR__ . '/datos/dev.php'; exit; }   // panel Dev
 
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: same-origin');
@@ -87,49 +90,9 @@ if (sesion()) {
     echo str_replace('</head>', "<script>window.CORRO_SRV=1</script>\n</head>", $html);
     exit;
 }
-$h = fn(string $s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-$val = fn(string $k) => $h($campo($k));
+$val = fn(string $k) => h($campo($k));
 $off = $error === 'conf' ? ' disabled' : '';
-?><!DOCTYPE html>
-<html lang="<?= $en ? 'en' : 'es' ?>">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Corro</title>
-<meta name="theme-color" content="#10261F">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2310261F'/%3E%3Cpath d='M22 10.5a8 8 0 1 0 0 11' fill='none' stroke='%23C8A24A' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-<style>
-@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
-@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format("woff2")}
-:root{--tapete:#10261F;--pizarra:#0A1A15;--hondo:#0D211B;--raya:#22433A;--tiza:#E9E6DA;--gris:#8FA79C;--laton:#C8A24A;--baja:#E8846F}
-*{box-sizing:border-box}
-html,body{min-height:100%}
-body{margin:0;background:var(--tapete);color:var(--tiza);font:15px/1.5 "Barlow","Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
-main{width:100%;max-width:380px;background:var(--pizarra);border:1px solid var(--raya);border-radius:6px;padding:30px 28px 26px}
-.marca{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-h1{font:600 34px/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;letter-spacing:.01em}
-h2{font:600 22px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 6px}
-p{margin:0 0 16px;color:var(--gris)}
-label{display:block;font-weight:500;margin:12px 0 5px}
-input,select,button{font:500 16px "Barlow","Segoe UI",sans-serif;width:100%;border-radius:3px;padding:9px 12px}
-input,select{color:var(--tiza);background:var(--hondo);border:1px solid var(--raya)}
-input:focus,select:focus{outline:none;border-color:var(--laton)}
-button{margin-top:18px;cursor:pointer;background:var(--laton);color:var(--pizarra);border:0;font-weight:600}
-button:hover{filter:brightness(1.08)}
-:focus-visible{outline:2px solid var(--laton);outline-offset:2px}
-.error{color:var(--baja);margin:12px 0 0}
-.cambio{display:block;text-align:center;margin-top:18px;color:var(--gris)}
-.cambio:hover{color:var(--tiza)}
-</style>
-</head>
-<body>
-<main>
-  <div class="marca">
-    <svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#10261F"/><path d="M22 10.5a8 8 0 1 0 0 11" fill="none" stroke="#C8A24A" stroke-width="4" stroke-linecap="round"/></svg>
-    <h1>Corro</h1>
-  </div>
+?><?php cabeza($en); ?>
 <?php if ($modo === 'entrar'): ?>
   <h2><?= $T['entrar'] ?></h2>
   <p><?= $T['pEntrar'] ?></p>
@@ -140,7 +103,7 @@ button:hover{filter:brightness(1.08)}
     <label for="usuario"><?= $T['usuario'] ?></label>
     <input id="usuario" name="usuario" required maxlength="24" autocomplete="username" value="<?= $val('usuario') ?>"<?= $off ?>>
     <label for="clave"><?= $T['clave'] ?></label>
-    <input id="clave" name="clave" type="password" required autocomplete="current-password"<?= $off ?>>
+    <?= campo_clave('clave', 'clave', 'required autocomplete="current-password"' . $off, $en) ?>
     <button type="submit"<?= $off ?>><?= $T['bEntrar'] ?></button>
     <?php if ($error): ?><p class="error" role="alert"><?= $T[$error] ?></p><?php endif ?>
   </form>
@@ -151,7 +114,7 @@ button:hover{filter:brightness(1.08)}
   <form method="post" action="./?crear">
     <input type="hidden" name="accion" value="crear">
     <label for="dev"><?= $T['dev'] ?></label>
-    <input id="dev" name="dev" required autocomplete="off" autofocus<?= $off ?>>
+    <?= campo_clave('dev', 'dev', 'required autocomplete="off" autofocus' . $off, $en) ?>
     <label for="partida"><?= $T['partida'] ?></label>
     <input id="partida" name="partida" required minlength="3" maxlength="40" autocomplete="off" value="<?= $val('partida') ?>"<?= $off ?>>
     <label for="tema"><?= $T['tema'] ?></label>
@@ -163,14 +126,12 @@ button:hover{filter:brightness(1.08)}
     <label for="usuario"><?= $T['usuario'] ?></label>
     <input id="usuario" name="usuario" required minlength="2" maxlength="24" autocomplete="username" value="<?= $val('usuario') ?>"<?= $off ?>>
     <label for="clave"><?= $T['clave'] ?></label>
-    <input id="clave" name="clave" type="password" required minlength="8" autocomplete="new-password"<?= $off ?>>
+    <?= campo_clave('clave', 'clave', 'required minlength="8" autocomplete="new-password"' . $off, $en) ?>
     <label for="clave2"><?= $T['clave2'] ?></label>
-    <input id="clave2" name="clave2" type="password" required minlength="8" autocomplete="new-password"<?= $off ?>>
+    <?= campo_clave('clave2', 'clave2', 'required minlength="8" autocomplete="new-password"' . $off, $en) ?>
     <button type="submit"<?= $off ?>><?= $T['bCrear'] ?></button>
     <?php if ($error): ?><p class="error" role="alert"><?= $T[$error] ?></p><?php endif ?>
   </form>
   <a class="cambio" href="./"><?= $T['aEntrar'] ?></a>
 <?php endif ?>
-</main>
-</body>
-</html>
+<?php pie($en);

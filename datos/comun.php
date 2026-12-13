@@ -142,6 +142,32 @@ function es_https(): bool
     return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
 }
 
+// ---------- panel Dev: hacen falta los dos códigos; la sesión dura 2 horas ----------
+const COOKIE_DEV = 'corro_dev';
+const DURACION_DEV = 7200;
+function dev_configurado(): bool { return configurado() && defined('DEV_PANEL') && strlen(DEV_PANEL) >= 4; }
+function dev_token(): string { $e = (string)(time() + DURACION_DEV); return $e . '.' . firma('dev.' . DEV_PANEL . '.' . $e); }
+function es_dev(): bool
+{
+    if (!dev_configurado()) return false;
+    $t = $_COOKIE[COOKIE_DEV] ?? '';
+    return is_string($t) && preg_match('/^(\d{1,12})\.([a-f0-9]{64})$/', $t, $m) && (int)$m[1] >= time()
+        && hash_equals(firma('dev.' . DEV_PANEL . '.' . $m[1]), $m[2]);
+}
+function cookie_dev(string $valor, int $caduca): void
+{
+    setcookie(COOKIE_DEV, $valor, ['expires' => $caduca, 'secure' => es_https(), 'httponly' => true, 'samesite' => 'Strict']);
+}
+
+function borrar_carpeta(string $d): void
+{
+    foreach (glob($d . '/{,.}*', GLOB_BRACE) ?: [] as $f) {
+        if (in_array(basename($f), ['.', '..'], true)) continue;
+        is_dir($f) ? borrar_carpeta($f) : @unlink($f);
+    }
+    @rmdir($d);
+}
+
 function poner_cookie(string $valor, int $caduca): void
 {
     setcookie(COOKIE, $valor, ['expires' => $caduca, 'secure' => es_https(), 'httponly' => true, 'samesite' => 'Lax']);

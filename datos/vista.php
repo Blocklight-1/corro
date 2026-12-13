@@ -1,0 +1,103 @@
+<?php
+// Aspecto común de las páginas de servidor (entrada, creación de partidas y panel Dev), con los colores de Corro.
+declare(strict_types=1);
+
+function h(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+
+// campo de contraseña con botón de ojo para verla u ocultarla
+function campo_clave(string $id, string $name, string $attrs, bool $en): string
+{
+    $ver = $en ? 'Show password' : 'Mostrar contraseña';
+    return '<span class="ojo"><input id="' . h($id) . '" name="' . h($name) . '" type="password" ' . $attrs . '>'
+        . '<button type="button" class="ojoBtn" aria-pressed="false" aria-label="' . $ver . '" title="' . $ver . '">'
+        . '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+        . '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="tacha" d="M4 4l16 16" stroke="currentColor" stroke-width="1.8"/></svg></button></span>';
+}
+
+function cabeza(bool $en, string $ancho = '380px', string $titulo = 'Corro'): void
+{ ?><!DOCTYPE html>
+<html lang="<?= $en ? 'en' : 'es' ?>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title><?= h($titulo) ?></title>
+<meta name="theme-color" content="#10261F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2310261F'/%3E%3Cpath d='M22 10.5a8 8 0 1 0 0 11' fill='none' stroke='%23C8A24A' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format("woff2")}
+:root{--tapete:#10261F;--pizarra:#0A1A15;--hondo:#0D211B;--raya:#22433A;--tiza:#E9E6DA;--gris:#8FA79C;--laton:#C8A24A;--sube:#7CC99B;--baja:#E8846F}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--tapete);color:var(--tiza);font:15px/1.5 "Barlow","Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
+main{width:100%;max-width:<?= $ancho ?>;background:var(--pizarra);border:1px solid var(--raya);border-radius:6px;padding:30px 28px 26px}
+.marca{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+h1{font:600 34px/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;letter-spacing:.01em}
+h2{font:600 22px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 6px}
+p{margin:0 0 16px;color:var(--gris)}
+label{display:block;font-weight:500;margin:12px 0 5px}
+input,select,button{font:500 16px "Barlow","Segoe UI",sans-serif;width:100%;border-radius:3px;padding:9px 12px}
+input,select{color:var(--tiza);background:var(--hondo);border:1px solid var(--raya)}
+input:focus,select:focus{outline:none;border-color:var(--laton)}
+button{margin-top:18px;cursor:pointer;background:var(--laton);color:var(--pizarra);border:0;font-weight:600}
+button:hover{filter:brightness(1.08)}
+:focus-visible{outline:2px solid var(--laton);outline-offset:2px}
+.error{color:var(--baja);margin:12px 0 0}
+.ok{color:var(--sube);margin:0 0 14px}
+.cambio{display:block;text-align:center;margin-top:18px;color:var(--gris)}
+.cambio:hover{color:var(--tiza)}
+.ojo{position:relative;display:block}
+.ojo input{padding-right:44px}
+.ojoBtn{position:absolute;right:2px;top:2px;bottom:2px;width:40px;margin:0;padding:0;background:transparent;color:var(--gris);display:grid;place-items:center}
+.ojoBtn:hover{color:var(--tiza);filter:none}
+.ojoBtn[aria-pressed="false"] .tacha{display:none}
+/* panel Dev */
+.dev h2{margin-top:26px}
+.dev .cifras{display:flex;flex-wrap:wrap;gap:6px 28px;margin:4px 0 8px;color:var(--gris)}
+.dev .cifras b{color:var(--tiza);font:600 20px "Barlow Condensed",sans-serif}
+.dev details{border-top:1px solid var(--raya);padding:10px 0}
+.dev summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.dev summary b{font:600 20px "Barlow Condensed",sans-serif;color:var(--tiza)}
+.dev summary span{color:var(--gris);font-size:14px}
+.dev table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+.dev th{color:var(--gris);font-weight:400;text-align:left;font-size:12px;padding:4px 6px}
+.dev td{border-top:1px solid var(--raya);padding:6px;vertical-align:middle}
+.dev form.linea{display:flex;gap:6px;align-items:center;margin:0}
+.dev form.linea input{padding:5px 8px;font-size:14px;min-width:150px}
+.dev form.linea .ojo input{padding-right:40px}
+.dev button.peq{width:auto;margin:0;padding:5px 10px;font-size:14px;white-space:nowrap}
+.dev button.sec{background:transparent;color:var(--tiza);border:1px solid var(--raya)}
+.dev button.peligro{background:transparent;color:var(--baja);border:1px solid var(--baja)}
+.dev .acciones{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dev .mu{color:var(--gris)}.dev .dn{color:var(--baja)}.dev .wa{color:var(--laton)}
+.dev .borrar{margin-top:8px}
+.arriba{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.arriba form{margin:0}
+</style>
+</head>
+<body>
+<main<?= $ancho !== '380px' ? ' class="dev"' : '' ?>>
+  <div class="marca">
+    <svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#10261F"/><path d="M22 10.5a8 8 0 1 0 0 11" fill="none" stroke="#C8A24A" stroke-width="4" stroke-linecap="round"/></svg>
+    <h1>Corro</h1>
+  </div>
+<?php }
+
+function pie(bool $en): void
+{ ?>
+</main>
+<script>
+// botón de ojo: muestra u oculta la contraseña del campo que tiene al lado
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ojoBtn'); if (!b) return;
+  const i = b.previousElementSibling, ver = i.type === 'password';
+  i.type = ver ? 'text' : 'password';
+  b.setAttribute('aria-pressed', ver);
+  b.title = b.ariaLabel = ver ? <?= json_encode($en ? 'Hide password' : 'Ocultar contraseña') ?> : <?= json_encode($en ? 'Show password' : 'Mostrar contraseña') ?>;
+});
+</script>
+</body>
+</html>
+<?php }

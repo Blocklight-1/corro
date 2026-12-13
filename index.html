@@ -245,6 +245,11 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 #sala .chk2{font-size:14px;display:flex;align-items:center;gap:4px}
 #sala input[type=checkbox]{accent-color:var(--tapete)}
 #salaMsg{min-height:1.4em;margin:10px 0 0;font-size:14px}
+#sala .ojo{position:relative;display:block;flex:1;min-width:170px}
+#sala .fila2 .ojo input{width:100%;min-width:0;padding-right:40px}
+#sala .ojoBtn{position:absolute;right:1px;top:1px;bottom:1px;width:36px;padding:0;background:transparent;border:0;color:#3E5249;display:grid;place-items:center}
+#sala .ojoBtn:hover{color:var(--pizarra)}
+#sala .ojoBtn[aria-pressed="false"] .tacha{display:none}
 </style>
 </head>
 <body>
@@ -528,7 +533,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  perm:{jugar:'Jugar',operar:'Operar',reiniciar:'Reiniciar',gestionar:'Gestionar'},
  permV:{jugar:'avanzar el tiempo',operar:'comprar ni vender',reiniciar:'empezar otra partida ni cargar una',gestionar:'gestionar a las personas'},
  perH:'Persona',perAdmin:'admin',perVetado:'vetado',perVetar:'Vetar',perReadmitir:'Readmitir',perClave:'Nueva contraseña',
- perClavePrompt:a=>`Nueva contraseña para ${a} (al menos 8 caracteres):`,perVetarConfirm:a=>`¿Vetar a ${a}? Perderá el acceso a la partida al momento.`,
+ perClavePrompt:a=>`Nueva contraseña para ${a} (mín. 8)`,perGuardar:'Guardar',ojoVer:'Mostrar contraseña',ojoOcultar:'Ocultar contraseña',perVetarConfirm:a=>`¿Vetar a ${a}? Perderá el acceso a la partida al momento.`,
  perAdd:'Añadir a una persona',perNombre:'Usuario',perClaveNueva:'Contraseña (mín. 8)',perAddBtn:'Añadir',perOk:'Hecho',
  perNote:'Jugar: avanzar el tiempo. Operar: comprar, vender, órdenes y apalancamiento. Reiniciar: empezar otra partida, cargar un archivo o recuperar una copia. Gestionar: añadir y vetar personas y cambiar sus permisos; solo el admin puede darlo. A cada persona dale el nombre de la partida, su usuario y su contraseña.',
  err:{nombre:'El usuario debe tener de 2 a 24 letras, números o espacios.',clave:'La contraseña debe tener al menos 8 caracteres.',existe:'Ya hay una persona con ese nombre.',permiso:'No tienes permiso para hacer eso.',actual:'La contraseña actual no es correcta.'},
@@ -654,7 +659,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  perm:{jugar:'Play',operar:'Trade',reiniciar:'Restart',gestionar:'Manage'},
  permV:{jugar:'move time forward',operar:'buy or sell',reiniciar:'start another game or load one',gestionar:'manage people'},
  perH:'Person',perAdmin:'admin',perVetado:'banned',perVetar:'Ban',perReadmitir:'Readmit',perClave:'New password',
- perClavePrompt:a=>`New password for ${a} (at least 8 characters):`,perVetarConfirm:a=>`Ban ${a}? They will lose access to the game at once.`,
+ perClavePrompt:a=>`New password for ${a} (min. 8)`,perGuardar:'Save',ojoVer:'Show password',ojoOcultar:'Hide password',perVetarConfirm:a=>`Ban ${a}? They will lose access to the game at once.`,
  perAdd:'Add a person',perNombre:'User',perClaveNueva:'Password (min. 8)',perAddBtn:'Add',perOk:'Done',
  perNote:'Play: move time forward. Trade: buy, sell, orders and leverage. Restart: start another game, load a file or restore a backup. Manage: add and ban people and change their permissions; only the admin can grant it. Give each person the game name, their user and their password.',
  err:{nombre:'The user name must be 2 to 24 letters, numbers or spaces.',clave:'The password must be at least 8 characters.',existe:'There is already a person with that name.',permiso:'You aren’t allowed to do that.',actual:'The current password is not correct.'},
@@ -1475,6 +1480,11 @@ let ME=null,SALA=null,turnoDe=null,online=[],lastMsg=0,salaTab='msg';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const can=p=>!SRV||!!ME?.permisos.includes(p);
 const signed=v=>(v>0?'+':'')+money(v);
+// campo de contraseña con botón de ojo para verla u ocultarla
+const ojo=(id,ph,ac)=>`<span class="ojo"><input id="${id}" type="password" minlength="8" autocomplete="${ac}" aria-label="${esc(ph)}" placeholder="${esc(ph)}">`+
+  `<button type="button" class="ojoBtn" aria-pressed="false" aria-label="${esc(t('ojoVer'))}" title="${esc(t('ojoVer'))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">`+
+  `<path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>`+
+  `<path class="tacha" d="M4 4l16 16" stroke="currentColor" stroke-width="1.8"/></svg></button></span>`;
 const when=s=>new Date(s*1000).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 // ¿puede esta persona cambiar ahora la partida? si no, dice por qué
 function mayAct(p){
@@ -1570,7 +1580,7 @@ async function renderSala(keepMsg){
       B.innerHTML=table([t('perH'),...PERMS.map(k=>t('perm')[k]),''],L.map(p=>`<tr data-id="${p.id}"><td><b>${esc(p.nombre)}</b>${p.admin?` <span class="mu">${t('perAdmin')}</span>`:''}${p.vetado?` <span class="dn">${t('perVetado')}</span>`:''}</td>`+
           PERMS.map(k=>`<td><input type="checkbox" data-p="${k}" aria-label="${esc(t('perm')[k]+': '+p.nombre)}"${p.permisos.includes(k)?' checked':''}${fixed(p)||(k==='gestionar'&&!ME.admin)?' disabled':''}></td>`).join('')+
           `<td>${fixed(p)?'':`<button class="txt" data-act="clave">${t('perClave')}</button><button class="txt" data-act="vetar">${p.vetado?t('perReadmitir'):t('perVetar')}</button>`}</td></tr>`),'')+
-        `<h4>${t('perAdd')}</h4><form id="perForm" class="fila2"><input id="perN" maxlength="24" autocomplete="off" aria-label="${t('perNombre')}" placeholder="${t('perNombre')}"><input id="perC" minlength="8" autocomplete="off" aria-label="${t('perClaveNueva')}" placeholder="${t('perClaveNueva')}">`+
+        `<h4>${t('perAdd')}</h4><form id="perForm" class="fila2"><input id="perN" maxlength="24" autocomplete="off" aria-label="${t('perNombre')}" placeholder="${t('perNombre')}">${ojo('perC',t('perClaveNueva'),'new-password')}`+
         PERMS.map(k=>`<label class="chk2"><input type="checkbox" data-np="${k}"${k==='jugar'||k==='operar'?' checked':''}${k==='gestionar'&&!ME.admin?' disabled':''}> ${t('perm')[k]}</label>`).join('')+
         `<button class="prim">${t('perAddBtn')}</button></form><p class="mu2">${t('perNote')}</p>`;
       const P=id=>L.find(p=>p.id===id);
@@ -1579,7 +1589,14 @@ async function renderSala(keepMsg){
         r.ok?salaSay('up','perOk'):errSay(r);renderSala(true)});
       B.querySelectorAll('button[data-act]').forEach(b=>b.onclick=async()=>{const p=P(b.closest('tr').dataset.id);let r;
         if(b.dataset.act==='vetar'){if(!p.vetado&&!confirm(t('perVetarConfirm',p.nombre)))return;r=await srvPost('vetar',{id:p.id,vetado:!p.vetado})}
-        else{const c=prompt(t('perClavePrompt',p.nombre));if(c==null)return;r=await srvPost('restablecer',{id:p.id,clave:c})}
+        else{   // fila debajo de la persona con un campo para la contraseña nueva
+          B.querySelector('tr.reset')?.remove();const tr=b.closest('tr');
+          tr.insertAdjacentHTML('afterend',`<tr class="reset"><td colspan="6"><form class="fila2">${ojo('rsC',t('perClavePrompt',p.nombre),'new-password')}`+
+            `<button class="prim">${t('perGuardar')}</button><button type="button" class="txt">${t('ngCancel')}</button></form></td></tr>`);
+          const f=tr.nextElementSibling.querySelector('form');$('rsC').focus();
+          f.querySelector('button.txt').onclick=()=>f.closest('tr').remove();
+          f.onsubmit=async e=>{e.preventDefault();const r=await srvPost('restablecer',{id:p.id,clave:$('rsC').value});r.ok?salaSay('up','perOk'):errSay(r);if(r.ok)renderSala(true)};
+          return}
         r.ok?salaSay('up','perOk'):errSay(r);renderSala(true)});
       $('perForm').onsubmit=async e=>{e.preventDefault();
         const r=await srvPost('persona',{nombre:$('perN').value.trim(),clave:$('perC').value,permisos:[...B.querySelectorAll('[data-np]:checked')].map(x=>x.dataset.np)});
@@ -1593,8 +1610,7 @@ async function renderSala(keepMsg){
         const r=await srvPost('restaurar',{copia:b.dataset.c});
         if(r.ok){S.speed=0;await srvPull('cpOk');salaSay('up','cpOk');renderSala(true)}else if(r.st===423)salaSay('wa','srvTurn',esc(r.turno));else errSay(r)});
     }else{
-      B.innerHTML=`<h4>${t('cuT')}</h4><form id="cuForm" class="fila2"><input id="cuA" type="password" autocomplete="current-password" aria-label="${t('cuActual')}" placeholder="${t('cuActual')}">`+
-        `<input id="cuN" type="password" minlength="8" autocomplete="new-password" aria-label="${t('cuNueva')}" placeholder="${t('cuNueva')}"><button class="prim">${t('cuBtn')}</button></form>`+
+      B.innerHTML=`<h4>${t('cuT')}</h4><form id="cuForm" class="fila2">${ojo('cuA',t('cuActual'),'current-password')}${ojo('cuN',t('cuNueva'),'new-password')}<button class="prim">${t('cuBtn')}</button></form>`+
         `<h4>${t('cuSalir')}</h4><p class="mu2">${t('cuSalirP')}</p><div class="fila2"><button id="cuOut">${t('cuSalir')}</button></div>`;
       $('cuForm').onsubmit=async e=>{e.preventDefault();const r=await srvPost('clave',{actual:$('cuA').value,nueva:$('cuN').value});
         if(r.ok){$('cuA').value=$('cuN').value='';salaSay('up','cuOk')}else errSay(r)};
@@ -1607,7 +1623,9 @@ if(SRV){
   $('salaTabs').onclick=e=>{const b=e.target.closest('button');if(b){salaTab=b.dataset.k;renderSala()}};
   $('sala').addEventListener('keydown',e=>{if(e.key==='Tab')trap($('sala'),e)});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sala').hidden)closeSala()});   // en toda la página: al repintar una pestaña el foco puede salir de la ventana
-  $('sala').onclick=e=>{if(e.target===$('sala'))closeSala()};
+  $('sala').onclick=e=>{if(e.target===$('sala'))return closeSala();
+    const b=e.target.closest('.ojoBtn');if(!b)return;const i=b.previousElementSibling,ver=i.type==='password';
+    i.type=ver?'text':'password';b.setAttribute('aria-pressed',ver);b.title=b.ariaLabel=t(ver?'ojoOcultar':'ojoVer')};
 }
 let last=performance.now(),acc=0,statDay=-1,running=false;
 function loop(ts){

@@ -42,6 +42,8 @@ $archivos = [ordered]@{
     '.htaccess'          = '.htaccess'
     'datos/.htaccess'    = 'datos\.htaccess'
     'datos/comun.php'    = 'datos\comun.php'
+    'datos/vista.php'    = 'datos\vista.php'
+    'datos/dev.php'      = 'datos\dev.php'
     'datos/config.php'   = 'datos\config.php'
     'datos/juego.php'    = $tmp
 }

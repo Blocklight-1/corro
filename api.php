@@ -119,8 +119,7 @@ case 'estado':
 case 'pulso':
     $quiere = ($_GET['j'] ?? '0') === '1' && (puede($sala, $uid, 'jugar'));
     $turno = editar("$dir/presencia.php", function (array &$p) use ($uid, $quiere) {
-        foreach ($p as $k => $v) if (time() - $v['t'] > 120) unset($p[$k]);
-        $otro = turno_de($p, $uid);
+        $otro = turno_de($p, $uid);                     // las entradas viejas se quedan: el panel Dev las usa como última conexión
         $p[$uid] = ['t' => time(), 'j' => $quiere && !$otro];
         return $otro;
     });
