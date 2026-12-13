@@ -119,6 +119,14 @@ function leer_copia(string $f): ?array
     return is_array($p) && isset($p['log']) ? [json_decode(substr($txt, 0, $n), true) ?: [], $p] : null;
 }
 // datos de una orden, comprobados (también los usan las votaciones)
+// apuesta: a quién se reta (gente de la partida), cuántos días de juego, cuánto pone cada uno y cómo se reparte el bote
+function datos_apuesta(array $d, array $sala, string $uid): ?array
+{
+    $con = array_values(array_unique(array_filter((array)($d['con'] ?? []), fn($x) => is_string($x) && $x !== $uid && isset($sala['personas'][$x]))));
+    $dias = (int)($d['dias'] ?? 0); $v = round((float)($d['v'] ?? -1), 2);
+    if (!$con || count($con) > 10 || $dias < 1 || $dias > 250 || $v < 0 || $v > 1e6 || !in_array($d['modo'] ?? '', ['todo', 'prop'], true)) return null;
+    return ['con' => $con, 'dias' => $dias, 'v' => $v, 'modo' => $d['modo']];
+}
 function datos_orden(array $d): ?array
 {
     $o = ['side' => $d['side'] ?? '', 'sym' => is_string($d['sym'] ?? null) ? $d['sym'] : '', 'q' => (int)($d['q'] ?? 0), 'type' => $d['type'] ?? '',
@@ -193,8 +201,11 @@ case 'evento':
             'orden' => datos_orden($d),
             'cancelar' => ['id' => (int)($d['id'] ?? 0)],
             'lev' => in_array((int)($d['l'] ?? 0), [1, 2, 3, 5], true) ? ['l' => (int)$d['l']] : null,
+            'apuesta' => datos_apuesta($d, $sala, $uid),
+            'apuestaSi', 'apuestaNo' => ['id' => (int)($d['id'] ?? 0)],
             default => null,
         };
+        if (str_starts_with($ac, 'apuesta')) { exige(ajustes($sala)['apuestas']); $c = $uid; }   // siempre con la cartera personal
         if ($datos === null) salir(400, ['error' => 'datos']);
     }
     if (!is_file("$dir/partida.php")) salir(409, ['error' => 'partida']);

@@ -609,7 +609,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  srvTurn:a=>`${a} está jugando: espera a que pare para jugar u operar`,srvTurnLost:'Otro jugador ha empezado a jugar antes: se ha cargado su partida',
  srvNoPerm:a=>`No tienes permiso para ${a}. Pídeselo al admin de la partida.`,srvNoPerm2:'Ya no tienes permiso para cambiar la partida: se ha cargado la del servidor',
  srvDown:'No se puede conectar con el servidor. Recarga la página dentro de un rato.',srvBad:'La partida guardada no se puede leer. Pide al Dev que la revise; no se ha tocado nada.',srvAs:a=>`juegas como ${a}`,srvPlaying:a=>`${a} está jugando: puedes mirar`,srvOnline:a=>`También aquí: ${a}`,
- salaBtn:'Sala',unread:a=>`${a} mensajes sin leer`,tab:{nov:'Novedades',msg:'Mensajes',jug:'Jugadores',votos:'Votaciones',diario:'Diario',res:'Resultados',retos:'Retos',pers:'Personas',registro:'Registro',ajustes:'Ajustes',copias:'Copias',cuenta:'Mi cuenta'},
+ salaBtn:'Sala',unread:a=>`${a} mensajes sin leer`,tab:{nov:'Novedades',msg:'Mensajes',jug:'Jugadores',apuestas:'Apuestas',votos:'Votaciones',diario:'Diario',res:'Resultados',retos:'Retos',pers:'Personas',registro:'Registro',ajustes:'Ajustes',copias:'Copias',cuenta:'Mi cuenta'},
  msgPh:'Escribe un mensaje para los demás',msgSend:'Enviar',msgEmpty:'Todavía no hay mensajes.',
  diH:['Quién','Cuándo','En la partida','Patrimonio al acabar','Resultado'],diEmpty:'Todavía nadie ha jugado.',diReset:'Empezó otra partida',
  diNote:'Cada fila es una sesión: lo que pasó en la partida mientras esa persona jugaba.',
@@ -660,7 +660,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  regA:{alta:'Da de alta a',permisos:'Cambia los permisos de',veto:'Veta a',readmision:'Readmite a',restablecer:'Pone contraseña nueva a',restaurar:'Recupera la copia',
   reinicio:'Empieza otra partida',union:'Pone código de unión con permisos:',unionNo:'Quita el código de unión',unido:'Se une con el código',ajustes:'Cambia los ajustes:',admin:'Hace admin a',descarga:'Descarga la partida'},
  ajN:{resumen:'Resumen al entrar',votos:'Votación de operaciones grandes',avisos:'Avisos de precio',notas:'Notas en los valores',carteras:'Carteras individuales',
-  retos:'Retos',registro:'Registro de acciones',pestana:'Aviso en la pestaña',menciones:'Menciones con @',chatLento:'Modo lento del chat',chat:'Chat siempre visible',actividad:'Actividad en directo',sistema:'Avisos del sistema',chatSeg:'segundos del modo lento',votoMin:'importe mínimo',votoLev:'apalancamiento',listaRetos:'lista de retos'},
+  retos:'Retos',registro:'Registro de acciones',pestana:'Aviso en la pestaña',menciones:'Menciones con @',chatLento:'Modo lento del chat',chat:'Chat siempre visible',actividad:'Actividad en directo',sistema:'Avisos del sistema',apuestas:'Apuestas',chatSeg:'segundos del modo lento',votoMin:'importe mínimo',votoLev:'apalancamiento',listaRetos:'lista de retos'},
  ajD:{resumen:'Al entrar, cada persona ve lo que han hecho los demás desde su última visita.',
   votos:'Las operaciones grandes de la cartera común necesitan el visto bueno de otra persona con permiso para operar.',
   avisos:'Cualquiera puede pedir un aviso cuando un valor llegue a un precio. Salta en las noticias.',
@@ -673,6 +673,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
   chatLento:'Cada persona solo puede escribir un mensaje cada cierto tiempo. Quien gestiona la partida no espera.',
   chat:'Un panel plegable junto al juego con los últimos mensajes, para escribir sin abrir la Sala.',
   actividad:'Un aviso breve cuando otra persona opera, cambia su voto de velocidad, entra o sale.',
+  apuestas:'Retos entre jugadores a ver quién gana más en unos días de juego, con o sin dinero de la cartera personal.',
   sistema:'Cada persona puede activar en Sala > Mi cuenta las notificaciones del navegador: menciones, votaciones aprobadas y cambios de velocidad mientras está en pausa.'},
  chatT:'Chat',actSuya:'su cartera',actComun:'la cartera común',actCompra:'compra',actVende:'vende',actOrd:a=>`${a.n} ${a.w} ${a.q} ${a.sym} en ${a.acc}`,
  actCancel:a=>`${a.n} cancela una orden en ${a.acc}`,actLev:a=>`${a.n} pone el apalancamiento a ${a.l}× en ${a.acc}`,
@@ -680,6 +681,15 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  jugCon:a=>`Conectado, vota ${a}`,jugDes:'Sin conexión',amAdd:'Añadir amigo',amSent:'Solicitud enviada',amAcc:'Aceptar amistad',amTag:'amigo',
  amNote:'Tus amigos salen primero. En «Mis partidas» ves si están conectados y puedes añadirlos a las partidas que gestionas.',
  hecho:'Hecho por Blocklight',verMail:'Ver email',
+ apNueva:'Nueva apuesta',apRetar:'Retar a',apDias:'Días de juego',apV:'Cada uno pone (€, 0 = solo por honor)',apModo:'Reparto del bote',
+ apModos:{todo:'Todo para quien más gane (empate: se devuelve)',prop:'Entre quienes ganen al índice, según cuánto lo superen'},apCrear:'Proponer apuesta',
+ apNota:'Las invitaciones valen hasta que acabe el día de juego en que se crea la apuesta. El dinero sale del efectivo de tu cartera personal.',
+ apH:['Propone','Participantes','Pone cada uno','Plazo','Estado',''],apVacio:'Todavía no hay apuestas.',apSi:'Aceptar',apNo:'Rechazar',
+ apEst:{abierta:'Esperando respuestas',activa:'En curso',fin:'Terminada',anulada:'Anulada'},apQuedan:a=>`quedan ${a} días`,apDiasN:a=>`${a} días`,
+ apOk:'Apuesta enviada.',apNoVale:'Esa apuesta ya no admite respuestas.',apSinDinero:'No tienes efectivo suficiente en tu cartera personal.',apSinCartera:'Necesitas una cartera personal.',
+ apFalta:'Elige a quién retas.',apIndice:'índice',apGana:a=>`gana ${a}`,
+ n_apNueva:a=>`${a.n} propone una apuesta de ${money(a.v)} por persona a ${a.dias} días`,n_apAnulada:'Apuesta anulada: no la aceptó nadie; se devuelve el dinero',
+ n_apFin:a=>a.g?`Apuesta resuelta: gana ${a.g} y se lleva ${money(a.p)}`:a.rep?'Apuesta resuelta: el bote se reparte entre quienes ganaron al índice':'Apuesta resuelta sin ganador: se devuelve el dinero',
  pvT:'Mensajes privados',pvNota:'Se cifran en tu navegador con tu clave del chat: ni el servidor ni el Dev pueden leerlos.',
  pvCrear:'Crea tu clave del chat (mínimo 8 caracteres). No es tu contraseña y nunca sale del navegador. Si la olvidas, pierdes los mensajes.',
  pvClave:'Clave del chat',pvClave2:'Repite la clave',pvBtnCrear:'Crear clave',pvAbrir:'Escribe tu clave del chat para leer tus mensajes.',pvBtnAbrir:'Abrir',
@@ -805,7 +815,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  srvTurn:a=>`${a} is playing: wait until they stop to play or trade`,srvTurnLost:'Another player started playing first: their game has been loaded',
  srvNoPerm:a=>`You aren’t allowed to ${a}. Ask the game’s admin.`,srvNoPerm2:'You’re no longer allowed to change the game: the server’s game has been loaded',
  srvDown:'Can’t reach the server. Reload the page in a while.',srvBad:'The saved game can’t be read. Ask the Dev to check it; nothing has been changed.',srvAs:a=>`playing as ${a}`,srvPlaying:a=>`${a} is playing: you can watch`,srvOnline:a=>`Also here: ${a}`,
- salaBtn:'Room',unread:a=>`${a} unread messages`,tab:{nov:'What’s new',msg:'Messages',jug:'Players',votos:'Votes',diario:'Log',res:'Results',retos:'Challenges',pers:'People',registro:'Activity',ajustes:'Settings',copias:'Backups',cuenta:'My account'},
+ salaBtn:'Room',unread:a=>`${a} unread messages`,tab:{nov:'What’s new',msg:'Messages',jug:'Players',apuestas:'Bets',votos:'Votes',diario:'Log',res:'Results',retos:'Challenges',pers:'People',registro:'Activity',ajustes:'Settings',copias:'Backups',cuenta:'My account'},
  msgPh:'Write a message for the others',msgSend:'Send',msgEmpty:'No messages yet.',
  diH:['Who','When','In the game','Equity at the end','Result'],diEmpty:'Nobody has played yet.',diReset:'Started another game',
  diNote:'Each row is a session: what happened in the game while that person was playing.',
@@ -856,7 +866,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  regA:{alta:'Adds',permisos:'Changes the permissions of',veto:'Bans',readmision:'Readmits',restablecer:'Sets a new password for',restaurar:'Restores backup',
   reinicio:'Starts another game',union:'Sets a join code with permissions:',unionNo:'Removes the join code',unido:'Joins with the code',ajustes:'Changes settings:',admin:'Makes admin',descarga:'Downloads the game'},
  ajN:{resumen:'Summary on entry',votos:'Votes on large trades',avisos:'Price alerts',notas:'Notes on stocks',carteras:'Individual portfolios',
-  retos:'Challenges',registro:'Action log',pestana:'Browser tab notice',menciones:'@mentions',chatLento:'Chat slow mode',chat:'Always-visible chat',actividad:'Live activity',sistema:'System notifications',chatSeg:'slow mode seconds',votoMin:'minimum amount',votoLev:'leverage',listaRetos:'challenge list'},
+  retos:'Challenges',registro:'Action log',pestana:'Browser tab notice',menciones:'@mentions',chatLento:'Chat slow mode',chat:'Always-visible chat',actividad:'Live activity',sistema:'System notifications',apuestas:'Bets',chatSeg:'slow mode seconds',votoMin:'minimum amount',votoLev:'leverage',listaRetos:'challenge list'},
  ajD:{resumen:'On entry, each person sees what the others have done since their last visit.',
   votos:'Large trades in the shared portfolio need the approval of someone else who can trade.',
   avisos:'Anyone can ask for an alert when a stock reaches a price. It shows up in the news.',
@@ -869,6 +879,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
   chatLento:'Each person can only send one message every so often. Whoever manages the game doesn’t wait.',
   chat:'A collapsible panel next to the game with the latest messages, to write without opening the Room.',
   actividad:'A short notice when someone else trades, changes their speed vote, joins or leaves.',
+  apuestas:'Challenges between players to see who earns more over some game days, with or without money from their own portfolio.',
   sistema:'Each person can turn on browser notifications in Room > My account: mentions, approved votes and speed changes while they are paused.'},
  chatT:'Chat',actSuya:'their portfolio',actComun:'the shared portfolio',actCompra:'buys',actVende:'sells',actOrd:a=>`${a.n} ${a.w} ${a.q} ${a.sym} in ${a.acc}`,
  actCancel:a=>`${a.n} cancels an order in ${a.acc}`,actLev:a=>`${a.n} sets leverage to ${a.l}× in ${a.acc}`,
@@ -876,6 +887,15 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  jugCon:a=>`Online, votes ${a}`,jugDes:'Offline',amAdd:'Add friend',amSent:'Request sent',amAcc:'Accept friend',amTag:'friend',
  amNote:'Your friends come first. In “My games” you can see whether they are online and add them to games you manage.',
  hecho:'Made by Blocklight',verMail:'Show email',
+ apNueva:'New bet',apRetar:'Challenge',apDias:'Game days',apV:'Each puts in (€, 0 = just for pride)',apModo:'How the pot is split',
+ apModos:{todo:'All to whoever earns most (tie: money back)',prop:'Among those who beat the index, by how much'},apCrear:'Propose bet',
+ apNota:'Invitations stay open until the game day the bet is created ends. The money comes out of the cash in your own portfolio.',
+ apH:['Proposed by','Players','Each puts in','Term','Status',''],apVacio:'No bets yet.',apSi:'Accept',apNo:'Decline',
+ apEst:{abierta:'Waiting for answers',activa:'Running',fin:'Finished',anulada:'Cancelled'},apQuedan:a=>`${a} days left`,apDiasN:a=>`${a} days`,
+ apOk:'Bet sent.',apNoVale:'That bet no longer takes answers.',apSinDinero:'You don’t have enough cash in your own portfolio.',apSinCartera:'You need your own portfolio.',
+ apFalta:'Choose who to challenge.',apIndice:'index',apGana:a=>`${a} wins`,
+ n_apNueva:a=>`${a.n} proposes a bet of ${money(a.v)} each over ${a.dias} days`,n_apAnulada:'Bet cancelled: nobody accepted; money returned',
+ n_apFin:a=>a.g?`Bet settled: ${a.g} wins and takes ${money(a.p)}`:a.rep?'Bet settled: the pot is split among those who beat the index':'Bet settled with no winner: money returned',
  pvT:'Private messages',pvNota:'They are encrypted in your browser with your chat key: neither the server nor the Dev can read them.',
  pvCrear:'Create your chat key (at least 8 characters). It is not your password and never leaves the browser. If you forget it, you lose your messages.',
  pvClave:'Chat key',pvClave2:'Repeat the key',pvBtnCrear:'Create key',pvAbrir:'Enter your chat key to read your messages.',pvBtnAbrir:'Open',
@@ -1146,6 +1166,7 @@ function endDay(){
   if(!S.silent&&new Date(nd).getFullYear()!==y0)eachAcc(()=>yearEnd(y0));   // impuestos antes de registrar el cierre del año
   if(!S.silent)eachAcc(()=>{S.eqH.push({t:S.date,e:r2(equity()),i:r2(S.idx.c)}); if(S.eqH.length>3000)S.eqH.shift();checkRetos()});
   S.day++; S.date=nd;
+  if(S.apuestas?.length)settleBets();
   startDay(); if(!S.silent)saveSoon();
 }
 function startDay(){
@@ -1899,6 +1920,7 @@ async function sendEv(a,d,c){
 // aplica una orden en el tick que le toca, en la cartera que diga, como si la hiciera su autor
 function applyEv(e){
   NICK[e.u]=e.nick;
+  if(e.a.startsWith('apuesta')){const r=betEv(e);if(e.u===ME.id&&!alDia)say(r?'dn':'up',r||'apOk');return}
   if(e.a==='alta'){if(!hasAcc(e.u)){S.cuentas[e.u]=newAcc();if(e.u===ME.id)accShow()}return}
   const r=withAcc(e.c,()=>{actor=e.nick;try{
     if(e.a==='orden')return doOrder(e.d);
@@ -2136,8 +2158,47 @@ async function pvNuevas(pass,recordar){
     salaSay();renderPriv(true)}catch(_){salaSay('dn','errGen')}
 }
 
+// apuestas: van por el registro de órdenes, así que todos los navegadores las abren, cobran y pagan igual
+function betJoin(b,u){
+  if(!hasAcc(u))return 'apSinCartera';
+  return withAcc(u,()=>{if(S.cash<b.v)return 'apSinDinero';S.cash-=b.v;b.part[u]={e0:equity()};return null});
+}
+function betEv(e){
+  if(e.a==='apuesta'){const d=e.d,b={id:e.n,de:e.u,dias:d.dias,modo:d.modo,v:d.v,inv:d.con.filter(u=>u!==e.u),part:{},d0:S.day,fin:S.day+d.dias,i0:S.idx.c,est:'abierta'};
+    const r=betJoin(b,e.u);if(r)return r;S.apuestas.push(b);news('apNueva',{n:esc(e.nick),v:d.v,dias:d.dias},'wa');return null}
+  const b=S.apuestas.find(x=>x.id===e.d.id);if(!b||b.est!=='abierta'||!b.inv.includes(e.u))return 'apNoVale';
+  b.inv=b.inv.filter(u=>u!==e.u);
+  return e.a==='apuestaSi'?betJoin(b,e.u):null;
+}
+const betPay=(b,pay)=>{for(const u in pay)withAcc(u,()=>{S.cash+=r2(pay[u])});b.pago=pay};
+function settleBets(){
+  for(const b of S.apuestas){const ps=Object.keys(b.part);
+    if(b.est==='abierta'&&S.day>b.d0){b.inv=[];if(ps.length<2){betPay(b,{[b.de]:b.v});b.est='anulada';news('apAnulada',null,'wa')}else b.est='activa'}
+    if(b.est!=='activa'||S.day<b.fin)continue;
+    const R={},ri=S.idx.c/b.i0-1,pot=b.v*ps.length;for(const u of ps)R[u]=withAcc(u,()=>equity()/b.part[u].e0-1)??-1;
+    let pay={},g=null;
+    if(b.modo==='todo'){const max=Math.max(...ps.map(u=>R[u])),w=ps.filter(u=>R[u]===max);if(w.length===1){g=w[0];pay[g]=pot}else ps.forEach(u=>pay[u]=b.v)}
+    else{const w=ps.filter(u=>R[u]>ri),sum=w.reduce((s,u)=>s+R[u]-ri,0);if(w.length)w.forEach(u=>pay[u]=pot*(R[u]-ri)/sum);else ps.forEach(u=>pay[u]=b.v)}
+    betPay(b,pay);b.r=R;b.ri=ri;b.gana=g;b.est='fin';news('apFin',{g:g?esc(NICK[g]||'?'):'',p:pot,rep:b.modo==='prop'&&ps.some(u=>R[u]>ri)},'wa');
+  }
+}
+function betHtml(){
+  const yo=ME.id,otros=GENTE.filter(g=>g.id!==yo&&hasAcc(g.id)),L=[...S.apuestas].reverse();
+  const rOf=(b,u)=>b.r?b.r[u]:withAcc(u,()=>equity()/b.part[u].e0-1);
+  const quien=b=>Object.keys(b.part).map(u=>{const r=b.est==='abierta'?null:rOf(b,u);return `${esc(accName(u))}${r==null?'':` <span class="${cls(r)}">${pct(r)}</span>`}${b.gana===u?' ✓':''}`}).join(', ')+
+    (b.inv.length?` <span class="mu">(${b.inv.map(u=>esc(accName(u))).join(', ')}?)</span>`:'')+(b.est!=='abierta'?` <span class="mu">${t('apIndice')} ${pct(b.ri??S.idx.c/b.i0-1)}</span>`:'');
+  return table(t('apH'),L.map(b=>`<tr><td><b>${esc(accName(b.de))}</b></td><td>${quien(b)}</td><td>${money(b.v)}<br><span class="mu">${t('apModos')[b.modo]}</span></td>`+
+    `<td>${b.est==='activa'?t('apQuedan',b.fin-S.day):t('apDiasN',b.dias)}</td><td>${t('apEst')[b.est]}</td>`+
+    `<td>${b.est==='abierta'&&b.inv.includes(yo)?`<button class="txt" data-ap="${b.id}" data-si="1">${t('apSi')}</button><button class="txt" data-ap="${b.id}" data-si="0">${t('apNo')}</button>`:''}</td></tr>`),t('apVacio'))+
+    (can('operar')&&hasAcc(yo)?`<h4>${t('apNueva')}</h4><div class="fila2">${otros.map(g=>`<label class="chk2"><input type="checkbox" data-apc="${esc(g.id)}"> ${esc(g.n)}</label>`).join('')}</div>`+
+      `<div class="fila2"><label class="chk2">${t('apDias')} <input type="number" id="apD" min="1" max="250" value="20" style="width:80px"></label>`+
+      `<label class="chk2">${t('apV')} <input type="number" id="apV" min="0" step="100" value="0" style="width:110px"></label></div>`+
+      `<div class="fila2"><select id="apM" aria-label="${esc(t('apModo'))}">${Object.entries(t('apModos')).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>`+
+      `<button class="prim" id="apGo">${t('apCrear')}</button></div><p class="mu2">${t('apNota')}</p>`:'');
+}
+
 // ---- ventana «Sala»: mensajes, diario, resultados, personas, copias y cuenta ----
-const tabs=()=>[AJ('resumen')&&'nov','msg','jug',AJ('votos')&&'votos','diario','res',AJ('retos')&&'retos',can('gestionar')&&'pers',
+const tabs=()=>[AJ('resumen')&&'nov','msg','jug',AJ('apuestas')&&S.cuentas&&'apuestas',AJ('votos')&&'votos','diario','res',AJ('retos')&&'retos',can('gestionar')&&'pers',
   can('gestionar')&&AJ('registro')&&'registro',can('gestionar')&&'ajustes',can('reiniciar')&&'copias','cuenta'].filter(Boolean);
 function openSala(tab){if(typeof tab==='string')salaTab=tab;ajDraft=null;$('salaT').textContent=SALA.nombre;$('salaDesc').textContent=t('scn')[SALA.tema][0]+(SALA.desc?'. '+SALA.desc:'');
   $('sala').hidden=false;renderSala();$('salaClose').focus();}
@@ -2193,6 +2254,12 @@ async function renderSala(keepMsg){
       B.querySelectorAll('button[data-v]').forEach(b=>b.onclick=async()=>{const r=await srvPost('votar',{id:+b.dataset.v,si:b.dataset.si==='1'});
         r.ok?salaSay('up','voVotado'):errSay(r);srvPulse();renderSala(true)});
       B.querySelectorAll('button[data-x]').forEach(b=>b.onclick=()=>execProposal(L.find(x=>x.id===+b.dataset.x)));
+    }else if(salaTab==='apuestas'){
+      B.innerHTML=betHtml();
+      B.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{sendEv(b.dataset.si==='1'?'apuestaSi':'apuestaNo',{id:+b.dataset.ap},ME.id);salaSay('up','apOk')});
+      if($('apGo'))$('apGo').onclick=()=>{const con=[...B.querySelectorAll('[data-apc]:checked')].map(x=>x.dataset.apc);if(!con.length)return salaSay('dn','apFalta');
+        const v=Math.max(0,r2(+$('apV').value||0));if(withAcc(ME.id,()=>S.cash<v))return salaSay('dn','apSinDinero');
+        sendEv('apuesta',{con,dias:Math.min(250,Math.max(1,Math.floor(+$('apD').value)||1)),v,modo:$('apM').value},ME.id);salaSay('up','apOk')};
     }else if(salaTab==='retos'){
       const L=retoList(),accs=[S.accOn,...Object.keys(S.cuentas||{})];
       const stOf=n=>(n===S.accOn||!S.cuentas?S.retos:S.cuentas[n]?.retos)||{};
@@ -2204,7 +2271,7 @@ async function renderSala(keepMsg){
       B.innerHTML=table(t('regH'),L.map(r=>`<tr><td>${when(r.t)}</td><td><b>${esc(r.q)}</b>${r.dev?' <span class="wa">Dev</span>':''}</td>`+
         `<td>${esc(t('regA')[r.a]||r.a)} ${esc(r.a==='ajustes'?r.s.split(', ').map(k=>t('ajN')[k]||k).join(', '):r.s)}</td></tr>`),t('regEmpty'))+`<p class="mu2">${t('regNote')}</p>`;
     }else if(salaTab==='ajustes'){
-      const A=ajDraft??=JSON.parse(JSON.stringify(SALA.ajustes)),KS=['resumen','votos','avisos','notas','retos','registro','pestana','menciones','chatLento','chat','actividad','sistema'];
+      const A=ajDraft??=JSON.parse(JSON.stringify(SALA.ajustes)),KS=['resumen','votos','avisos','notas','retos','registro','pestana','menciones','chatLento','chat','actividad','sistema','apuestas'];
       B.innerHTML=KS.map(k=>`<label class="aj"><input type="checkbox" data-aj="${k}"${A[k]?' checked':''}><span><b>${t('ajN')[k]}</b><br><span class="mu">${t('ajD')[k]}</span></span></label>`+
           (k==='votos'?`<div class="fila2 ajSub"><label class="chk2">${t('ajVotoMin')} <input type="number" id="ajMin" min="0" step="100" value="${A.votoMin}" style="width:110px"></label>`+
             `<label class="chk2"><input type="checkbox" id="ajLev"${A.votoLev?' checked':''}> ${t('ajVotoLev')}</label></div>`:'')+
@@ -2314,7 +2381,7 @@ function startGame(scn,seed,then){
 function migrate(){                                                         // partidas guardadas con versiones anteriores
   S.lev??=1;S.realized??=0;S.fin??=0;S.tilt??={m:0,s:{}};S.queue??=[];S.story??=null;S.crash??=0;S.rate??=3;S.infl??=2.4;S.cbCons??='hold';S.cpiCons??=2.4;
   S.yr??={real:0,fees:0,int:0};S.carry??=0;S.taxPaid??=0;S.intE??=0;S.autoPause??=true;S.etfF??=1;S.ipoUsed??=[];S.d0??=S.day;S.scn??='normal';S.seed??=newSeed();
-  S.m.pend??=0;S.sp??={};S.avgDiv??=.025;S.wash??={};S.divsPaid??=0;S.trades??=[];S.byU??={};S.alerts??=[];S.alertLog??=[];S.retos??={};
+  S.m.pend??=0;S.sp??={};S.avgDiv??=.025;S.wash??={};S.divsPaid??=0;S.trades??=[];S.byU??={};S.alerts??=[];S.alertLog??=[];S.retos??={};S.apuestas??=[];
   if(!S.years){S.years=[];const last={};for(const e of S.eqH||[])last[new Date(e.t).getFullYear()]=e;   // años anteriores, reconstruidos con el gráfico de la cuenta
     let prev=S.eqH?.[0];const cur=new Date(S.date).getFullYear();
     for(const y of Object.keys(last).map(Number).sort((a,b)=>a-b)){if(y>=cur||!prev)break;const e=last[y];S.years.push({y,r:e.e/prev.e-1,i:e.i/prev.i-1,tax:null});prev=e;}}
