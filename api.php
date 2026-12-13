@@ -77,7 +77,7 @@ function partida_nueva(string $scn, string $seed, int $gen): array
     return ['gen' => $gen, 'scn' => $scn, 'seed' => $seed, 'creada' => time(), 'n' => 0, 'reloj' => [['t' => ms(), 'k' => 0, 'v' => 0]], 'log' => []];
 }
 // Si la sala se quedó vacía, el reloj se paró EN_LINEA s después del último pulso (nadie pudo calcular más allá).
-// Con gente, la velocidad es la mediana de los votos de los conectados que pueden jugar (la menor si empatan: con dos, mandan los dos).
+// Con gente, la velocidad es la mediana de los votos de los conectados que pueden jugar; si empatan, la más rápida o la más lenta según Ajustes.
 function ajustar_reloj(array &$p, array $antes, array $ahora, array $sala): void
 {
     $fin = end($p['reloj']);
@@ -96,7 +96,7 @@ function ajustar_reloj(array &$p, array $antes, array $ahora, array $sala): void
     foreach ($ahora as $k => $x)
         if (time() - $x['t'] <= EN_LINEA && puede($sala, (string)$k, 'jugar') && !($sala['personas'][$k]['vetado'] ?? true)) $votos[] = (int)($x['vel'] ?? 0);
     sort($votos);
-    $v = $votos ? $votos[intdiv(count($votos) - 1, 2)] : 0;
+    $v = $votos ? $votos[intdiv(count($votos) - ($aj['velEmpate'] === 'lenta' ? 1 : 0), 2)] : 0;   // mediana; con número par, la de arriba o la de abajo
     while (count($p['reloj']) > 1 && $p['reloj'][1]['t'] <= ms()) array_shift($p['reloj']);   // tramos ya pasados
     if ($v === $fin['v']) return;
     $t = ms() + RETRASO;
@@ -179,7 +179,7 @@ case 'pulso':
     $pend = 0; $aprobadas = 0;                         // propuestas que puedo votar y propuestas mías ya aprobadas
     if ($aj['votos'] && puede($sala, $uid, 'operar'))
         foreach (votos_vivos(leer("$dir/votos.php")) as $x) {
-            if ($x['e'] === 'pend' && $x['uid'] !== $uid) $pend++;
+            if ($x['e'] === 'pend' && $x['uid'] !== $uid && (!isset($x['elig']) || in_array($uid, $x['elig'], true) && !in_array($uid, [...$x['si'], ...$x['no']], true))) $pend++;
             if ($x['e'] === 'ok' && $x['uid'] === $uid) $aprobadas++;
         }
     $msgs = leer("$dir/mensajes.php");
@@ -473,6 +473,8 @@ case 'ajustes':
     $n['tempAnios'] = max(1, min(10, (int)($json['tempAnios'] ?? 1)));
     $n['tempFecha'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($json['tempFecha'] ?? '')) ? $json['tempFecha'] : '';
     if ($n['temporada'] === 'fecha' && $n['tempFecha'] === '') $n['temporada'] = 'no';
+    $n['velEmpate'] = ($json['velEmpate'] ?? '') === 'lenta' ? 'lenta' : 'rapida';
+    $n['votoModo'] = in_array($json['votoModo'] ?? '', ['uno', 'mayoria', 'conectados'], true) ? $json['votoModo'] : 'mayoria';
     $n['listaRetos'] = [];
     foreach (array_slice((array)($json['listaRetos'] ?? []), 0, 10) as $r) {
         if (!is_array($r) || !in_array($r['tipo'] ?? '', TIPOS_RETO, true) || !is_numeric($r['v'] ?? null)) continue;
@@ -518,9 +520,15 @@ case 'proponer':
         if (!$datos) salir(400, ['error' => 'datos']);
         $tipo = 'orden';
     }
-    $id = editar("$dir/votos.php", function (array &$v) use ($uid, $yo, $tipo, $datos) {
+    // quién puede votar: los demás con permiso para operar (en modo «conectados», solo los que están ahora)
+    $modo = ajustes($sala)['votoModo']; $pres = leer("$dir/presencia.php"); $elig = [];
+    foreach ($sala['personas'] as $k => $p) if ((string)$k !== $uid && !$p['vetado'] && puede($sala, (string)$k, 'operar')
+        && ($modo !== 'conectados' || time() - ($pres[$k]['t'] ?? 0) <= EN_LINEA)) $elig[] = (string)$k;
+    $need = $modo === 'uno' ? 1 : intdiv(count($elig), 2) + 1;
+    $id = editar("$dir/votos.php", function (array &$v) use ($uid, $yo, $tipo, $datos, $elig, $need) {
         $id = ($v ? end($v)['id'] : 0) + 1;
-        $v[] = ['id' => $id, 'uid' => $uid, 'n' => $yo['nombre'], 't' => time(), 'tipo' => $tipo, 'd' => $datos, 'e' => 'pend', 'por' => null];
+        $v[] = ['id' => $id, 'uid' => $uid, 'n' => $yo['nombre'], 't' => time(), 'tipo' => $tipo, 'd' => $datos, 'e' => $elig ? 'pend' : 'ok', 'por' => null,
+                'elig' => $elig, 'need' => $need, 'si' => [], 'no' => []];
         if (count($v) > 100) array_splice($v, 0, count($v) - 100);
         return $id;
     });
@@ -536,7 +544,12 @@ case 'cumplida':
             if ($x['id'] !== $id) continue;
             if ($a === 'votar') {                           // vota otra persona, y solo mientras está abierta
                 if ($x['uid'] === $uid || $x['e'] !== 'pend') return false;
-                $x['e'] = $si ? 'ok' : 'no'; $x['por'] = $yo['nombre']; $x['tv'] = time();
+                if (isset($x['elig'])) {                    // por mayoría: cada uno vota una vez; decide en cuanto se alcanza o ya no se puede alcanzar
+                    if (!in_array($uid, $x['elig'], true) || in_array($uid, [...$x['si'], ...$x['no']], true)) return false;
+                    $x[$si ? 'si' : 'no'][] = $uid; $x['por'] = $yo['nombre']; $x['tv'] = time();
+                    if (count($x['si']) >= $x['need']) $x['e'] = 'ok';
+                    elseif (count($x['elig']) - count($x['no']) < $x['need']) $x['e'] = 'no';
+                } else { $x['e'] = $si ? 'ok' : 'no'; $x['por'] = $yo['nombre']; $x['tv'] = time(); }   // propuestas de antes
             } else {                                        // quien la propuso avisa de que ya la ha hecho
                 if ($x['uid'] !== $uid || $x['e'] !== 'ok') return false;
                 $x['e'] = 'hecha';

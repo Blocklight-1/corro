@@ -34,7 +34,7 @@ const ESCENARIOS = ['normal', 'crash87', 'crisis08', 'bubble'];
 const AJUSTES = ['resumen' => true, 'votos' => false, 'votoMin' => 5000, 'votoLev' => true, 'avisos' => true, 'notas' => true,
                  'retos' => true, 'listaRetos' => [], 'registro' => true, 'pestana' => true, 'menciones' => true,
                  'chatLento' => false, 'chatSeg' => 30, 'chat' => true, 'actividad' => true, 'sistema' => true, 'apuestas' => true,
-                 'temporada' => 'no', 'tempAnios' => 1, 'tempFecha' => ''];
+                 'temporada' => 'no', 'tempAnios' => 1, 'tempFecha' => '', 'velEmpate' => 'rapida', 'votoModo' => 'mayoria'];
 const TIPOS_RETO = ['indice', 'objetivo', 'suelo', 'diversificar'];
 
 if (is_file(__DIR__ . '/config.php')) require __DIR__ . '/config.php';

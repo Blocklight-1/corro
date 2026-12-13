@@ -262,6 +262,13 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 #sala .chk2{font-size:14px;display:flex;align-items:center;gap:4px}
 #sala input[type=checkbox]{accent-color:var(--tapete)}
 #salaMsg{min-height:1.4em;margin:10px 0 0;font-size:14px}
+/* respuesta al pulsar: todo botón se hunde un poco; los importantes sueltan un destello breve */
+button,a.boton,.desp>summary{transition:transform .12s ease,background-color .15s,border-color .15s,color .15s,box-shadow .2s}
+button:active:not(:disabled),a.boton:active,.desp>summary:active{transform:scale(.95)}
+.prim:not(:disabled):hover,#oBuy:hover,#oSell:hover{box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.prim:active:not(:disabled),#oBuy:active,#oSell:active,.seg button:active,#bSala:active,#chatForm button:active{animation:destello .35s ease-out}
+@keyframes destello{from{box-shadow:0 0 0 0 rgba(200,162,74,.55)}to{box-shadow:0 0 0 9px rgba(200,162,74,0)}}
+@media (prefers-reduced-motion:reduce){button,a.boton,.desp>summary{transition:none}button:active:not(:disabled),a.boton:active,.desp>summary:active{transform:none}.prim:active,#oBuy:active,#oSell:active,.seg button:active,#bSala:active,#chatForm button:active{animation:none}}
 /* tema claro: el resto pasa a papel; la pizarra de cotizaciones y el gráfico se quedan oscuros (los colores del lienzo son fijos) */
 body.claro{--tapete:#EFEBDF;--pizarra:#F8F5EC;--hondo:#E6E1D3;--raya:#CFC9B8;--tiza:#1C2B25;--gris:#5C6E65;--laton:#8A6A1E;--sube:#2B7A4B;--baja:#B0452C}
 body.claro #pizarra,body.claro #chartBox{--tapete:#10261F;--pizarra:#0A1A15;--hondo:#0D211B;--raya:#22433A;--tiza:#E9E6DA;--gris:#8FA79C;--laton:#C8A24A;--sube:#7CC99B;--baja:#E8846F;background:var(--tapete);color:var(--tiza)}
@@ -667,7 +674,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  voAprobada:'Han aprobado una propuesta tuya: ejecútala en Sala > Votaciones.',voFail:'No se ha podido ejecutar: mira el aviso junto a la orden.',voDone:'Hecho',voVotado:'Voto registrado',
  voH:['Propuesta','Quién','Qué','Estado',''],voSi:'Aprobar',voNo:'Rechazar',voHacer:'Ejecutar',voEmpty:'No hay propuestas.',
  voE:{pend:'Pendiente',ok:'Aprobada',no:'Rechazada',hecha:'Ejecutada',cad:'Caducada'},
- voNote:a=>`Las operaciones de más de ${a.v}${a.lev?' y las subidas de apalancamiento':''} necesitan el visto bueno de otra persona con permiso para operar. Basta con un voto, y las propuestas caducan a las 24 horas. La operación se hace al precio del momento en que se ejecuta.`,
+ voNote:a=>`Las operaciones de más de ${a.v}${a.lev?' y las subidas de apalancamiento':''} necesitan el visto bueno de los demás con permiso para operar (${t('voModoN')[a.modo]}), y las propuestas caducan a las 24 horas. La operación se hace al precio del momento en que se ejecuta.`,
  voLev:a=>`Subir el apalancamiento a ${a}×`,voOrd:a=>`${a.w} ${a.q} ${a.sym} (${a.ty}), unos ${a.v}`,
  retoTxt:{objetivo:v=>`Llegar a ${money(v,0)} de patrimonio`,suelo:v=>`No bajar nunca del ${fmt(v,0)} % del capital inicial`,diversificar:v=>`Tener ${fmt(v,0)} valores distintos a la vez`,
   indice:v=>v?`Ganar al índice en un año por ${fmt(v,0)} puntos o más`:'Ganar al índice en un año'},
@@ -681,7 +688,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  regA:{alta:'Da de alta a',permisos:'Cambia los permisos de',veto:'Veta a',readmision:'Readmite a',restablecer:'Pone contraseña nueva a',restaurar:'Recupera la copia',
   reinicio:'Empieza otra partida',union:'Pone código de unión con permisos:',unionNo:'Quita el código de unión',unido:'Se une con el código',ajustes:'Cambia los ajustes:',admin:'Hace admin a',descarga:'Descarga la partida',abandona:'Abandona la partida'},
  ajN:{resumen:'Resumen al entrar',votos:'Votación de operaciones grandes',avisos:'Avisos de precio',notas:'Notas en los valores',carteras:'Carteras individuales',
-  retos:'Retos',registro:'Registro de acciones',pestana:'Aviso en la pestaña',menciones:'Menciones con @',chatLento:'Modo lento del chat',chat:'Chat siempre visible',actividad:'Actividad en directo',sistema:'Avisos del sistema',apuestas:'Apuestas',chatSeg:'segundos del modo lento',temporada:'temporadas',tempAnios:'años de la temporada',tempFecha:'fecha de fin',votoMin:'importe mínimo',votoLev:'apalancamiento',listaRetos:'lista de retos'},
+  retos:'Retos',registro:'Registro de acciones',pestana:'Aviso en la pestaña',menciones:'Menciones con @',chatLento:'Modo lento del chat',chat:'Chat siempre visible',actividad:'Actividad en directo',sistema:'Avisos del sistema',apuestas:'Apuestas',chatSeg:'segundos del modo lento',velEmpate:'empate en la velocidad',votoModo:'cómo se aprueban las propuestas',temporada:'temporadas',tempAnios:'años de la temporada',tempFecha:'fecha de fin',votoMin:'importe mínimo',votoLev:'apalancamiento',listaRetos:'lista de retos'},
  ajD:{resumen:'Al entrar, cada persona ve lo que han hecho los demás desde su última visita.',
   votos:'Las operaciones grandes de la cartera común necesitan el visto bueno de otra persona con permiso para operar.',
   avisos:'Cualquiera puede pedir un aviso cuando un valor llegue a un precio. Salta en las noticias.',
@@ -702,6 +709,8 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  jugCon:a=>`Conectado, vota ${a}`,jugDes:'Sin conexión',amAdd:'Añadir amigo',amSent:'Solicitud enviada',amAcc:'Aceptar amistad',amTag:'amigo',
  amNote:'Tus amigos salen primero. En «Mis partidas» ves si están conectados y puedes añadirlos a las partidas que gestionas.',
  hecho:'Hecho por Blocklight',verMail:'Ver email',
+ voT:'Votaciones',velEmp:'Velocidad con empate:',velEmpN:{rapida:'avanza la más rápida',lenta:'manda la más lenta'},voModoL:'Propuestas de operaciones grandes:',
+ voModoN:{uno:'basta un voto',mayoria:'mayoría de quienes pueden operar',conectados:'mayoría de los conectados'},
  tmpT:'Temporada',tmpOp:{no:'Sin final',anios:'Acaba tras unos años de juego',fecha:'Acaba en una fecha real'},tmpAnios:'Años de juego',tmpFecha:'Fecha de fin',
  tmpNota:'Al acabar, el mercado se para para todos y se muestra la clasificación; quien puede reiniciar empieza la siguiente. Con fecha real, acaba al terminar ese día.',
  tmpFin:'Temporada terminada',tmpFinP:'El mercado se ha parado. Esta es la clasificación final.',tmpSig:'Empezar la siguiente temporada',
@@ -889,7 +898,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  voAprobada:'A proposal of yours was approved: execute it in Room > Votes.',voFail:'It couldn’t be executed: see the message next to the order.',voDone:'Done',voVotado:'Vote recorded',
  voH:['Proposed','Who','What','Status',''],voSi:'Approve',voNo:'Reject',voHacer:'Execute',voEmpty:'No proposals.',
  voE:{pend:'Pending',ok:'Approved',no:'Rejected',hecha:'Executed',cad:'Expired'},
- voNote:a=>`Trades above ${a.v}${a.lev?' and leverage increases':''} need the approval of someone else who can trade. One vote is enough, and proposals expire after 24 hours. The trade is done at the price when it is executed.`,
+ voNote:a=>`Trades above ${a.v}${a.lev?' and leverage increases':''} need the approval of the others who can trade (${t('voModoN')[a.modo]}), and proposals expire after 24 hours. The trade is done at the price when it is executed.`,
  voLev:a=>`Raise leverage to ${a}×`,voOrd:a=>`${a.w} ${a.q} ${a.sym} (${a.ty}), about ${a.v}`,
  retoTxt:{objetivo:v=>`Reach ${money(v,0)} net worth`,suelo:v=>`Never fall below ${fmt(v,0)}% of the starting capital`,diversificar:v=>`Hold ${fmt(v,0)} different stocks at once`,
   indice:v=>v?`Beat the index in a year by ${fmt(v,0)} points or more`:'Beat the index in a year'},
@@ -903,7 +912,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  regA:{alta:'Adds',permisos:'Changes the permissions of',veto:'Bans',readmision:'Readmits',restablecer:'Sets a new password for',restaurar:'Restores backup',
   reinicio:'Starts another game',union:'Sets a join code with permissions:',unionNo:'Removes the join code',unido:'Joins with the code',ajustes:'Changes settings:',admin:'Makes admin',descarga:'Downloads the game',abandona:'Leaves the game'},
  ajN:{resumen:'Summary on entry',votos:'Votes on large trades',avisos:'Price alerts',notas:'Notes on stocks',carteras:'Individual portfolios',
-  retos:'Challenges',registro:'Action log',pestana:'Browser tab notice',menciones:'@mentions',chatLento:'Chat slow mode',chat:'Always-visible chat',actividad:'Live activity',sistema:'System notifications',apuestas:'Bets',chatSeg:'slow mode seconds',temporada:'seasons',tempAnios:'season years',tempFecha:'end date',votoMin:'minimum amount',votoLev:'leverage',listaRetos:'challenge list'},
+  retos:'Challenges',registro:'Action log',pestana:'Browser tab notice',menciones:'@mentions',chatLento:'Chat slow mode',chat:'Always-visible chat',actividad:'Live activity',sistema:'System notifications',apuestas:'Bets',chatSeg:'slow mode seconds',velEmpate:'speed tie',votoModo:'how proposals pass',temporada:'seasons',tempAnios:'season years',tempFecha:'end date',votoMin:'minimum amount',votoLev:'leverage',listaRetos:'challenge list'},
  ajD:{resumen:'On entry, each person sees what the others have done since their last visit.',
   votos:'Large trades in the shared portfolio need the approval of someone else who can trade.',
   avisos:'Anyone can ask for an alert when a stock reaches a price. It shows up in the news.',
@@ -924,6 +933,8 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  jugCon:a=>`Online, votes ${a}`,jugDes:'Offline',amAdd:'Add friend',amSent:'Request sent',amAcc:'Accept friend',amTag:'friend',
  amNote:'Your friends come first. In “My games” you can see whether they are online and add them to games you manage.',
  hecho:'Made by Blocklight',verMail:'Show email',
+ voT:'Voting',velEmp:'Speed on a tie:',velEmpN:{rapida:'the faster one goes',lenta:'the slower one wins'},voModoL:'Large-trade proposals:',
+ voModoN:{uno:'one vote is enough',mayoria:'majority of those who can trade',conectados:'majority of those online'},
  tmpT:'Season',tmpOp:{no:'No end',anios:'Ends after some game years',fecha:'Ends on a real date'},tmpAnios:'Game years',tmpFecha:'End date',
  tmpNota:'When it ends, the market stops for everyone and the final standings are shown; whoever can restart begins the next one. With a real date, it ends when that day is over.',
  tmpFin:'Season over',tmpFinP:'The market has stopped. These are the final standings.',tmpSig:'Start the next season',
@@ -2372,10 +2383,10 @@ async function renderSala(keepMsg){
     }else if(salaTab==='votos'){
       const L=await load('votos'),VOC={pend:'wa',ok:'up',no:'dn',hecha:'mu',cad:'mu'};
       B.innerHTML=table(t('voH'),L.map(x=>{let b='';
-        if(x.e==='pend'&&x.uid!==ME.id&&can('operar'))b=`<button class="txt" data-v="${x.id}" data-si="1">${t('voSi')}</button><button class="txt" data-v="${x.id}" data-si="0">${t('voNo')}</button>`;
+        if(x.e==='pend'&&x.uid!==ME.id&&can('operar')&&(!x.elig||x.elig.includes(ME.id)&&![...x.si,...x.no].includes(ME.id)))b=`<button class="txt" data-v="${x.id}" data-si="1">${t('voSi')}</button><button class="txt" data-v="${x.id}" data-si="0">${t('voNo')}</button>`;
         else if(x.e==='ok'&&x.uid===ME.id)b=`<button class="prim" data-x="${x.id}">${t('voHacer')}</button>`;
-        return `<tr><td>${when(x.t)}</td><td><b>${esc(x.n)}</b></td><td>${voteTxt(x)}</td><td class="${VOC[x.e]}">${t('voE')[x.e]}${x.por?' · '+esc(x.por):''}</td><td>${b}</td></tr>`}),t('voEmpty'))+
-        `<p class="mu2">${t('voNote',{v:money(SALA.ajustes.votoMin),lev:SALA.ajustes.votoLev})}</p>`;
+        return `<tr><td>${when(x.t)}</td><td><b>${esc(x.n)}</b></td><td>${voteTxt(x)}</td><td class="${VOC[x.e]}">${t('voE')[x.e]}${x.need>1?` (${x.si.length}/${x.need})`:''}${x.por?' · '+esc(x.por):''}</td><td>${b}</td></tr>`}),t('voEmpty'))+
+        `<p class="mu2">${t('voNote',{v:money(SALA.ajustes.votoMin),lev:SALA.ajustes.votoLev,modo:SALA.ajustes.votoModo||'uno'})}</p>`;
       B.querySelectorAll('button[data-v]').forEach(b=>b.onclick=async()=>{const r=await srvPost('votar',{id:+b.dataset.v,si:b.dataset.si==='1'});
         r.ok?salaSay('up','voVotado'):errSay(r);srvPulse();renderSala(true)});
       B.querySelectorAll('button[data-x]').forEach(b=>b.onclick=()=>execProposal(L.find(x=>x.id===+b.dataset.x)));
@@ -2401,6 +2412,8 @@ async function renderSala(keepMsg){
           (k==='votos'?`<div class="fila2 ajSub"><label class="chk2">${t('ajVotoMin')} <input type="number" id="ajMin" min="0" step="100" value="${A.votoMin}" style="width:110px"></label>`+
             `<label class="chk2"><input type="checkbox" id="ajLev"${A.votoLev?' checked':''}> ${t('ajVotoLev')}</label></div>`:'')+
           (k==='chatLento'?`<div class="fila2 ajSub"><label class="chk2">${t('ajChatSeg')} <input type="number" id="ajSeg" min="3" max="3600" step="1" value="${A.chatSeg}" style="width:90px"></label></div>`:'')).join('')+
+        `<h4>${t('voT')}</h4><div class="fila2"><label class="chk2">${t('velEmp')} <select id="ajVE">${['rapida','lenta'].map(k=>`<option value="${k}"${A.velEmpate===k?' selected':''}>${t('velEmpN')[k]}</option>`).join('')}</select></label></div>`+
+        `<div class="fila2"><label class="chk2">${t('voModoL')} <select id="ajVM">${['uno','mayoria','conectados'].map(k=>`<option value="${k}"${A.votoModo===k?' selected':''}>${t('voModoN')[k]}</option>`).join('')}</select></label></div>`+
         `<h4>${t('tmpT')}</h4><div class="fila2"><select id="ajTmp" aria-label="${esc(t('tmpT'))}">${['no','anios','fecha'].map(k=>`<option value="${k}"${A.temporada===k?' selected':''}>${t('tmpOp')[k]}</option>`).join('')}</select>`+
         `<input type="number" id="ajTA" min="1" max="10" value="${A.tempAnios}" aria-label="${esc(t('tmpAnios'))}" style="flex:0 0 80px;min-width:0"${A.temporada==='anios'?'':' hidden'}>`+
         `<input type="date" id="ajTF" value="${esc(A.tempFecha)}" aria-label="${esc(t('tmpFecha'))}" style="flex:0 0 170px;min-width:0"${A.temporada==='fecha'?'':' hidden'}></div><p class="mu2">${t('tmpNota')}</p>`+
@@ -2412,6 +2425,7 @@ async function renderSala(keepMsg){
       $('ajTipo').onchange=hint;
       B.querySelectorAll('[data-aj]').forEach(i=>i.onchange=()=>{A[i.dataset.aj]=i.checked});
       $('ajMin').oninput=e=>{A.votoMin=Math.max(0,Math.floor(+e.target.value)||0)};$('ajLev').onchange=e=>{A.votoLev=e.target.checked};
+      $('ajVE').onchange=e=>{A.velEmpate=e.target.value};$('ajVM').onchange=e=>{A.votoModo=e.target.value};
       $('ajTmp').onchange=e=>{A.temporada=e.target.value;$('ajTA').hidden=A.temporada!=='anios';$('ajTF').hidden=A.temporada!=='fecha'};
       $('ajTA').oninput=e=>{A.tempAnios=Math.min(10,Math.max(1,Math.floor(+e.target.value)||1))};$('ajTF').oninput=e=>{A.tempFecha=e.target.value};
       $('ajSeg').oninput=e=>{A.chatSeg=Math.min(3600,Math.max(3,Math.floor(+e.target.value)||3))};

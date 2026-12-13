@@ -43,6 +43,9 @@ input,select{color:var(--tiza);background:var(--hondo);border:1px solid var(--ra
 input:focus,select:focus{outline:none;border-color:var(--laton)}
 button{margin-top:18px;cursor:pointer;background:var(--laton);color:var(--pizarra);border:0;font-weight:600}
 button:hover{filter:brightness(1.08)}
+button{transition:transform .12s ease,filter .15s,box-shadow .2s}button:active{transform:scale(.97);animation:destello .35s ease-out}
+@keyframes destello{from{box-shadow:0 0 0 0 rgba(200,162,74,.55)}to{box-shadow:0 0 0 9px rgba(200,162,74,0)}}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none;animation:none}}
 :focus-visible{outline:2px solid var(--laton);outline-offset:2px}
 .error{color:var(--baja);margin:12px 0 0}
 .ok{color:var(--sube);margin:0 0 14px}
