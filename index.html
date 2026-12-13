@@ -480,7 +480,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  trW:{buy:'Compra',sell:'Venta',short:'Venta en corto',cover:'Recompra de corto',payout:'Liquidación'},trForced:'forzosa',
  trNote:a=>`Se guardan las últimas ${a} operaciones. El resultado incluye las comisiones.`,csv:'Descargar CSV',close:'Cerrar',
  ldConfirm:'¿Cargar esta partida? Sustituirá a la actual: si quieres conservarla, descárgala antes con «Guardar partida».',
- ldBad:'El archivo no es una partida de Corro válida.',ldOk:'Partida cargada',m_saved:'Partida descargada',
+ ldBad:'El archivo no es una partida de Corro válida.',ldOk:'Partida cargada',srvSync:'Partida actualizada con lo último que guardó tu compañero',srvClash:'Tu compañero guardó antes que tú: se ha cargado su partida y tus últimos cambios se han perdido',srvOff:'No se puede guardar en el servidor: de momento la partida solo se guarda en este navegador',m_saved:'Partida descargada',
  tutStep:a=>`Paso ${a.i} de ${a.n}`,tutNext:'Siguiente',tutPrev:'Anterior',tutSkip:'Saltar el recorrido',tutEnd:'Empezar a jugar',
  tut:[
   ['Bienvenido a Corro','Empiezas con 10.000 € para invertir en una bolsa simulada. Los precios son aleatorios, pero siguen las reglas de un mercado real: rachas de volatilidad, noticias, resultados y caídas bruscas. Es un juego: las empresas son ficticias y nada de esto es asesoramiento financiero.'],
@@ -584,7 +584,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  trW:{buy:'Buy',sell:'Sell',short:'Short sale',cover:'Short cover',payout:'Settlement'},trForced:'forced',
  trNote:a=>`The last ${a} trades are kept. Profit/loss includes commissions.`,csv:'Download CSV',close:'Close',
  ldConfirm:'Load this game? It will replace the current one: if you want to keep it, download it first with “Save game”.',
- ldBad:'This file is not a valid Corro game.',ldOk:'Game loaded',m_saved:'Game downloaded',
+ ldBad:'This file is not a valid Corro game.',ldOk:'Game loaded',srvSync:'Game updated with your partner’s latest save',srvClash:'Your partner saved first: their game has been loaded and your latest changes were lost',srvOff:'Can’t save to the server: for now the game is only saved in this browser',m_saved:'Game downloaded',
  tutStep:a=>`Step ${a.i} of ${a.n}`,tutNext:'Next',tutPrev:'Back',tutSkip:'Skip the tour',tutEnd:'Start playing',
  tut:[
   ['Welcome to Corro','You start with €10,000 to invest in a simulated stock market. Prices are random, but they follow the rules of a real market: bursts of volatility, news, earnings and sudden crashes. It’s a game: the companies are fictional and none of this is financial advice.'],
@@ -1367,17 +1367,52 @@ $('ldFile').onchange=async e=>{
   let st=null; try{if(f.size<50e6)st=gameFrom(JSON.parse(await f.text()))}catch(_){}
   if(!st)return say('dn','ldBad');
   if(!confirm(t('ldConfirm')))return;
-  S=st;S.speed=0;S.silent=false;migrate();
-  sel='SIM15';view='d6';breaking=null;calCache={day:-1,dates:[]};statDay=-1;$('oPx').value='';
-  save();render(true);renderStats();say('up','ldOk');
+  useState(st,true);say('up','ldOk');
 };
+// pone en juego una partida ya validada; al sincronizar con el servidor (fresh=false) se conserva el valor y la vista que se estaban mirando
+function useState(st,fresh){
+  S=st;S.speed=0;S.silent=false;migrate();
+  if(fresh||!S.stocks.some(s=>s.sym===sel))sel='SIM15';if(fresh)view='d6';
+  breaking=null;calCache={day:-1,dates:[]};statDay=-1;$('oPx').value='';
+  save();render(true);renderStats();if(!running){running=true;requestAnimationFrame(loop)}
+}
 addEventListener('scroll',()=>{if(tourI>=0)tourPlace()},{passive:true});
 
 // ================== GUARDADO Y BUCLE ==================
 const KEY='bolsaSim.v1'; let lastSave=0;
-function save(){try{S.rs=RS;localStorage.setItem(KEY,JSON.stringify(S));lastSave=performance.now()}catch(e){}}
+function save(){try{S.rs=RS;localStorage.setItem(KEY,JSON.stringify(S));lastSave=performance.now()}catch(e){}srvQueue()}
 function saveSoon(){if(performance.now()-lastSave>3000)save()}
 addEventListener('beforeunload',()=>{if(S)save()});
+
+// ---- partida compartida: solo cuando la página la sirve index.php (con contraseña) desde el servidor ----
+// Hay una única partida para todos los que entran. Cada guardado lleva la versión de la que parte: si el otro jugador
+// guardó antes, el servidor lo rechaza y se carga su partida. Conviene jugar por turnos, no a la vez.
+const SRV=!!window.CORRO_SRV, API={headers:{'X-Corro':'1'},cache:'no-store'};
+let srvV=0,srvJson='',srvAt=-1e9,srvT=0,srvBusy=false,srvWarned=false;
+const srvJ=()=>{S.rs=RS;return JSON.stringify(S)};
+async function srvGet(q){const r=await fetch('api.php'+q,API);if(r.status===401){location.reload();throw 0}if(!r.ok)throw 0;return r.json()}
+function srvQueue(){if(SRV&&!srvT)srvT=setTimeout(srvPush,Math.max(0,10000-(performance.now()-srvAt)))}  // como mucho un envío cada 10 s
+async function srvPush(){
+  srvT=0;if(!S||srvBusy)return;const j=srvJ();if(j===srvJson)return;
+  srvBusy=true;srvAt=performance.now();let clash=false;
+  try{const r=await fetch('api.php?base='+srvV,{...API,method:'POST',body:j});
+    if(r.status===401)return location.reload();
+    if(r.status===409)clash=true;else if(!r.ok)throw 0;else{srvV=(await r.json()).v;srvJson=j;srvWarned=false}
+  }catch(_){if(!srvWarned){srvWarned=true;say('wa','srvOff')}}finally{srvBusy=false}
+  if(clash)srvPull(true);
+}
+async function srvPull(clash){
+  if(srvBusy)return;srvBusy=true;
+  try{const o=await srvGet('');const st=o.state&&gameFrom({app:'corro',state:o.state});
+    if(st){srvV=o.v;useState(st,false);srvJson=srvJ();say('wa',clash?'srvClash':'srvSync')}else srvV=o.v;
+  }catch(_){}finally{srvBusy=false}
+}
+// cada 20 s (y al volver a la pestaña) se mira si el otro jugador ha guardado algo nuevo
+async function srvCheck(){
+  if(!SRV||!S||srvBusy||document.hidden||tourI>=0||!$('ng').hidden)return;
+  try{const o=await srvGet('?v');if(o.v>srvV)srvPull(srvJ()!==srvJson)}catch(_){}
+}
+if(SRV){setInterval(srvCheck,20000);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(srvT);srvPush()}else srvCheck()})}
 let last=performance.now(),acc=0,statDay=-1,running=false;
 function loop(ts){
   const dt=Math.min(.25,(ts-last)/1000);last=ts;acc+=dt*S.speed;let n=0;
@@ -1410,9 +1445,15 @@ function migrate(){                                                         // p
   etf().spb=Math.max(etf().spb,3);
 }
 let seen=false;try{seen=!!localStorage.getItem('corro.tour')}catch(_){}
-try{S=JSON.parse(localStorage.getItem(KEY));if(S){S.speed=0;S.silent=false}}catch(e){S=null}
-if(S&&S.stocks){migrate();applyLang();running=true;requestAnimationFrame(loop);if(!seen)tourShow(0);}
-else{S=null;applyLang();startGame('normal',newSeed(),()=>{if(!seen)tourShow(0)});}
+(async()=>{
+  // en el servidor manda la partida compartida; si aún no hay ninguna, la de este navegador pasa a ser la compartida
+  let fromSrv=false;
+  if(SRV)try{const o=await srvGet('');srvV=o.v||0;const st=o.state&&gameFrom({app:'corro',state:o.state});if(st){S=st;fromSrv=true}}catch(_){}
+  if(!fromSrv)try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+  if(S){S.speed=0;S.silent=false}
+  if(S&&S.stocks){migrate();if(fromSrv)srvJson=srvJ();applyLang();running=true;requestAnimationFrame(loop);if(!seen)tourShow(0);if(SRV&&!fromSrv)srvQueue()}
+  else{S=null;applyLang();startGame('normal',newSeed(),()=>{if(!seen)tourShow(0)});}
+})();
 </script>
 </body>
 </html>

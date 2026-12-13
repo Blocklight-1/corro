@@ -1,0 +1,8 @@
+# Nada de esta carpeta se sirve por web: index.php y api.php la leen desde el disco
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

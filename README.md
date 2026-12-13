@@ -29,6 +29,16 @@ Abre `index.html` en cualquier navegador moderno. No hace falta instalar nada ni
 2. En el repositorio, ve a **Settings → Pages**, elige la rama `main` y la carpeta `/ (root)`.
 3. En un par de minutos estará en `https://<tu-usuario>.github.io/<repositorio>/`.
 
+## Partida compartida con contraseña (servidor con PHP)
+
+Para jugar entre varias personas la misma partida, el juego puede servirse desde un hosting con PHP 8:
+
+1. Copia `datos/config.example.php` como `datos/config.php` y pon la contraseña en `CLAVE` y un texto largo al azar en `SECRETO`.
+2. Guarda los datos del FTP en `%USERPROFILE%\_netrc` y ejecuta `.\subir.ps1` (sube el juego a la carpeta `corro/`).
+3. Entra en `https://tu-dominio/corro/`. Cada navegador pide la contraseña una vez y la recuerda un año; `?salir` cierra la sesión.
+
+Hay una sola partida para todos y se guarda en el servidor cada 10 segundos. Si dos personas juegan a la vez, gana quien guarda primero y al otro se le carga esa partida, así que conviene jugar por turnos.
+
 ## Licencia
 
 El código se publica con licencia MIT (ver `LICENSE`). Las tipografías Barlow de la carpeta `fonts` tienen su propia licencia, la SIL Open Font License 1.1 (ver `fonts/OFL.txt`).
