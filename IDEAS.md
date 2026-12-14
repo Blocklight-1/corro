@@ -5,7 +5,7 @@ Cosas que se han propuesto pero aún no están hechas. Salvo lo que se indica co
 - **Especular con pisos y otros activos**: además de acciones, poder comprar y vender inmuebles (pisos, locales, garajes) y quizá otros activos, con sus propias reglas (precio por barrio, alquileres, hipoteca, gastos e impuestos de compraventa, poca liquidez). Lo decidido hasta ahora está en [Inmuebles: decisiones](#inmuebles-decisiones).
 - **Abrir negocios**: montar negocios propios (bares, tiendas, restaurantes…) y hacerlos crecer hasta formar cadenas, con varios locales, franquicias, gastos de personal y alquiler, beneficios que dependen de la ubicación y la competencia, y la posibilidad de vender el negocio o sacar la cadena a bolsa.
 - **Ordenar los selectores de Sala**: los selectores de arriba de la ventana «Sala» se entienden mal. Hay que agruparlos en categorías más grandes según lo que tengan en común. Lo decidido hasta ahora está en [Sala: decisiones](#sala-decisiones).
-- **Pestaña principal de perfil**: hablarlo más adelante (lo pidió el usuario el 14-12-2026).
+- **Perfil global y ficha de partida**: rehacer el perfil. Lo decidido está en [Perfil: decisiones](#perfil-decisiones).
 
 ## Inmuebles: decisiones
 
@@ -283,3 +283,76 @@ Hoy Ajustes es una lista larga de interruptores. Se divide en apartados con tít
 ### Mi cuenta
 
 Mi cuenta pasa a ser un grupo y en ella van los ajustes personales de cada jugador. Por ejemplo, la sección Avisos y teletipo incluirá qué eventos de inmuebles y de negocios ve cada uno en su teletipo.
+
+## Perfil: decisiones
+
+Decidido en la entrevista del 14-12-2026. Todavía no hay nada programado.
+
+**Cómo es hoy**: el perfil es un formulario en Sala > Mi cuenta (color, frase, valor favorito, estilo inversor y si enseñas la cartera). El perfil de los demás se ve desde Jugadores.
+
+### Dos niveles
+
+- **Perfil global**: está en «Mis partidas» y no depende de ninguna partida. Incluye:
+  - la presentación, que es la misma en todas las partidas;
+  - los logros y trofeos de todas las partidas;
+  - el historial: partidas jugadas, mejor rentabilidad y temporadas ganadas;
+  - los amigos.
+- **Ficha de partida**: es la sección Perfil, la primera de Sala > Mi cuenta. Deja de ser un formulario y pasa a ser tu ficha tal como la ven los demás, con un botón «Editar». La misma página sirve para ver la ficha de otro jugador. Muestra:
+  - los resultados de esa partida: patrimonio, rentabilidad frente al índice, gráfica de evolución, puesto, y mejor y peor operación;
+  - el patrimonio completo: cartera de bolsa y, cuando existan, inmuebles, negocios y cadenas;
+  - la actividad reciente: operaciones grandes, logros, compras de pisos, aperturas de negocios…
+
+### Imagen
+
+- Monograma con color, como ahora.
+- Además, una colección de emblemas dibujados por el juego (toro, oso, lingote, edificio, fábrica…) que se desbloquean con logros.
+- No se pueden subir fotos, así que no hay nada que moderar ni que guardar.
+
+### Logros de cuenta y vitrina
+
+- Además de los nueve logros de cada partida, hay logros que se acumulan entre partidas (gana 5 temporadas, juega 10 años seguidos, abre tu primera cadena…).
+- Tienen niveles de bronce, plata y oro.
+- En una vitrina en lo alto del perfil enseñas los 3 trofeos que elijas.
+
+### Privacidad por apartados
+
+- **Quién puede ver el perfil global**: cualquier cuenta, pero solo lo que tú permitas.
+- **Cuatro niveles**: cada apartado (presentación, trofeos, resultados, cartera, inmuebles, negocios, actividad, historial) puede verlo:
+  - todo el mundo;
+  - tus compañeros de partida y tus amigos;
+  - solo tus amigos;
+  - nadie.
+- **Por defecto, prudente**:
+  - presentación y trofeos: todo el mundo;
+  - resultados: compañeros y amigos;
+  - cartera, inmuebles, negocios y actividad: solo amigos.
+
+  Se avisa al registrarse y se cambia en Mi cuenta.
+- **El Dev ve todos los apartados**, también los ocultos, y cada vez que lo hace queda en el registro.
+
+### Cómo se llega a un perfil
+
+- Pulsando el nick en cualquier sitio: chat, Jugadores, teletipo, clasificación, historial de operaciones…
+- Con un buscador por nick en «Mis partidas».
+- Desde la clasificación global (ver abajo).
+
+### Clasificación global
+
+Son varias tablas, cada una en su pestaña:
+
+- **Logros**: puntos por los logros de cuenta (bronce 1, plata 3, oro 10). Si hay empate, gana quien llegó antes.
+- **Dinero**: el mayor patrimonio alcanzado en una partida. Como no todas las partidas empiezan igual, se compara la rentabilidad sobre el capital inicial y se indica en qué partida se consiguió.
+- **Temporadas**: temporadas ganadas. Si hay empate, cuentan los segundos y terceros puestos.
+- **Ganar al índice**: rentabilidad media anual por encima del índice, sumando todas las partidas. Hace falta haber jugado al menos 3 años de juego, para que no gane quien acierta una vez.
+- **Empresario**, cuando existan los negocios y los inmuebles: el valor de las cadenas, los negocios y los inmuebles.
+
+Cómo funcionan las tablas:
+
+- Cada tabla tiene dos periodos: «Este mes» y «Siempre».
+- Solo apareces en una tabla si el apartado del perfil del que salen sus datos es visible para todo el mundo. Si no, no sales, y en tu perfil se explica por qué.
+- Cada tabla enseña los 50 primeros y tu puesto, aunque estés más abajo.
+
+### Acciones desde el perfil de otro
+
+- Pedir amistad, mandar un mensaje privado, retarle a una apuesta y proponerle un negocio.
+- Comparar su rentabilidad con la tuya en la misma gráfica.
