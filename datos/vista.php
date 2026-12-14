@@ -61,7 +61,7 @@ h2.sep{margin-top:26px}
 /* «Mis partidas»: saludo arriba, a la izquierda tus partidas y tu cuenta, a la derecha los mensajes privados */
 .cabeza2{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid var(--raya);padding-bottom:12px;margin-bottom:18px}
 .cabeza2 p{margin:0}.salir{color:var(--gris);white-space:nowrap;padding-top:4px}.salir:hover{color:var(--tiza)}
-.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:36px;align-items:start}
+.dos{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:start}
 .der{position:sticky;top:16px}#pvMsg{margin:8px 0 0;min-height:1.4em}
 @media (max-width:860px){.dos{grid-template-columns:1fr}.der{position:static}}
 @media (max-width:600px){body{padding:10px}main{padding:22px 16px}details{padding:0}details>summary{padding:12px 0}.amigo button{padding:9px 14px}}
@@ -77,6 +77,32 @@ button.sec{background:transparent;color:var(--tiza);border:1px solid var(--raya)
 .ojoBtn{position:absolute;right:2px;top:2px;bottom:2px;width:40px;margin:0;padding:0;background:transparent;color:var(--gris);display:grid;place-items:center}
 .ojoBtn:hover{color:var(--tiza);filter:none}
 .ojoBtn[aria-pressed="false"] .tacha{display:none}
+/* perfil: monograma grande y nick; las partidas como filas de la pizarra del juego */
+.ficha{display:flex;gap:18px;align-items:center;min-width:0}
+.mono{display:inline-grid;place-items:center;border-radius:50%;color:var(--pizarra);font:600 15px/1 "Barlow Condensed",sans-serif;width:34px;height:34px;flex:none}
+.ficha>.mono{width:76px;height:76px;font-size:34px}
+.mono.laton{background:var(--laton)}.mono.sube{background:var(--sube)}.mono.baja{background:var(--baja)}.mono.cielo{background:#8DB7D6}.mono.lila{background:#B9A3D6}.mono.tiza{background:var(--tiza)}
+.ficha h2{font-size:44px;line-height:1;margin:0;overflow-wrap:anywhere}
+.ficha p{margin:4px 0 0}.ficha .frase{color:var(--tiza);font-size:16px}.ficha .meta{font-size:14px}.ficha form{margin-top:8px}.ficha form button{width:auto;margin:0;padding:6px 14px}
+p.on,.on{color:var(--sube)}
+.tablero{margin:8px 0 22px}
+.tablero .fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:10px 12px;border-top:1px solid var(--raya);text-align:left}
+.partidas button.fila{width:100%;margin:6px 0 0;background:var(--hondo);color:var(--tiza);border:1px solid var(--raya);font-weight:400}
+.partidas button.fila:hover{border-color:var(--laton);filter:none}
+.fila .nom{font:600 20px/1.15 "Barlow Condensed",sans-serif;min-width:0;overflow-wrap:anywhere}.fila .nom small{display:block;font:400 13px "Barlow",sans-serif;color:var(--gris);opacity:1}
+.fila .cif{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 14px;align-items:baseline;font-variant-numeric:tabular-nums}
+.fila .cif b{font:600 20px "Barlow Condensed",sans-serif}.fila .cif b.sube{color:var(--sube)}.fila .cif b.baja{color:var(--baja)}
+.fila .estado{flex-basis:100%;text-align:right;font-size:12px;color:var(--gris)}
+.editar{margin-bottom:18px;border-top:0}.colores{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}.colores legend{font-weight:500;margin-bottom:5px;padding:0}
+.colores label{margin:0;cursor:pointer}.colores input{position:absolute;opacity:0}
+.colores input:checked+.mono{outline:2px solid var(--tiza);outline-offset:3px}.colores input:focus-visible+.mono{outline:2px solid var(--laton);outline-offset:3px}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+.busca{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:end;margin:12px 0}.busca label{grid-column:1/-1}.busca button{width:auto;margin:0}
+.nickA{color:inherit;text-decoration:none;border-bottom:1px solid var(--raya)}.nickA:hover{border-color:var(--laton)}
+.lista{list-style:none;padding:0;margin:8px 0}.lista li{padding:8px 0;border-top:1px solid var(--raya);font-size:17px}
+.volver{color:var(--gris)}.volver:hover{color:var(--tiza)}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:600px){.ficha>.mono{width:56px;height:56px;font-size:25px}.ficha h2{font-size:34px}.tres{grid-template-columns:1fr}.tablero .fila{grid-template-columns:1fr}.fila .cif{justify-content:flex-start}.fila .estado{text-align:left}}
 /* panel Dev */
 .dev h2{margin-top:26px}
 .dev .cifras{display:flex;flex-wrap:wrap;gap:6px 28px;margin:4px 0 8px;color:var(--gris)}

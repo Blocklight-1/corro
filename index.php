@@ -48,7 +48,15 @@ $T = $en ? [
     'pTodo' => 'Closes your account on every browser where it is open, except this one.', 'bTodo' => 'Sign out on other devices',
     'actualMal' => 'The current password is not correct.', 'okNick' => 'Nick changed in all your games.', 'okClave' => 'Password changed. Your other sessions have been closed.',
     'okTodo' => 'Done: your other sessions have been closed.', 'token' => 'The form expired. Try again.',
-    'ultimo' => 'Your net worth: %s · %s', 'sinJugar' => 'You haven’t played yet',
+    'sinJugar' => 'No results yet', 'confirmado' => 'confirmed', 'pendiente' => 'waiting for confirmation',
+    'desde' => 'playing since %s', 'editar' => 'Edit profile', 'color' => 'Colour', 'frase' => 'About you', 'fav' => 'Favourite stock', 'estilo' => 'Investor style',
+    'ciudad' => 'Country or city', 'privT' => 'Who sees each part', 'privPres' => 'Introduction', 'privRes' => 'Games and results', 'privCartera' => 'Portfolio inside the game',
+    'niv' => ['todos' => 'Everyone', 'comp' => 'Game mates and friends', 'amigos' => 'Friends only', 'nadie' => 'Nobody'],
+    'bGuardar' => 'Save profile', 'okPerfil' => 'Profile saved.', 'buscar' => 'Find players', 'bBuscar' => 'Search', 'buscaNada' => 'Nobody has a nick like that.',
+    'buscaCorto' => 'Type at least 2 letters.', 'volver' => 'Back to my profile', 'privado' => 'This part of the profile is private.', 'conAhora' => 'Online now',
+    'susPartidas' => 'Games', 'noExiste' => 'That account doesn’t exist.', 'bPedirAm' => 'Add as friend', 'sonAmigos' => 'You are friends', 'solEnviada' => 'Request sent',
+    'sinPartidas' => 'Not in any game yet.', 'colores' => ['laton' => 'Brass', 'sube' => 'Green', 'baja' => 'Coral', 'cielo' => 'Blue', 'lila' => 'Lilac', 'tiza' => 'Chalk'], 'misBtn' => 'My profile',
+    'estilos' => ['' => '', 'largo' => 'Long term', 'especula' => 'Speculator', 'dividendos' => 'Dividends', 'indice' => 'Index investor', 'cortos' => 'Shorts and leverage'],
     'scn' => ['normal' => 'Normal market', 'crash87' => 'Black Monday', 'crisis08' => 'Financial crisis', 'bubble' => 'Tech bubble'],
 ] : [
     'entrar' => 'Entrar', 'pEntrar' => 'Con tu cuenta de Corro.', 'registro' => 'Crear una cuenta', 'pRegistro' => 'Necesitas un código de invitación que da el Dev. Cada código sirve una sola vez.',
@@ -79,7 +87,15 @@ $T = $en ? [
     'pTodo' => 'Cierra tu cuenta en todos los navegadores donde esté abierta, menos en este.', 'bTodo' => 'Cerrar en los demás dispositivos',
     'actualMal' => 'La contraseña actual no es correcta.', 'okNick' => 'Nick cambiado en todas tus partidas.', 'okClave' => 'Contraseña cambiada. Tus otras sesiones se han cerrado.',
     'okTodo' => 'Hecho: tus otras sesiones se han cerrado.', 'token' => 'El formulario ha caducado. Prueba otra vez.',
-    'ultimo' => 'Tu patrimonio: %s · %s', 'sinJugar' => 'Aún no has jugado',
+    'sinJugar' => 'Sin resultados todavía', 'confirmado' => 'confirmado', 'pendiente' => 'pendiente de confirmar',
+    'desde' => 'juega desde %s', 'editar' => 'Editar perfil', 'color' => 'Color', 'frase' => 'Frase de presentación', 'fav' => 'Valor favorito', 'estilo' => 'Estilo inversor',
+    'ciudad' => 'País o ciudad', 'privT' => 'Quién ve cada apartado', 'privPres' => 'Presentación', 'privRes' => 'Partidas y resultados', 'privCartera' => 'Cartera dentro de la partida',
+    'niv' => ['todos' => 'Todo el mundo', 'comp' => 'Compañeros de partida y amigos', 'amigos' => 'Solo amigos', 'nadie' => 'Nadie'],
+    'bGuardar' => 'Guardar perfil', 'okPerfil' => 'Perfil guardado.', 'buscar' => 'Buscar jugadores', 'bBuscar' => 'Buscar', 'buscaNada' => 'No hay nadie con un nick parecido.',
+    'buscaCorto' => 'Escribe al menos 2 letras.', 'volver' => 'Volver a mi perfil', 'privado' => 'Esta parte del perfil es privada.', 'conAhora' => 'Conectado ahora',
+    'susPartidas' => 'Partidas', 'noExiste' => 'Esa cuenta no existe.', 'bPedirAm' => 'Pedir amistad', 'sonAmigos' => 'Sois amigos', 'solEnviada' => 'Solicitud enviada',
+    'sinPartidas' => 'Todavía no está en ninguna partida.', 'colores' => ['laton' => 'Latón', 'sube' => 'Verde', 'baja' => 'Coral', 'cielo' => 'Azul', 'lila' => 'Lila', 'tiza' => 'Tiza'], 'misBtn' => 'Mi perfil',
+    'estilos' => ['' => '', 'largo' => 'Largo plazo', 'especula' => 'Especulador', 'dividendos' => 'Dividendos', 'indice' => 'Indexado', 'cortos' => 'Cortos y apalancamiento'],
     'scn' => ['normal' => 'Mercado normal', 'crash87' => 'Lunes negro', 'crisis08' => 'Crisis financiera', 'bubble' => 'Burbuja tecnológica'],
 ];
 
@@ -88,7 +104,7 @@ $campo = fn(string $k) => is_string($_POST[$k] ?? null) ? trim($_POST[$k]) : '';
 $clave = is_string($_POST['clave'] ?? null) ? $_POST['clave'] : '';
 $entrar = function (string $sid, string $uid, int $ver) {     // deja la sesión abierta, con partida elegida o «-»
     poner_cookie(token_nuevo($sid, $uid, $ver), time() + DURACION);
-    header('Location: ./', true, 303);
+    header('Location: ' . ($sid === '-' ? './' : './?jugar'), true, 303);
     exit;
 };
 $yo = sesion_cuenta();
@@ -147,6 +163,9 @@ if (!$yo && in_array($accion, ['entrar', 'registro'], true)) {
         }
     }
     if ($ok) { limpiar_fallos(); $yo = sesion_cuenta(); $conToken(); }
+} elseif ($yo && $accion === 'perfil') {
+    guardar_perfil($yo[1], $_POST);
+    $ok = 'okPerfil';
 } elseif ($yo && in_array($accion, ['amigo', 'amigoNick'], true)) {
     // amigos: por su nick o con un botón (aceptar, rechazar, quitar)
     $otro = $accion === 'amigoNick' ? id_nick($campo('nick')) : $campo('otro');
@@ -217,7 +236,7 @@ if (!$yo && in_array($accion, ['entrar', 'registro'], true)) {
     }
 }
 
-if (!isset($_GET['partidas']) && sesion()) {
+if (isset($_GET['jugar']) && sesion()) {
     // juego.php es index.html con CABECERA delante, para que no se pueda abrir directamente aunque el servidor ignore .htaccess
     $html = substr((string)file_get_contents(__DIR__ . '/datos/juego.php'), strlen(CABECERA));
     echo str_replace('</head>', "<script>window.CORRO_SRV=1</script>\n</head>", $html);
@@ -230,24 +249,90 @@ cabeza($en, $yo ? '1060px' : '380px');
 if ($yo):
     $mias = salas_de($yo[1]);
     $abierto = fn(string $a) => $accion === $a ? ' open' : '';
-    // mis números en cada partida: el patrimonio con que acabé mi última sesión (del diario)
-    $ultimo = function (string $sid) use ($yo, $T, $en): string {
-        foreach (array_reverse(leer(dir_sala($sid) . '/diario.php')) as $d)
-            if ($d['uid'] === $yo[1] && $d['e1'] !== null) return sprintf($T['ultimo'], number_format((float)$d['e1'], 2, $en ? '.' : ',', $en ? ',' : '.') . ' €', date('d/m/Y', (int)$d['t1']));
-        return $T['sinJugar'];
-    }; ?>
-  <div class="cabeza2"><div><h2><?= sprintf($T['hola'], h(nick($yo[2]))) ?></h2>
-    <p><?= sprintf($T['tuUsuario'], h($yo[2]['nombre']), date('d/m/Y', (int)$yo[2]['alta'])) ?></p></div>
+    $am = amigos_de($yo[1]); $cs = cuentas();
+    $eur = fn(float $x) => number_format($x, 2, $en ? '.' : ',', $en ? ',' : '.') . ' €';
+    $mes = fn(int $t) => $en ? date('M Y', $t) : [1 => 'ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'][(int)date('n', $t)] . ' ' . date('Y', $t);
+    // patrimonio de una cartera en una partida: el confirmado por dos cuentas o, si aún no lo hay, el último pendiente
+    $cifras = function (string $sid, string $uid) use ($T, $eur, $en): string {
+        $r = resultados($sid)['acc'][$uid] ?? [];
+        $x = $r['ok'] ?? $r['p'] ?? null;
+        if (!$x) return '<span class="estado">' . $T['sinJugar'] . '</span>';
+        $rent = $x['e'] / 10000 - 1;                     // todas las carteras empiezan con 10.000 €
+        return '<b>' . $eur($x['e']) . '</b><b class="' . ($rent > 0 ? 'sube' : ($rent < 0 ? 'baja' : '')) . '">' . ($rent > 0 ? '+' : '')
+            . number_format($rent * 100, 2, $en ? '.' : ',', '') . ' %</b><span class="estado">' . (isset($r['ok']) ? $T['confirmado'] : $T['pendiente']) . '</span>';
+    };
+    $iniciales = fn(string $n) => mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/u', trim($n)) ?: [], 0, 2))));
+    $enlace = fn(string $id) => '<a class="nickA" href="?perfil=' . h($id) . '">' . (isset($cs[$id]) ? h(nick($cs[$id])) : '?') . '</a>';
+    // cabecera de un perfil: monograma y nick siempre; el resto, si la privacidad deja verlo
+    $cabecera = function (string $id, bool $pres, string $extra = '') use ($cs, $T, $mes, $iniciales, $mias, $yo): string {
+        $c = $cs[$id]; $pf = perfil_de($id);
+        $h = '<header class="ficha"><span class="mono ' . h($pf['color']) . '" aria-hidden="true">' . h($iniciales(nick($c))) . '</span><div><h2>' . h(nick($c)) . '</h2>';
+        if ($pres) {
+            if ($pf['frase'] !== '') $h .= '<p class="frase">' . h($pf['frase']) . '</p>';
+            $m = array_filter([$T['estilos'][$pf['estilo']] ?? '', $pf['fav'], $pf['ciudad'], sprintf($T['desde'], $mes((int)$c['alta']))]);
+            $m = implode(', ', $m);
+            $h .= '<p class="meta">' . h(mb_strtoupper(mb_substr($m, 0, 1)) . mb_substr($m, 1)) . '</p>';
+            $donde = $id === $yo[1] ? [] : conectado_en($id);
+            if ($donde) { $comun = array_values(array_filter($donde, fn($x) => isset($mias[$x])));
+                $h .= '<p class="on">' . ($comun ? sprintf($T['conEn'], h($mias[$comun[0]]['nombre'])) : $T['conAhora']) . '</p>'; }
+        } else $h .= '<p class="meta">' . $T['privado'] . '</p>';
+        return $h . $extra . '</div></header>';
+    };
+    $verId = is_string($_GET['perfil'] ?? null) ? $_GET['perfil'] : null;
+    $busca = is_string($_GET['buscar'] ?? null) ? trim($_GET['buscar']) : null;
+    if ($verId !== null && $verId !== $yo[1] || $busca !== null): ?>
+  <p class="arriba"><a class="volver" href="./"><?= $T['volver'] ?></a><a class="salir" href="?salir"><?= $T['salir'] ?></a></p>
+  <?= $ok ? '<p class="ok" role="status">' . $T[$ok] . '</p>' : '' ?><?= $error ? $err : '' ?>
+<?php if ($busca !== null):
+        $hall = mb_strlen($busca) < 2 ? null : array_filter($cs, fn($c) => !$c['bloqueada'] && str_contains(minus(nick($c)), minus($busca))); ?>
+  <h2><?= $T['buscar'] ?></h2>
+  <form method="get" action="./" class="busca"><label class="oculto" for="buscar"><?= $T['nick'] ?></label><input id="buscar" name="buscar" maxlength="24" value="<?= h($busca) ?>" autocomplete="off"><button><?= $T['bBuscar'] ?></button></form>
+  <?php if ($hall === null): ?><p><?= $T['buscaCorto'] ?></p><?php elseif (!$hall): ?><p><?= $T['buscaNada'] ?></p><?php else: ?>
+  <ul class="lista"><?php foreach (array_slice($hall, 0, 30, true) as $id => $c): ?><li><?= $enlace((string)$id) ?></li><?php endforeach ?></ul><?php endif ?>
+<?php elseif (!isset($cs[$verId])): ?>
+  <p class="error"><?= $T['noExiste'] ?></p>
+<?php else:
+        $pf = perfil_de($verId); $rel = relacion($yo[1], $verId);
+        $accionAm = in_array($verId, $am['a'], true) ? '<p class="on">' . $T['sonAmigos'] . '</p>' : (in_array($verId, $am['e'], true) ? '<p class="meta">' . $T['solEnviada'] . '</p>' :
+            '<form method="post" action="./?perfil=' . h($verId) . '">' . $token . '<input type="hidden" name="accion" value="amigo"><input type="hidden" name="op" value="pedir"><input type="hidden" name="otro" value="' . h($verId) . '"><button class="sec">'
+            . (in_array($verId, $am['r'], true) ? $T['bAceptar'] : $T['bPedirAm']) . '</button></form>');      // si ya me la pidió, pedir es aceptar
+        echo $cabecera($verId, puede_ver($pf['priv']['pres'], $rel), $accionAm); ?>
+  <h2 class="sep"><?= $T['susPartidas'] ?></h2>
+<?php if (!puede_ver($pf['priv']['res'], $rel)): ?>
+  <p><?= $T['privado'] ?></p>
+<?php else: $suyas = salas_de($verId); if (!$suyas): ?><p><?= $T['sinPartidas'] ?></p><?php endif ?>
+  <div class="tablero"><?php foreach ($suyas as $sid => $s): ?>
+    <div class="fila"><span class="nom"><?= h($s['nombre']) ?><small><?= $T['scn'][$s['tema']] ?? '' ?></small></span><span class="cif"><?= $cifras((string)$sid, $verId) ?></span></div>
+  <?php endforeach ?></div>
+<?php endif; endif ?>
+<?php else:
+    $pf = perfil_de($yo[1]); ?>
+  <div class="cabeza2"><?= $cabecera($yo[1], true, '<p class="meta">' . sprintf($T['tuUsuario'], h($yo[2]['nombre']), date('d/m/Y', (int)$yo[2]['alta'])) . '</p>') ?>
     <a class="salir" href="?salir"><?= $T['salir'] ?></a></div>
   <?= $ok ? '<p class="ok" role="status">' . $T[$ok] . '</p>' : '' ?>
   <?= $error && !in_array($accion, ['nick', 'clave', 'todo'], true) ? $err : '' ?>
+  <details class="editar"<?= $abierto('perfil') ?>><summary><?= $T['editar'] ?></summary>
+  <form method="post" action="./"><?= $token ?>
+    <input type="hidden" name="accion" value="perfil">
+    <fieldset class="colores"><legend><?= $T['color'] ?></legend>
+    <?php foreach (COLORES as $col): ?><label><input type="radio" name="color" value="<?= $col ?>"<?= $pf['color'] === $col ? ' checked' : '' ?>><span class="mono <?= $col ?>"><?= h($iniciales(nick($yo[2]))) ?></span><span class="oculto"><?= $T['colores'][$col] ?></span></label><?php endforeach ?>
+    </fieldset>
+    <label for="pfFrase"><?= $T['frase'] ?></label><input id="pfFrase" name="frase" maxlength="140" value="<?= h($pf['frase']) ?>">
+    <div class="tres"><div><label for="pfEst"><?= $T['estilo'] ?></label><select id="pfEst" name="estilo"><?php foreach ($T['estilos'] as $k => $n): ?><option value="<?= $k ?>"<?= $pf['estilo'] === $k ? ' selected' : '' ?>><?= $n ?: '—' ?></option><?php endforeach ?></select></div>
+    <div><label for="pfFav"><?= $T['fav'] ?></label><input id="pfFav" name="fav" maxlength="8" value="<?= h($pf['fav']) ?>" autocomplete="off"></div>
+    <div><label for="pfCiu"><?= $T['ciudad'] ?></label><input id="pfCiu" name="ciudad" maxlength="40" value="<?= h($pf['ciudad']) ?>"></div></div>
+    <h3><?= $T['privT'] ?></h3>
+    <div class="tres"><?php foreach (['pres' => 'privPres', 'res' => 'privRes', 'cartera' => 'privCartera'] as $k => $l): ?><div><label for="pv_<?= $k ?>"><?= $T[$l] ?></label>
+      <select id="pv_<?= $k ?>" name="priv_<?= $k ?>"><?php foreach ($T['niv'] as $n => $x): ?><option value="<?= $n ?>"<?= $pf['priv'][$k] === $n ? ' selected' : '' ?>><?= $x ?></option><?php endforeach ?></select></div><?php endforeach ?></div>
+    <button type="submit"><?= $T['bGuardar'] ?></button>
+  </form></details>
   <div class="dos"><div class="izq">
   <h2><?= $T['mis'] ?></h2>
   <p><?= $mias ? $T['pMis'] : $T['ninguna'] ?></p>
-  <div class="partidas">
+  <div class="partidas tablero">
 <?php foreach ($mias as $sid => $s): ?>
     <form method="post" action="./"><?= $token ?><input type="hidden" name="accion" value="elegir"><input type="hidden" name="sala" value="<?= h($sid) ?>">
-      <button><span><?= h($s['nombre']) ?><small class="linea2"><?= h($ultimo((string)$sid)) ?></small></span><small><?= $T['scn'][$s['tema']] ?? '' ?><?= $s['admin'] === $yo[1] ? ' · ' . $T['admin'] : '' ?></small></button></form>
+      <button class="fila"><span class="nom"><?= h($s['nombre']) ?><small><?= $T['scn'][$s['tema']] ?? '' ?><?= $s['admin'] === $yo[1] ? ', ' . $T['admin'] : '' ?></small></span><span class="cif"><?= $cifras((string)$sid, $yo[1]) ?></span></button></form>
 <?php endforeach ?>
   </div>
 <?php $dejables = array_filter($mias, fn($s) => !es_admin($s, $yo[1])); if ($dejables): ?>
@@ -260,8 +345,7 @@ if ($yo):
     <button type="submit" class="sec"><?= $T['bAbandonar'] ?></button>
   </form></details>
 <?php endif;
-    $am = amigos_de($yo[1]); $cs = cuentas();
-    $quien = fn(string $id) => isset($cs[$id]) ? h(nick($cs[$id])) : '?';
+    $quien = $enlace;
     $boton = fn(string $op, string $id, string $txt, string $cl = '') => '<form method="post" action="./?partidas">' . $token .
         '<input type="hidden" name="accion" value="amigo"><input type="hidden" name="op" value="' . $op . '"><input type="hidden" name="otro" value="' . h($id) . '">' .
         '<button' . ($cl ? ' class="' . $cl . '"' : '') . '>' . $txt . '</button></form>'; ?>
@@ -294,6 +378,7 @@ if ($yo):
     <input id="nickAmigo" name="nick" required minlength="2" maxlength="24" autocomplete="off">
     <button type="submit"><?= $T['bPedir'] ?></button>
   </form></details>
+  <form method="get" action="./" class="busca"><label for="buscar"><?= $T['buscar'] ?></label><input id="buscar" name="buscar" maxlength="24" autocomplete="off"><button><?= $T['bBuscar'] ?></button></form>
   <details<?= $abierto('unirse') ?>><summary><?= $T['unirse'] ?></summary>
   <form method="post" action="./?partidas"><?= $token ?>
     <input type="hidden" name="accion" value="unirse">
@@ -362,6 +447,7 @@ if ($yo):
   pv.render();
   setInterval(async () => { try { pv.pulse((await get('pconv')).conv); } catch (_) {} }, 5000);
   </script>
+<?php endif ?>
 <?php elseif (!isset($_GET['registro'])): ?>
   <h2><?= $T['entrar'] ?></h2>
   <p><?= $T['pEntrar'] ?></p>

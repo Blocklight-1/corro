@@ -8,12 +8,13 @@
 // datos/privado/claves.php        llave pública de cada cuenta y su llave privada cifrada con la clave del chat (el servidor no puede abrirla)
 // datos/privado/indice.php        conversaciones privadas de cada cuenta: último mensaje, estado de la solicitud y quién la abrió
 // datos/privado/<a>-<b>.php       mensajes privados entre dos cuentas, cifrados en el navegador
-// datos/perfiles.php              perfil de cada cuenta: color, frase, valor favorito, estilo y si enseña su cartera
+// datos/perfiles.php              perfil de cada cuenta: color, frase, valor favorito, estilo, ciudad y quién ve cada apartado
 // datos/invitaciones.php           códigos de un solo uso para registrarse (los crea el Dev)
 // datos/salas/indice.php           nombre de partida en minúsculas -> id
 // datos/salas/<id>/sala.php        nombre, temática, código de unión, personas (cuenta -> permisos y veto)
 // datos/salas/<id>/partida.php     la partida: semilla, escenario, reloj común y registro de órdenes
 // datos/salas/<id>/diario.php      quién jugó, cuándo y con qué resultado
+// datos/salas/<id>/resultados.php  patrimonio de cada cartera al cierre de cada día, confirmado por dos cuentas
 // datos/salas/<id>/mensajes.php    notas entre jugadores
 // datos/salas/<id>/presencia.php   quién tiene la partida abierta y qué velocidad vota
 // datos/salas/<id>/notas.php       una nota por valor
@@ -176,10 +177,68 @@ function salas_de(string $uid): array
 }
 // ---------- amigos: la amistad es mutua; una solicitud espera a que la otra persona la acepte ----------
 const F_AMIGOS = DIR_DATOS . '/amigos.php';
-const EN_LINEA = 8;
+const EN_LINEA = 8;                    // segundos sin pulso: ya no cuenta como conectado
 const F_PERFILES = DIR_DATOS . '/perfiles.php';
 const COLORES = ['laton', 'sube', 'baja', 'cielo', 'lila', 'tiza'];
-const ESTILOS = ['largo', 'especula', 'dividendos', 'indice', 'cortos'];                                   // segundos sin pulso: ya no cuenta como conectado
+const ESTILOS = ['largo', 'especula', 'dividendos', 'indice', 'cortos'];
+// privacidad del perfil: cada apartado lo ve todo el mundo, quien comparte partida o es amigo, solo los amigos o nadie
+const NIVELES = ['todos', 'comp', 'amigos', 'nadie'];
+const PRIV_DEFECTO = ['pres' => 'todos', 'res' => 'comp', 'cartera' => 'amigos'];
+// el perfil de una cuenta con todos sus campos; los de antes guardaban la cartera como sí o no (sí era «la ve la partida»)
+function perfil_de(string $uid): array
+{
+    $p = (leer(F_PERFILES)[$uid] ?? []) + ['color' => 'laton', 'frase' => '', 'fav' => '', 'estilo' => '', 'ciudad' => '', 'priv' => []];
+    if (isset($p['cartera']) && !isset($p['priv']['cartera'])) $p['priv']['cartera'] = $p['cartera'] ? 'comp' : 'nadie';
+    unset($p['cartera']);
+    $p['priv'] += PRIV_DEFECTO;
+    return $p;
+}
+// guarda lo que llega de un formulario; lo que no es válido se queda como estaba
+function guardar_perfil(string $uid, array $in): array
+{
+    $t = fn(string $k, int $max) => mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', is_string($in[$k] ?? null) ? $in[$k] : '') ?? ''), 0, $max);
+    $p = perfil_de($uid);
+    $fav = strtoupper($t('fav', 8));
+    $p = ['color' => in_array($in['color'] ?? '', COLORES, true) ? $in['color'] : $p['color'], 'frase' => $t('frase', 140),
+          'fav' => preg_match('/^[A-Z0-9]{0,8}$/', $fav) ? $fav : $p['fav'], 'estilo' => in_array($in['estilo'] ?? '', ESTILOS, true) ? $in['estilo'] : '',
+          'ciudad' => $t('ciudad', 40), 'priv' => $p['priv']];
+    foreach (PRIV_DEFECTO as $k => $_) if (in_array($in['priv_' . $k] ?? '', NIVELES, true)) $p['priv'][$k] = $in['priv_' . $k];
+    editar(F_PERFILES, function (array &$d) use ($uid, $p) { $d[$uid] = $p; });
+    return $p;
+}
+// qué relación tiene quien mira con el dueño del perfil: 'yo', 'amigos', 'comp' (comparten partida) o 'todos'
+function relacion(string $quien, string $de): string
+{
+    if ($quien === $de) return 'yo';
+    if (in_array($quien, amigos_de($de)['a'], true)) return 'amigos';
+    return array_intersect_key(salas_de($quien), salas_de($de)) ? 'comp' : 'todos';
+}
+function puede_ver(string $nivel, string $rel): bool
+{
+    return $rel === 'yo' || $nivel === 'todos' || $nivel === 'comp' && $rel !== 'todos' || $nivel === 'amigos' && $rel === 'amigos';
+}
+// resultados de cada partida: un patrimonio vale cuando lo mandan dos cuentas distintas con la misma cifra para el mismo día de juego
+// (cada navegador calcula las carteras de todos, así que nadie puede inventarse el suyo)
+function resultados(string $sid): array { return leer(dir_sala($sid) . '/resultados.php'); }
+function apuntar_resultados(string $sid, array $sala, string $quien, int $gen, float $t, array $carteras): void
+{
+    editar(dir_sala($sid) . '/resultados.php', function (array &$r) use ($sala, $quien, $gen, $t, $carteras) {
+        if (($r['gen'] ?? 0) !== $gen) {
+            if (($r['gen'] ?? 0) > $gen) return;           // llega de una partida anterior
+            $r = ['gen' => $gen, 'acc' => []];             // partida nueva: se empieza de cero
+        }
+        foreach ($carteras as $uid => $e) {
+            if (!isset($sala['personas'][$uid]) || !is_numeric($e) || !is_finite(+$e) || +$e < 0 || +$e > 1e12) continue;
+            $a = &$r['acc'][$uid];
+            $a['p'] = ['t' => $t, 'e' => round(+$e, 2)];  // el último que ha llegado, pendiente de confirmar
+            $k = $t . '|' . number_format(+$e, 2, '.', '');
+            $a['r'][$k][$quien] = 1;
+            if (count($a['r'][$k]) >= 2 && $t >= ($a['ok']['t'] ?? 0)) $a['ok'] = ['t' => $t, 'e' => round(+$e, 2)];
+            if (count($a['r']) > 40) $a['r'] = array_slice($a['r'], -40, null, true);
+            unset($a);
+        }
+    });
+}
 /** @return array{a:string[],r:string[],e:string[]}  amigos, solicitudes recibidas y enviadas */
 function amigos_de(string $uid): array
 {

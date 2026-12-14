@@ -324,8 +324,6 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
 .mono.laton{background:var(--laton)}.mono.sube{background:var(--sube)}.mono.baja{background:var(--baja)}.mono.cielo{background:#8DB7D6}.mono.lila{background:#B9A3D6}.mono.tiza{background:var(--tiza)}
 #sala .mono.tiza{background:#fff;border:1px solid #B9B5A6}
 .jg>.mono{margin-right:0}.pfCab{display:flex;gap:14px;align-items:center;margin:4px 0 10px}.pfCab h4{margin:0}
-#sala .pfCol{display:flex;gap:6px;flex-wrap:wrap}#sala .pfCol label{cursor:pointer}#sala .pfCol input{position:absolute;opacity:0}
-#sala .pfCol input:checked+.mono{outline:2px solid var(--pizarra);outline-offset:2px}#sala .pfCol input:focus-visible+.mono{outline:2px solid #8A6A1E;outline-offset:2px}
 #sala button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 /* Mi cuenta: a la derecha, los mensajes privados (privado.js) */
 /* crédito */
@@ -370,7 +368,7 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
     <details class="desp" id="jug" hidden><summary id="jugSum"></summary><div class="menu" id="jugList"></div></details>
     <button id="bRank" class="sutil" hidden></button>
     <button id="bSala" class="sutil" hidden></button>
-    <a id="bMis" class="sutil boton" href="?partidas" data-t="misBtn" hidden></a>
+    <a id="bMis" class="sutil boton" href="./" data-t="misBtn" hidden></a>
     <details class="desp" id="mas"><summary data-t="masBtn"></summary><div class="menu">
       <button id="bTour" class="sutil" data-t="tutBtn"></button>
       <button id="bHist" class="sutil" data-t="histBtn"></button>
@@ -650,7 +648,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  perNote:'Jugar: avanzar el tiempo. Operar: comprar, vender, órdenes y apalancamiento. Reiniciar: empezar otra partida, cargar un archivo o recuperar una copia. Gestionar: añadir y vetar personas y cambiar sus permisos; solo el admin puede darlo. Para añadir a alguien, escribe su nick.',
  unT:'Código para unirse',unSi:a=>`Código: <b>${a}</b>. Quien lo escriba en «Mis partidas» entra con los permisos marcados.`,unNo:'No hay código: solo entra quien añadas tú.',
  unCrear:'Crear código',unOtro:'Cambiar código',unGuardar:'Guardar permisos',unQuitar:'Quitar código',
- cuCambiar:'Cambiar de partida',cuCambiarP:'Vuelve a «Mis partidas» sin salir de tu cuenta.',
+ cuCambiar:'Cambiar de partida',cuCambiarP:'Vuelve a tu perfil, donde están tus partidas, sin salir de tu cuenta.',
  err:{cuenta:'No hay nadie con ese nick.',voto:'Esa propuesta ya no está abierta.',datos:'Datos no válidos.',texto:'El texto es demasiado largo.',nombre:'El usuario debe tener de 2 a 24 letras, números o espacios.',clave:'La contraseña debe tener al menos 8 caracteres.',existe:'Esa persona ya está en la partida.',permiso:'No tienes permiso para hacer eso.',actual:'La contraseña actual no es correcta.'},
  errGen:'No se ha podido hacer. Prueba otra vez.',
  cpH:['Guardada','Tipo','Semilla','Órdenes','Tamaño',''],cpDia:'Diaria',cpAntes:'Antes de reiniciar',cpRestaurar:'Recuperar',cpEmpty:'Todavía no hay copias.',cpOk:'Copia recuperada',
@@ -704,7 +702,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
   sistema:'Cada persona puede activar en Sala > Mi cuenta > Avisos las notificaciones del navegador: menciones, votaciones aprobadas y cambios de velocidad mientras está en pausa.'},
  chatT:'Chat',actSuya:'su cartera',actComun:'la cartera común',actCompra:'compra',actVende:'vende',actOrd:a=>`${a.n} ${a.w} ${a.q} ${a.sym} en ${a.acc}`,
  actCancel:a=>`${a.n} cancela una orden en ${a.acc}`,actLev:a=>`${a.n} pone el apalancamiento a ${a.l}× en ${a.acc}`,
- masBtn:'Más',misBtn:'Mis partidas',jugBtn:a=>`Jugadores ${a.c}/${a.n}`,jugAria:a=>`${a.c} de ${a.n} jugadores conectados`,jugTu:'tú',
+ masBtn:'Más',misBtn:'Mi perfil',jugBtn:a=>`Jugadores ${a.c}/${a.n}`,jugAria:a=>`${a.c} de ${a.n} jugadores conectados`,jugTu:'tú',
  jugCon:a=>`Conectado, vota ${a}`,jugDes:'Sin conexión',amAdd:'Añadir amigo',amSent:'Solicitud enviada',amAcc:'Aceptar amistad',amTag:'amigo',
  amNote:'Tus amigos salen primero. En «Mis partidas» ves si están conectados y puedes añadirlos a las partidas que gestionas.',
  hecho:'Hecho por Blocklight',verMail:'Ver email',
@@ -721,8 +719,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
   diversa:'Tener 5 valores distintos a la vez',corto:'Abrir una posición corta',palanca:'Usar apalancamiento de 3× o más',dividendos:'Cobrar 100 € en dividendos',
   anio:'Cerrar un año ganando al índice',crash:'Seguir en positivo con el índice un 20 % por debajo de su máximo'},
  n_logro:a=>`Logro conseguido: ${t('lgN')[a.k]}`,
- pfT:'Tu perfil',pfFrase:'Frase de presentación',pfFav:'Valor favorito',pfEstilo:'Estilo inversor',pfCartera:'Los demás pueden ver mi cartera',pfColor:'Color',pfGuardar:'Guardar perfil',
- pfOk:'Perfil guardado.',pfVolver:'Volver a jugadores',pfOculta:'Prefiere no enseñar su cartera.',pfSinCartera:'Aún no tiene cartera en esta partida.',pfVer:a=>`Ver el perfil de ${a}`,
+ pfVolver:'Volver a jugadores',pfCompleto:'Ver su perfil completo',pfEditar:'Editar tu perfil',pfOculta:'Prefiere no enseñar su cartera.',pfSinCartera:'Aún no tiene cartera en esta partida.',pfVer:a=>`Ver el perfil de ${a}`,
  pfEstilos:{'':'Sin decir',largo:'Largo plazo',especula:'Especulador',dividendos:'Dividendos',indice:'Indexado',cortos:'Cortos y apalancamiento'},
  pfDatos:a=>`Patrimonio ${money(a.e)}, rentabilidad <span class="${cls(a.r)}">${pct(a.r)}</span>, frente al índice <span class="${cls(a.r-a.i)}">${pct(a.r-a.i)}</span>.`,
  pfPos:['Valor','Acciones','Precio medio','Resultado'],pfAmigos:a=>`${a} amigos en esta partida`,
@@ -867,7 +864,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  perNote:'Play: move time forward. Trade: buy, sell, orders and leverage. Restart: start another game, load a file or restore a backup. Manage: add and ban people and change their permissions; only the admin can grant it. To add someone, type their nick.',
  unT:'Join code',unSi:a=>`Code: <b>${a}</b>. Anyone who types it in “My games” joins with the ticked permissions.`,unNo:'No code: only people you add can join.',
  unCrear:'Create code',unOtro:'Change code',unGuardar:'Save permissions',unQuitar:'Remove code',
- cuCambiar:'Switch game',cuCambiarP:'Go back to “My games” without signing out.',
+ cuCambiar:'Switch game',cuCambiarP:'Go back to your profile, where your games are, without signing out.',
  err:{cuenta:'There is nobody with that nick.',voto:'That proposal is no longer open.',datos:'Invalid data.',texto:'The text is too long.',nombre:'The user name must be 2 to 24 letters, numbers or spaces.',clave:'The password must be at least 8 characters.',existe:'That person is already in the game.',permiso:'You aren’t allowed to do that.',actual:'The current password is not correct.'},
  errGen:'That didn’t work. Try again.',
  cpH:['Saved','Type','Seed','Orders','Size',''],cpDia:'Daily',cpAntes:'Before restart',cpRestaurar:'Restore',cpEmpty:'No backups yet.',cpOk:'Backup restored',
@@ -921,7 +918,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
   sistema:'Each person can turn on browser notifications in Room > My account > Notifications: mentions, approved votes and speed changes while they are paused.'},
  chatT:'Chat',actSuya:'their portfolio',actComun:'the shared portfolio',actCompra:'buys',actVende:'sells',actOrd:a=>`${a.n} ${a.w} ${a.q} ${a.sym} in ${a.acc}`,
  actCancel:a=>`${a.n} cancels an order in ${a.acc}`,actLev:a=>`${a.n} sets leverage to ${a.l}× in ${a.acc}`,
- masBtn:'More',misBtn:'My games',jugBtn:a=>`Players ${a.c}/${a.n}`,jugAria:a=>`${a.c} of ${a.n} players online`,jugTu:'you',
+ masBtn:'More',misBtn:'My profile',jugBtn:a=>`Players ${a.c}/${a.n}`,jugAria:a=>`${a.c} of ${a.n} players online`,jugTu:'you',
  jugCon:a=>`Online, votes ${a}`,jugDes:'Offline',amAdd:'Add friend',amSent:'Request sent',amAcc:'Accept friend',amTag:'friend',
  amNote:'Your friends come first. In “My games” you can see whether they are online and add them to games you manage.',
  hecho:'Made by Blocklight',verMail:'Show email',
@@ -938,8 +935,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
   diversa:'Hold 5 different stocks at once',corto:'Open a short position',palanca:'Use 3× leverage or more',dividendos:'Collect €100 in dividends',
   anio:'Close a year beating the index',crash:'Stay positive with the index 20% below its peak'},
  n_logro:a=>`Achievement unlocked: ${t('lgN')[a.k]}`,
- pfT:'Your profile',pfFrase:'About you',pfFav:'Favourite stock',pfEstilo:'Investor style',pfCartera:'Others can see my portfolio',pfColor:'Colour',pfGuardar:'Save profile',
- pfOk:'Profile saved.',pfVolver:'Back to players',pfOculta:'Prefers not to show their portfolio.',pfSinCartera:'No portfolio in this game yet.',pfVer:a=>`See ${a}’s profile`,
+ pfVolver:'Back to players',pfCompleto:'See full profile',pfEditar:'Edit your profile',pfOculta:'Prefers not to show their portfolio.',pfSinCartera:'No portfolio in this game yet.',pfVer:a=>`See ${a}’s profile`,
  pfEstilos:{'':'Not said',largo:'Long term',especula:'Speculator',dividendos:'Dividends',indice:'Index investor',cortos:'Shorts and leverage'},
  pfDatos:a=>`Net worth ${money(a.e)}, return <span class="${cls(a.r)}">${pct(a.r)}</span>, against the index <span class="${cls(a.r-a.i)}">${pct(a.r-a.i)}</span>.`,
  pfPos:['Stock','Shares','Average price','Result'],pfAmigos:a=>`${a} friends in this game`,
@@ -1921,7 +1917,7 @@ function msgHtml(x){
   const re=new RegExp('@('+GENTE.map(g=>g.n).sort((a,b)=>b.length-a.length).map(reEsc).join('|')+')(?![\\p{L}\\p{N}])','giu');
   return h.replace(re,(m,n)=>`<mark class="men${n.toLowerCase()===ME.nombre.toLowerCase()?' yo':''}">${m}</mark>`);
 }
-const msgP=x=>`<p class="msg"><b>${esc(x.n)}</b> <span class="mu">${when(x.t)}</span><br>${msgHtml(x.x)}</p>`;
+const msgP=x=>`<p class="msg">${GENTE.some(g=>g.id===x.uid)?`<button class="enlace" data-pf="${esc(x.uid)}" aria-label="${esc(t('pfVer',x.n))}"><b>${esc(x.n)}</b></button>`:`<b>${esc(x.n)}</b>`} <span class="mu">${when(x.t)}</span><br>${msgHtml(x.x)}</p>`;
 
 // título de la pestaña: mensajes sin leer y aviso de turno libre mientras miras otra cosa
 function tabTitle(){
@@ -1990,11 +1986,18 @@ function applyDue(){
     applyEv(e);
   }
 }
+// al cerrar cada día, el patrimonio de todas las carteras de jugadores: el servidor lo da por bueno cuando dos cuentas coinciden
+let cfT=0;
+function cfParam(){
+  const t=S.eqH?.at(-1)?.t;if(alDia||!t||t===cfT)return '';
+  const c={};for(const n of [S.accOn,...Object.keys(S.cuentas||{})])if(n!=='*'){const x=withAcc(n,()=>S.eqH.at(-1));if(x?.t===t)c[n]=x.e}
+  cfT=t;return '&cf='+encodeURIComponent(JSON.stringify({g:GEN,t,c}));
+}
 // cada segundo: «sigo aquí», mi voto de velocidad, y trae el reloj, las órdenes nuevas y lo demás
 async function srvPulse(){
   if(!SRV||!ME||!S||!RELOJ)return;
   const mio=!alDia&&hasAcc(ME.id)?withAcc(ME.id,()=>`&e=${r2(equity())}&d=${S.date}`):'';
-  try{const t0=Date.now(),o=await srvGet(`pulso&vel=${miVel}&vis=${document.hidden?0:1}&m=${seenMsg()}&desde=${lastN}`+mio);
+  try{const t0=Date.now(),o=await srvGet(`pulso&vel=${miVel}&vis=${document.hidden?0:1}&m=${seenMsg()}&desde=${lastN}`+mio+cfParam());
     OFF=o.ahora-(t0+Date.now())/2;SAFE=o.ahora;srvWarned=false;
     if(o.partida)takePartida(o.partida);
     const okAntes=VOTOS_OK,menAntes=MENC;
@@ -2098,23 +2101,15 @@ const mono=(id,g)=>{const n=GENTE.find(x=>x.id===id)?.n||accName(id),p=PERF[id]|
   return `<span class="mono ${esc(p.color||'laton')}${g?' g':''}" aria-hidden="true">${esc(n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`};
 async function perfLoad(){try{PERF=await srvGet('perfiles')}catch(_){}}
 function perfHtml(id){
-  const g=GENTE.find(x=>x.id===id),p=PERF[id]||{},yo=id===ME.id;
-  let h=`<p><button class="txt" id="pfBack">${t('pfVolver')}</button></p><div class="pfCab">${mono(id,1)}<div><h4>${esc(g?.n||'?')}</h4>`+
-    `<span class="mu2">${esc(t('pfEstilos')[p.estilo||''])}${p.fav?', '+esc(p.fav):''}</span></div></div>`+(p.frase?`<p>${esc(p.frase)}</p>`:'');
+  const g=GENTE.find(x=>x.id===id),p=PERF[id]||{},yo=id===ME.id,niv=p.priv?.cartera||'comp';
+  let h=(salaTab!=='jug'?'':`<p><button class="txt" id="pfBack">${t('pfVolver')}</button></p>`)+`<div class="pfCab">${mono(id,1)}<div><h4>${esc(g?.n||'?')}</h4>`+
+    `<span class="mu2">${esc([t('pfEstilos')[p.estilo||''],p.fav,p.ciudad].filter(Boolean).join(', '))}</span></div></div>`+(p.frase?`<p>${esc(p.frase)}</p>`:'')+
+    `<p><a href="./${yo?'':'?perfil='+encodeURIComponent(id)}">${t(yo?'pfEditar':'pfCompleto')}</a></p>`;
   if(!hasAcc(id))return h+`<p class="mu2">${t('pfSinCartera')}</p>`;
   const x=withAcc(id,()=>{const e=equity();return {e,r:e/S.start-1,i:S.idx.c/(S.eqH[0]?.i||S.idx.c)-1,pos:Object.entries(S.pos).filter(([,q])=>q.q)}});
   h+=`<p>${t('pfDatos',x)}</p>`+logrosHtml(id);
-  if(p.cartera===false&&!yo)return h+`<p class="mu2">${t('pfOculta')}</p>`;
+  if(!yo&&(niv==='nadie'||niv==='amigos'&&!AMIGOS.a.includes(id)))return h+`<p class="mu2">${t('pfOculta')}</p>`;
   return h+table(t('pfPos'),x.pos.map(([k,q])=>{const o=getObj(k),v=o?(lastOf(o)-q.avg)*q.q:0;return `<tr><td class="n">${esc(k)}</td><td>${q.q}</td><td>${fmt(q.avg)}</td><td class="n ${cls(v)}">${signed(v)}</td></tr>`}),'—');
-}
-function perfForm(){
-  const p=PERF[ME.id]||{};
-  return `<h4>${t('pfT')}</h4><form id="pfF"><div class="pfCol" role="radiogroup" aria-label="${esc(t('pfColor'))}">`+
-    ['laton','sube','baja','cielo','lila','tiza'].map(c=>`<label><input type="radio" name="pfc" value="${c}"${(p.color||'laton')===c?' checked':''} aria-label="${c}"><span class="mono ${c}">${esc(ME.nombre.slice(0,1).toUpperCase())}</span></label>`).join('')+
-    `</div><div class="fila2"><input id="pfFr" maxlength="140" value="${esc(p.frase||'')}" aria-label="${esc(t('pfFrase'))}" placeholder="${esc(t('pfFrase'))}"></div>`+
-    `<div class="fila2"><input id="pfFv" maxlength="8" value="${esc(p.fav||'')}" aria-label="${esc(t('pfFav'))}" placeholder="${esc(t('pfFav'))}" style="flex:0 0 120px;min-width:0">`+
-    `<select id="pfEs" aria-label="${esc(t('pfEstilo'))}">${Object.entries(t('pfEstilos')).map(([k,v])=>`<option value="${k}"${(p.estilo||'')===k?' selected':''}>${v}</option>`).join('')}</select></div>`+
-    `<div class="fila2"><label class="chk2"><input type="checkbox" id="pfCa"${p.cartera===false?'':' checked'}> ${t('pfCartera')}</label><button class="prim">${t('pfGuardar')}</button></div></form>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;perfVer=b.dataset.pf;$('jug').open=false;if($('sala').hidden)openSala('jug');else{salaVer('jug');renderSala()}});
 
@@ -2133,7 +2128,7 @@ function jugHtml(){
 function renderJug(){
   if(!SRV||!ME)return;const n=jugCuenta();$('jug').hidden=false;
   const sol=AMIGOS.r.length;$('jugSum').innerHTML=esc(t('jugBtn',n))+(sol?` <span class="badge men">${sol}</span>`:'');$('jugSum').setAttribute('aria-label',t('jugAria',n)+(sol?'. '+t('amSol',sol)+' '+t('misBtn'):''));
-  if(!$('jug').open)return;const h=(AMIGOS.r.length?`<p class="mu2" style="margin:0 0 6px">${t('amSol',AMIGOS.r.length)} <a href="?partidas">${t('misBtn')}</a></p>`:'')+jugHtml();if(h!==jugCache)$('jugList').innerHTML=jugCache=h;
+  if(!$('jug').open)return;const h=(AMIGOS.r.length?`<p class="mu2" style="margin:0 0 6px">${t('amSol',AMIGOS.r.length)} <a href="./">${t('misBtn')}</a></p>`:'')+jugHtml();if(h!==jugCache)$('jugList').innerHTML=jugCache=h;
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-am]');if(!b)return;b.disabled=true;
@@ -2407,9 +2402,7 @@ async function renderSala(keepMsg){
         r.ok?location.reload():errSay(r)});
     }else if(salaTab==='perfil'){
       await perfLoad();if(renderSala.tok!==tok)return;
-      B.innerHTML=perfForm();
-      $('pfF').onsubmit=async e=>{e.preventDefault();const r=await srvPost('perfil',{color:B.querySelector('[name=pfc]:checked')?.value,frase:$('pfFr').value,fav:$('pfFv').value,estilo:$('pfEs').value,cartera:$('pfCa').checked});
-        if(r.ok){PERF[ME.id]=r.perfil;jugCache='';salaSay('up','pfOk')}else errSay(r)};
+      B.innerHTML=perfHtml(ME.id);
     }else if(salaTab==='priv'){
       B.innerHTML='<div id="pv"></div>';PRIV?.render();
     }else if(salaTab==='avisos'){
@@ -2421,7 +2414,7 @@ async function renderSala(keepMsg){
       $('cuForm').onsubmit=async e=>{e.preventDefault();const r=await srvPost('clave',{actual:$('cuA').value,nueva:$('cuN').value});
         if(r.ok){$('cuA').value=$('cuN').value='';salaSay('up','cuOk')}else errSay(r)};
       const irA=u=>{location.href=u};
-      $('cuOut').onclick=()=>irA('?salir');$('cuOtra').onclick=()=>irA('?partidas');
+      $('cuOut').onclick=()=>irA('?salir');$('cuOtra').onclick=()=>irA('./');
     }
   }catch(_){if(renderSala.tok===tok)salaSay('dn','errGen')}
 }

@@ -2,7 +2,7 @@
 // Corro, hecho por Blocklight. Contacto: pepelacor847 (arroba) gmail.com
 // API de la partida compartida. Todas las peticiones llevan la cookie de sesión y la cabecera X-Corro: 1.
 //   GET  ?a=estado                 partida (semilla, reloj y órdenes), sala y quién soy
-//   GET  ?a=pulso&vel=N&desde=N    "sigo aquí" y mi voto de velocidad; devuelve el reloj, las órdenes nuevas, quién está y lo demás
+//   GET  ?a=pulso&vel=N&desde=N&cf=JSON    "sigo aquí", mi voto de velocidad y el patrimonio de cada cartera; devuelve el reloj, las órdenes nuevas, quién está y lo demás
 //   POST ?a=evento                 una orden de una cartera (la mía o la común); el servidor fija en qué tick se aplica
 //   POST ?a=nueva                  empieza otra partida (semilla y escenario)
 //   GET  ?a=diario | ?a=mensajes | ?a=personas | ?a=copias
@@ -178,6 +178,10 @@ case 'pulso':
         $di[] = ['uid' => $uid, 'n' => nombre_de($sala, $uid), 't0' => time(), 't1' => time(), 'r' => 0, 'd0' => +$d, 'e0' => round(+$e, 2), 'd1' => +$d, 'e1' => round(+$e, 2)];
         if (count($di) > 300) array_splice($di, 0, count($di) - 300);
     });
+    // patrimonio de todas las carteras al cierre del último día: con dos cuentas que coincidan, queda confirmado
+    $cf = json_decode((string)($_GET['cf'] ?? ''), true);
+    if (is_array($cf) && is_int($cf['g'] ?? null) && is_numeric($cf['t'] ?? null) && is_array($cf['c'] ?? null) && count($cf['c']) <= 200)
+        apuntar_resultados($sid, $sala, $uid, $cf['g'], +$cf['t'], $cf['c']);
     $aj = ajustes($sala);
     $pend = 0; $aprobadas = 0;                         // propuestas que puedo votar y propuestas mías ya aprobadas
     if ($aj['votos'] && puede($sala, $uid, 'operar'))
@@ -352,20 +356,11 @@ case 'reaccion':
     });
     salir(200, ['ok' => 1]);
 
-// ---------- perfiles: los de la gente de esta partida (solo lectura) y el mío ----------
+// ---------- perfiles de la gente de esta partida (solo lectura; se editan en la página de perfil) ----------
 case 'perfiles':
-    $pf = leer(F_PERFILES); $l = [];
-    foreach (array_keys($sala['personas']) as $id) if (isset($pf[$id])) $l[(string)$id] = $pf[$id];
+    $l = [];
+    foreach (array_keys($sala['personas']) as $id) $l[(string)$id] = perfil_de((string)$id);
     salir(200, $l);
-case 'perfil':
-    exige($post);
-    $fav = strtoupper($s($json['fav'] ?? ''));
-    $p = ['color' => in_array($json['color'] ?? '', COLORES, true) ? $json['color'] : 'laton',
-          'frase' => mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $s($json['frase'] ?? '')) ?? ''), 0, 140),
-          'fav' => preg_match('/^[A-Z0-9]{0,8}$/', $fav) ? $fav : '', 'estilo' => in_array($json['estilo'] ?? '', ESTILOS, true) ? $json['estilo'] : '',
-          'cartera' => (bool)($json['cartera'] ?? true)];
-    editar(F_PERFILES, function (array &$d) use ($uid, $p) { $d[$uid] = $p; });
-    salir(200, ['ok' => 1, 'perfil' => $p]);
 
 // amigos: pedir, aceptar, rechazar o quitar. Solo se pide amistad a alguien de esta partida
 case 'amigo':
