@@ -11,7 +11,9 @@ Cosas que se han propuesto pero aún no están hechas. Salvo lo que se indica co
 
 **Hecho (fase 1, 15-12-2026)**: ciudad de nueve barrios en el plano, catálogo de pisos, locales, garajes y trasteros únicos con compradores simulados, precios por barrio (bolsa con retraso y tipos), compra al contado con ITP o IVA y notaría, alquiler con inquilinos que llegan según el precio y renovación con la inflación, venta con anuncio o inmediata, IBI y comunidad mensuales, y huella del estado de la ciudad.
 
-**Falta**: fase 2, hipotecas, préstamo con garantía, embargo, impagos y desperfectos con más detalle, reformas e impuestos del alquiler y de la plusvalía. Fase 3, solares y edificios, venta entre jugadores con negociación, eventos inmobiliarios con sus ajustes y la votación de la cartera común para las compras grandes.
+**Hecho (fase 2, 15-12-2026)**: hipotecas a tipo fijo o variable con el límite del 35 % de los ingresos, préstamo con garantía, amortización, impagos con embargo y subasta al 70 %, reformas en tres niveles, desperfectos al irse el inquilino e impuestos del alquiler y de la plusvalía.
+
+**Falta**: fase 3, solares y edificios, venta entre jugadores con negociación, eventos inmobiliarios con sus ajustes y la votación de la cartera común para las compras grandes.
 
 Decidido en la entrevista del 13-12-2026. Todavía no hay nada programado.
 

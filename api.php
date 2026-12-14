@@ -264,7 +264,7 @@ case 'pulso':
     salir(200, ['partida' => $part, 'ahora' => ms(), 'conectados' => $conectados, 'msg' => $msgs ? end($msgs)['id'] : 0, 'yo' => yo_publico($sala, $uid),
                 'aj' => $aj, 'gente' => gente($sala), 'votos' => $pend, 'votosOk' => $aprobadas, 'men' => $men, 'notas' => $aj['notas'] ? leer("$dir/notas.php") : [],
                 'amigos' => amigos_de($uid), 'priv' => leer(DIR_PRIVADO . '/indice.php')[$uid] ?? [], 'reac' => leer("$dir/reacciones.php"),
-                'volver' => $hv['volver'] ?? 0, 'fotoT' => $fotos ? end($fotos)['t'] : 0, 'ver' => version()]);
+                'volver' => $hv['volver'] ?? 0, 'fotoT' => $fotos ? end($fotos)['t'] : 0, 'fotoK' => $fotos ? end($fotos)['d'] : null, 'ver' => version()]);
 
 // una orden sobre una cartera: la propia o la común. Se aplica en el tick que fija el servidor, igual en todos los navegadores
 case 'evento':
@@ -280,8 +280,11 @@ case 'evento':
             'apuesta' => datos_apuesta($d, $sala, $uid),
             'apuestaSi', 'apuestaNo' => ['id' => (int)($d['id'] ?? 0)],
             // inmuebles: comprar, poner a la venta (precio 0 quita el anuncio), vender ya con descuento y pedir alquiler (0 deja de buscar inquilino)
-            'inmCompra', 'inmUrgente' => ['id' => max(0, min(9999, (int)($d['id'] ?? 0)))],
-            'inmVenta', 'inmAlq' => ['id' => max(0, min(9999, (int)($d['id'] ?? 0))), 'p' => max(0, min(1e9, (int)($d['p'] ?? 0)))],
+            // con hipoteca: h = 1, a = años (5 a 30) y v = 1 si el tipo es variable
+            'inmCompra' => ['id' => max(0, min(9999, (int)($d['id'] ?? 0))), 'h' => (int)!empty($d['h']), 'a' => max(5, min(30, (int)($d['a'] ?? 25))), 'v' => (int)!empty($d['v'])],
+            'inmUrgente', 'inmAlDia' => ['id' => max(0, min(9999, (int)($d['id'] ?? 0)))],
+            'inmVenta', 'inmAlq', 'inmPrestamo', 'inmAmortizar' => ['id' => max(0, min(9999, (int)($d['id'] ?? 0))), 'p' => max(0, min(1e9, (int)($d['p'] ?? 0)))],
+            'inmReforma' => ['id' => max(0, min(9999, (int)($d['id'] ?? 0))), 'n' => max(1, min(3, (int)($d['n'] ?? 1)))],
             default => null,
         };
         if (str_starts_with($ac, 'apuesta')) { exige(ajustes($sala)['apuestas']); $c = $uid; }   // siempre con la cartera personal
