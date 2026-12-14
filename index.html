@@ -251,9 +251,16 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 #sala .nota{width:min(880px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px}
 #sala h3{font:700 28px/1.05 var(--cond);margin:0 0 2px}
 #sala h4{font:700 19px/1.1 var(--cond);margin:18px 0 6px}
-#salaTabs{display:flex;flex-wrap:wrap;gap:2px;margin:14px 0 10px;border-bottom:1px solid #CFCABA}
+#sala h5{font:600 16px/1.1 var(--cond);margin:14px 0 6px}
+#salaTabs{margin:14px 0 10px}
+#salaTabs .fila{position:relative;display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid #CFCABA}
 #salaTabs button{border-radius:3px 3px 0 0;border-width:0 0 2px;border-color:transparent}
 #salaTabs button.on{color:var(--pizarra);border-bottom-color:var(--tapete)}
+#salaTabs .salaG button{font:600 18px/1.2 var(--cond)}
+#salaTabs .salaS{flex-wrap:nowrap;overflow-x:auto;margin-top:2px;scrollbar-width:thin}
+#salaTabs .salaS button{font-size:14px;white-space:nowrap;flex:none}
+#salaTabs .punto{color:var(--baja);font-weight:700}
+@media (max-width:520px){#salaTabs .salaG{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#salaTabs .salaG button{font-size:14px;padding:6px 5px;white-space:nowrap;flex:none}}
 #sala .tabla{overflow:auto;border-top:1px solid #CFCABA}
 #sala .tabla.largo{max-height:44vh}
 #sala th{color:#5E7168;position:sticky;top:0;background:var(--tiza);text-align:left}
@@ -321,8 +328,6 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
 #sala .pfCol input:checked+.mono{outline:2px solid var(--pizarra);outline-offset:2px}#sala .pfCol input:focus-visible+.mono{outline:2px solid #8A6A1E;outline-offset:2px}
 #sala button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 /* Mi cuenta: a la derecha, los mensajes privados (privado.js) */
-#sala .cuGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:start}
-@media (max-width:760px){#sala .cuGrid{grid-template-columns:1fr}}
 /* crédito */
 #pie{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;padding:3px 22px;font-size:12px;color:var(--gris);background:var(--pizarra);border-top:1px solid var(--raya)}
 #pie button{background:none;border:0;padding:0;font-size:12px;color:var(--gris);text-decoration:underline;text-underline-offset:2px}
@@ -463,7 +468,7 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
   <div class="nota" role="dialog" aria-modal="true" aria-labelledby="salaT">
     <h3 id="salaT"></h3>
     <p class="mu2" id="salaDesc"></p>
-    <div id="salaTabs" role="tablist"></div>
+    <div id="salaTabs"></div>
     <div id="salaBody"></div>
     <p id="salaMsg" role="status"></p>
     <div class="tourBtns"><span></span><button class="prim" id="salaClose" data-t="close"></button></div>
@@ -630,7 +635,8 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  srvTurn:a=>`${a} está jugando: espera a que pare para jugar u operar`,srvTurnLost:'Otro jugador ha empezado a jugar antes: se ha cargado su partida',
  srvNoPerm:a=>`No tienes permiso para ${a}. Pídeselo al admin de la partida.`,srvNoPerm2:'Ya no tienes permiso para cambiar la partida: se ha cargado la del servidor',
  srvDown:'No se puede conectar con el servidor. Recarga la página dentro de un rato.',srvBad:'La partida guardada no se puede leer. Pide al Dev que la revise; no se ha tocado nada.',srvAs:a=>`juegas como ${a}`,srvPlaying:a=>`${a} está jugando: puedes mirar`,srvOnline:a=>`También aquí: ${a}`,
- salaBtn:'Sala',unread:a=>`${a} mensajes sin leer`,tab:{nov:'Novedades',msg:'Mensajes',jug:'Jugadores',apuestas:'Apuestas',votos:'Votaciones',diario:'Diario',res:'Resultados',retos:'Retos',pers:'Personas',registro:'Registro',ajustes:'Ajustes',copias:'Copias',cuenta:'Mi cuenta'},
+ salaBtn:'Sala',unread:a=>`${a} mensajes sin leer`,tab:{nov:'Novedades',msg:'Mensajes',jug:'Jugadores',apuestas:'Apuestas',votos:'Votaciones',diario:'Diario',res:'Resultados',retos:'Retos',pers:'Personas',registro:'Registro',ajustes:'Ajustes',copias:'Copias',perfil:'Perfil',priv:'Mensajes privados',avisos:'Avisos',clave:'Contraseña y sesiones'},
+ grp:{com:'Comunidad',comp:'Competición',adm:'Administración',cuenta:'Mi cuenta'},grpAria:'Apartados de la Sala',grpNuevo:'hay novedades',
  msgPh:'Escribe un mensaje para los demás',msgSend:'Enviar',msgEmpty:'Todavía no hay mensajes.',
  diH:['Quién','Cuándo','En la partida','Patrimonio al acabar','Resultado'],diEmpty:'Todavía nadie ha jugado.',diReset:'Empezó otra partida',
  diNote:'Cada fila es una sesión: lo que pasó en la partida mientras esa persona jugaba.',
@@ -695,7 +701,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
   chat:'Un panel plegable junto al juego con los últimos mensajes, para escribir sin abrir la Sala.',
   actividad:'Un aviso breve cuando otra persona opera, cambia su voto de velocidad, entra o sale.',
   apuestas:'Retos entre jugadores a ver quién gana más en unos días de juego, con o sin dinero de la cartera personal.',
-  sistema:'Cada persona puede activar en Sala > Mi cuenta las notificaciones del navegador: menciones, votaciones aprobadas y cambios de velocidad mientras está en pausa.'},
+  sistema:'Cada persona puede activar en Sala > Mi cuenta > Avisos las notificaciones del navegador: menciones, votaciones aprobadas y cambios de velocidad mientras está en pausa.'},
  chatT:'Chat',actSuya:'su cartera',actComun:'la cartera común',actCompra:'compra',actVende:'vende',actOrd:a=>`${a.n} ${a.w} ${a.q} ${a.sym} en ${a.acc}`,
  actCancel:a=>`${a.n} cancela una orden en ${a.acc}`,actLev:a=>`${a.n} pone el apalancamiento a ${a.l}× en ${a.acc}`,
  masBtn:'Más',misBtn:'Mis partidas',jugBtn:a=>`Jugadores ${a.c}/${a.n}`,jugAria:a=>`${a.c} de ${a.n} jugadores conectados`,jugTu:'tú',
@@ -735,7 +741,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  ntNo:'El navegador ha bloqueado los avisos. Si los quieres, permítelos en la configuración del sitio.',ntSin:'Este navegador no admite avisos.',ntAdm:'El admin ha desactivado los avisos del sistema en esta partida.',
  ntMen:a=>`Te han mencionado en el chat de ${a}`,ntVel:a=>`${a.n} vota ${a.v} mientras estás en pausa`,
  ajVotoMin:'Desde (€)',ajChatSeg:'Segundos entre mensajes',lentoNota:a=>`Modo lento: puedes escribir un mensaje cada ${a} s.`,
- lentoAdm:a=>`Modo lento activo (un mensaje cada ${a} s); tú no esperas porque gestionas la partida.`,lentoEspera:a=>`Modo lento: espera ${a} s para el siguiente mensaje.`,ajVotoLev:'También para subir el apalancamiento',ajRetos:'Retos de la partida',ajQuitar:'Quitar',ajTipo:'Tipo de reto',ajAdd:'Añadir reto',
+ lentoAdm:a=>`Modo lento activo (un mensaje cada ${a} s); tú no esperas porque gestionas la partida.`,lentoEspera:a=>`Modo lento: espera ${a} s para el siguiente mensaje.`,ajVotoLev:'También para subir el apalancamiento',ajRetos:'Retos de la partida',ajSec:{chat:'Chat y avisos',votos:'Cartera común y votaciones',comp:'Competición',info:'Información'},ajQuitar:'Quitar',ajTipo:'Tipo de reto',ajAdd:'Añadir reto',
  ajSave:'Guardar ajustes',ajUndo:'Deshacer cambios',ajBadV:'Indica un número',ajMax:'Como mucho 10 retos',ajOk:'Ajustes guardados',
  lbH:['','Cartera','Patrimonio','Rentabilidad','Frente al índice'],lbTu:'(tú)',lbNote:'Cada cartera empezó con 10.000 €. «Frente al índice» compara con lo que ha hecho el índice desde que empezó esa cartera.',
  resT:'Operaciones por persona',
@@ -846,7 +852,8 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  srvTurn:a=>`${a} is playing: wait until they stop to play or trade`,srvTurnLost:'Another player started playing first: their game has been loaded',
  srvNoPerm:a=>`You aren’t allowed to ${a}. Ask the game’s admin.`,srvNoPerm2:'You’re no longer allowed to change the game: the server’s game has been loaded',
  srvDown:'Can’t reach the server. Reload the page in a while.',srvBad:'The saved game can’t be read. Ask the Dev to check it; nothing has been changed.',srvAs:a=>`playing as ${a}`,srvPlaying:a=>`${a} is playing: you can watch`,srvOnline:a=>`Also here: ${a}`,
- salaBtn:'Room',unread:a=>`${a} unread messages`,tab:{nov:'What’s new',msg:'Messages',jug:'Players',apuestas:'Bets',votos:'Votes',diario:'Log',res:'Results',retos:'Challenges',pers:'People',registro:'Activity',ajustes:'Settings',copias:'Backups',cuenta:'My account'},
+ salaBtn:'Room',unread:a=>`${a} unread messages`,tab:{nov:'What’s new',msg:'Messages',jug:'Players',apuestas:'Bets',votos:'Votes',diario:'Log',res:'Results',retos:'Challenges',pers:'People',registro:'Activity',ajustes:'Settings',copias:'Backups',perfil:'Profile',priv:'Private messages',avisos:'Notifications',clave:'Password and sessions'},
+ grp:{com:'Community',comp:'Competition',adm:'Admin',cuenta:'My account'},grpAria:'Room sections',grpNuevo:'something new',
  msgPh:'Write a message for the others',msgSend:'Send',msgEmpty:'No messages yet.',
  diH:['Who','When','In the game','Equity at the end','Result'],diEmpty:'Nobody has played yet.',diReset:'Started another game',
  diNote:'Each row is a session: what happened in the game while that person was playing.',
@@ -911,7 +918,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
   chat:'A collapsible panel next to the game with the latest messages, to write without opening the Room.',
   actividad:'A short notice when someone else trades, changes their speed vote, joins or leaves.',
   apuestas:'Challenges between players to see who earns more over some game days, with or without money from their own portfolio.',
-  sistema:'Each person can turn on browser notifications in Room > My account: mentions, approved votes and speed changes while they are paused.'},
+  sistema:'Each person can turn on browser notifications in Room > My account > Notifications: mentions, approved votes and speed changes while they are paused.'},
  chatT:'Chat',actSuya:'their portfolio',actComun:'the shared portfolio',actCompra:'buys',actVende:'sells',actOrd:a=>`${a.n} ${a.w} ${a.q} ${a.sym} in ${a.acc}`,
  actCancel:a=>`${a.n} cancels an order in ${a.acc}`,actLev:a=>`${a.n} sets leverage to ${a.l}× in ${a.acc}`,
  masBtn:'More',misBtn:'My games',jugBtn:a=>`Players ${a.c}/${a.n}`,jugAria:a=>`${a.c} of ${a.n} players online`,jugTu:'you',
@@ -951,7 +958,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  ntNo:'The browser has blocked notifications. If you want them, allow them in the site settings.',ntSin:'This browser doesn’t support notifications.',ntAdm:'The admin has turned off system notifications in this game.',
  ntMen:a=>`You were mentioned in the ${a} chat`,ntVel:a=>`${a.n} votes ${a.v} while you are paused`,
  ajVotoMin:'From (€)',ajChatSeg:'Seconds between messages',lentoNota:a=>`Slow mode: you can send one message every ${a} s.`,
- lentoAdm:a=>`Slow mode is on (one message every ${a} s); you don’t wait because you manage the game.`,lentoEspera:a=>`Slow mode: wait ${a} s before your next message.`,ajVotoLev:'Also for raising leverage',ajRetos:'Game challenges',ajQuitar:'Remove',ajTipo:'Challenge type',ajAdd:'Add challenge',
+ lentoAdm:a=>`Slow mode is on (one message every ${a} s); you don’t wait because you manage the game.`,lentoEspera:a=>`Slow mode: wait ${a} s before your next message.`,ajVotoLev:'Also for raising leverage',ajRetos:'Game challenges',ajSec:{chat:'Chat and alerts',votos:'Shared portfolio and votes',comp:'Competition',info:'Information'},ajQuitar:'Remove',ajTipo:'Challenge type',ajAdd:'Add challenge',
  ajSave:'Save settings',ajUndo:'Undo changes',ajBadV:'Enter a number',ajMax:'10 challenges at most',ajOk:'Settings saved',
  lbH:['','Portfolio','Net worth','Return','Against the index'],lbTu:'(you)',lbNote:'Every portfolio started with €10,000. “Against the index” compares with what the index has done since that portfolio started.',
  resT:'Trades by person',
@@ -2016,6 +2023,7 @@ function renderSrvBar(){
     (MENC&&AJ('menciones')?` <span class="badge men" aria-label="${esc(t('menAria',MENC))}">@${MENC}</span>`:'')+
     (vo&&AJ('votos')?` <span class="badge vo" aria-label="${esc(t('voAria',vo))}">✓${vo}</span>`:'')+
     (pvUnread()?` <span class="badge pv" aria-label="${esc(t('pvUnread',pvUnread()))}">${pvUnread()}</span>`:'');
+  if(!$('sala').hidden)renderSalaTabs();
   tabTitle();
 }
 
@@ -2108,7 +2116,7 @@ function perfForm(){
     `<select id="pfEs" aria-label="${esc(t('pfEstilo'))}">${Object.entries(t('pfEstilos')).map(([k,v])=>`<option value="${k}"${(p.estilo||'')===k?' selected':''}>${v}</option>`).join('')}</select></div>`+
     `<div class="fila2"><label class="chk2"><input type="checkbox" id="pfCa"${p.cartera===false?'':' checked'}> ${t('pfCartera')}</label><button class="prim">${t('pfGuardar')}</button></div></form>`;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;perfVer=b.dataset.pf;$('jug').open=false;if($('sala').hidden)openSala('jug');else{salaTab='jug';renderSala()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;perfVer=b.dataset.pf;$('jug').open=false;if($('sala').hidden)openSala('jug');else{salaVer('jug');renderSala()}});
 
 // jugadores de la partida: quién está conectado y qué vota; tus amigos primero, y desde aquí se piden amistades
 let AMIGOS={a:[],r:[],e:[]},jugCache='';
@@ -2138,7 +2146,7 @@ $('jug').addEventListener('toggle',()=>{jugCache='';if($('jug').open&&SRV)perfLo
 let PRIV=null;
 const pvUnread=()=>PRIV?.unread()||0;
 async function privInit(){
-  try{PRIV=(await import('./privado.js')).crearPrivado({el:()=>!$('sala').hidden&&salaTab==='cuenta'?$('pv'):null,me:()=>ME.id,lang:()=>LANG,get:srvGet,post:srvPost,
+  try{PRIV=(await import('./privado.js')).crearPrivado({el:()=>!$('sala').hidden&&salaTab==='priv'?$('pv'):null,me:()=>ME.id,lang:()=>LANG,get:srvGet,post:srvPost,
     say:(c,x)=>{$('salaMsg').innerHTML=x?`<span class="${c}">${esc(x)}</span>`:''},notify,amigos:()=>AMIGOS.a,nombre:id=>GENTE.find(g=>g.id===id)?.n,cambio:renderSrvBar})}catch(_){}
 }
 
@@ -2225,9 +2233,27 @@ function betHtml(){
 }
 
 // ---- ventana «Sala»: mensajes, diario, resultados, personas, copias y cuenta ----
-const tabs=()=>[AJ('resumen')&&'nov','msg','jug',AJ('apuestas')&&S.cuentas&&'apuestas',AJ('votos')&&'votos','diario','res',AJ('retos')&&'retos',can('gestionar')&&'pers',
-  can('gestionar')&&AJ('registro')&&'registro',can('gestionar')&&'ajustes',can('reiniciar')&&'copias','cuenta'].filter(Boolean);
-function openSala(tab){if(typeof tab==='string')salaTab=tab;if(tab!=='jug')perfVer=null;ajDraft=null;$('salaT').textContent=SALA.nombre;$('salaDesc').textContent=t('scn')[SALA.tema][0]+(SALA.desc?'. '+SALA.desc:'');
+// las secciones van en cuatro grupos: dos filas de pestañas, arriba los grupos y debajo las secciones del grupo elegido
+const tabs=()=>[AJ('resumen')&&'nov','msg','jug','res','diario',AJ('retos')&&'retos',AJ('apuestas')&&S.cuentas&&'apuestas',AJ('votos')&&'votos',
+  can('gestionar')&&'pers',can('gestionar')&&'ajustes',can('gestionar')&&AJ('registro')&&'registro',can('reiniciar')&&'copias','perfil','priv','avisos','clave'].filter(Boolean);
+const GRUPOS=[['com',['nov','msg','jug']],['comp',['res','diario','retos','apuestas','votos']],['adm',['pers','ajustes','registro','copias']],['cuenta',['perfil','priv','avisos','clave']]];
+const grupoDe=k=>GRUPOS.find(([,L])=>L.includes(k))?.[0];
+// la Sala vuelve a donde la dejaste, y cada grupo recuerda su última sección
+let salaUlt=(()=>{try{return JSON.parse(localStorage.getItem('corro.sala'))||{}}catch(_){return {}}})();
+if(grupoDe(salaUlt.k))salaTab=salaUlt.k;
+function salaVer(k){salaTab=k;salaUlt.k=k;(salaUlt.g??={})[grupoDe(k)]=k;try{localStorage.setItem('corro.sala',JSON.stringify(salaUlt))}catch(_){}}
+// avisos: un número en la sección y un punto en su grupo
+const salaCnt=k=>k==='msg'?Math.max(0,lastMsg-seenMsg()):k==='votos'?(AJ('votos')?VOTOS+VOTOS_OK:0):k==='jug'?AMIGOS.r.length:k==='priv'?pvUnread():0;
+function renderSalaTabs(){
+  const V=tabs(),G=GRUPOS.map(([g,L])=>[g,L.filter(k=>V.includes(k))]).filter(([,L])=>L.length),gOn=grupoDe(salaTab),L=G.find(([g])=>g===gOn)?.[1]||[];
+  const bd=k=>{const n=salaCnt(k);return (n?` <span class="badge${k==='votos'?' vo':k==='priv'?' pv':''}">${n}</span>`:'')+(k==='msg'&&MENC&&AJ('menciones')?` <span class="badge men">@${MENC}</span>`:'')};
+  $('salaTabs').innerHTML=`<div class="fila salaG" role="tablist" aria-label="${esc(t('grpAria'))}">`+G.map(([g,S2])=>{const nuevo=S2.some(k=>salaCnt(k)||k==='msg'&&MENC&&AJ('menciones'));
+      return `<button class="txt${g===gOn?' on':''}" data-g="${g}" role="tab" aria-selected="${g===gOn}">${t('grp')[g]}${nuevo&&g!==gOn?` <span class="punto" aria-label="${esc(t('grpNuevo'))}">•</span>`:''}</button>`}).join('')+'</div>'+
+    (L.length>1?`<div class="fila salaS" role="tablist" aria-label="${esc(t('grp')[gOn])}">`+L.map(k=>`<button class="txt${k===salaTab?' on':''}" data-k="${k}" role="tab" aria-selected="${k===salaTab}">${t('tab')[k]}${bd(k)}</button>`).join('')+'</div>':'');
+  // en el móvil las filas se deslizan de lado: que se vea la pestaña elegida
+  for(const r of $('salaTabs').querySelectorAll('.fila')){const b=r.querySelector('.on');if(b&&r.scrollWidth>r.clientWidth)r.scrollLeft=b.offsetLeft-24}
+}
+function openSala(tab){if(typeof tab==='string')salaVer(tab==='cuenta'?'perfil':tab);if(tab!=='jug')perfVer=null;ajDraft=null;$('salaT').textContent=SALA.nombre;$('salaDesc').textContent=t('scn')[SALA.tema][0]+(SALA.desc?'. '+SALA.desc:'');
   $('sala').hidden=false;renderSala();$('salaClose').focus();}
 function closeSala(){$('sala').hidden=true;$('bSala').focus();}
 const salaSay=(c,k,a)=>{$('salaMsg').innerHTML=k?`<span class="${c}">${t(k,a)}</span>`:''};
@@ -2237,8 +2263,8 @@ const diRow=x=>`<tr><td><b>${esc(x.n)}</b></td><td>${when(x.t0)}${x.t1-x.t0>60?'
   `<td>${x.r?t('diReset'):x.d0?dstr(x.d0)+(x.d1&&dstr(x.d1)!==dstr(x.d0)?' → '+dstr(x.d1):''):'—'}</td><td>${x.e1!=null?money(x.e1):'—'}</td>`+
   `<td class="n ${x.r||x.e0==null?'mu':cls(x.e1-x.e0)}">${x.r||x.e0==null?'—':signed(x.e1-x.e0)}</td></tr>`;
 async function renderSala(keepMsg){
-  if(!tabs().includes(salaTab))salaTab='msg';
-  $('salaTabs').innerHTML=tabs().map(k=>`<button class="txt${k===salaTab?' on':''}" data-k="${k}" role="tab" aria-selected="${k===salaTab}">${t('tab')[k]}</button>`).join('');
+  salaVer(tabs().includes(salaTab)?salaTab:'msg');
+  renderSalaTabs();
   if(!keepMsg)salaSay();
   const B=$('salaBody'),tok=renderSala.tok={},load=async q=>{const o=await srvGet(q);if(renderSala.tok!==tok)throw 0;return o};
   try{
@@ -2300,19 +2326,24 @@ async function renderSala(keepMsg){
       B.innerHTML=table(t('regH'),L.map(r=>`<tr><td>${when(r.t)}</td><td><b>${esc(r.q)}</b>${r.dev?' <span class="wa">Dev</span>':''}</td>`+
         `<td>${esc(t('regA')[r.a]||r.a)} ${esc(r.a==='ajustes'?r.s.split(', ').map(k=>t('ajN')[k]||k).join(', '):r.s)}</td></tr>`),t('regEmpty'))+`<p class="mu2">${t('regNote')}</p>`;
     }else if(salaTab==='ajustes'){
-      const A=ajDraft??=JSON.parse(JSON.stringify(SALA.ajustes)),KS=['resumen','votos','avisos','notas','retos','registro','pestana','menciones','chatLento','chat','actividad','sistema','apuestas'];
-      B.innerHTML=KS.map(k=>`<label class="aj"><input type="checkbox" data-aj="${k}"${A[k]?' checked':''}><span><b>${t('ajN')[k]}</b><br><span class="mu">${t('ajD')[k]}</span></span></label>`+
+      // en apartados: chat y avisos, cartera común y votaciones, competición e información
+      const A=ajDraft??=JSON.parse(JSON.stringify(SALA.ajustes));
+      const sw=k=>`<label class="aj"><input type="checkbox" data-aj="${k}"${A[k]?' checked':''}><span><b>${t('ajN')[k]}</b><br><span class="mu">${t('ajD')[k]}</span></span></label>`+
           (k==='votos'?`<div class="fila2 ajSub"><label class="chk2">${t('ajVotoMin')} <input type="number" id="ajMin" min="0" step="100" value="${A.votoMin}" style="width:110px"></label>`+
             `<label class="chk2"><input type="checkbox" id="ajLev"${A.votoLev?' checked':''}> ${t('ajVotoLev')}</label></div>`:'')+
-          (k==='chatLento'?`<div class="fila2 ajSub"><label class="chk2">${t('ajChatSeg')} <input type="number" id="ajSeg" min="3" max="3600" step="1" value="${A.chatSeg}" style="width:90px"></label></div>`:'')).join('')+
-        `<h4>${t('voT')}</h4><div class="fila2"><label class="chk2">${t('velEmp')} <select id="ajVE">${['rapida','lenta'].map(k=>`<option value="${k}"${A.velEmpate===k?' selected':''}>${t('velEmpN')[k]}</option>`).join('')}</select></label></div>`+
+          (k==='chatLento'?`<div class="fila2 ajSub"><label class="chk2">${t('ajChatSeg')} <input type="number" id="ajSeg" min="3" max="3600" step="1" value="${A.chatSeg}" style="width:90px"></label></div>`:'');
+      const sec=(k,L)=>`<h4>${t('ajSec')[k]}</h4>`+L.map(sw).join('');
+      B.innerHTML=sec('chat',['menciones','chatLento','chat','actividad','pestana','sistema'])+
+        sec('votos',['votos'])+`<div class="fila2"><label class="chk2">${t('velEmp')} <select id="ajVE">${['rapida','lenta'].map(k=>`<option value="${k}"${A.velEmpate===k?' selected':''}>${t('velEmpN')[k]}</option>`).join('')}</select></label></div>`+
         `<div class="fila2"><label class="chk2">${t('voModoL')} <select id="ajVM">${['uno','mayoria','conectados'].map(k=>`<option value="${k}"${A.votoModo===k?' selected':''}>${t('voModoN')[k]}</option>`).join('')}</select></label></div>`+
-        `<h4>${t('tmpT')}</h4><div class="fila2"><select id="ajTmp" aria-label="${esc(t('tmpT'))}">${['no','anios','fecha'].map(k=>`<option value="${k}"${A.temporada===k?' selected':''}>${t('tmpOp')[k]}</option>`).join('')}</select>`+
+        sec('comp',['retos','apuestas'])+
+        `<h5>${t('tmpT')}</h5><div class="fila2"><select id="ajTmp" aria-label="${esc(t('tmpT'))}">${['no','anios','fecha'].map(k=>`<option value="${k}"${A.temporada===k?' selected':''}>${t('tmpOp')[k]}</option>`).join('')}</select>`+
         `<input type="number" id="ajTA" min="1" max="10" value="${A.tempAnios}" aria-label="${esc(t('tmpAnios'))}" style="flex:0 0 80px;min-width:0"${A.temporada==='anios'?'':' hidden'}>`+
         `<input type="date" id="ajTF" value="${esc(A.tempFecha)}" aria-label="${esc(t('tmpFecha'))}" style="flex:0 0 170px;min-width:0"${A.temporada==='fecha'?'':' hidden'}></div><p class="mu2">${t('tmpNota')}</p>`+
-        `<h4>${t('ajRetos')}</h4>`+(A.listaRetos.length?A.listaRetos.map((r,i)=>`<p class="msg">${retoTxt(r)} <button class="txt" data-rq="${i}">${t('ajQuitar')}</button></p>`).join(''):`<p class="mu">${t('reEmpty')}</p>`)+
+        `<h5>${t('ajRetos')}</h5>`+(A.listaRetos.length?A.listaRetos.map((r,i)=>`<p class="msg">${retoTxt(r)} <button class="txt" data-rq="${i}">${t('ajQuitar')}</button></p>`).join(''):`<p class="mu">${t('reEmpty')}</p>`)+
         `<div class="fila2"><select id="ajTipo" aria-label="${esc(t('ajTipo'))}">${['objetivo','suelo','diversificar','indice'].map(k=>`<option value="${k}">${t('retoTipo')[k]}</option>`).join('')}</select>`+
         `<input type="number" id="ajV" min="0" step="any" style="flex:0 0 120px;min-width:0"><button class="txt" id="ajAdd">${t('ajAdd')}</button></div><p class="mu2" id="ajHint"></p>`+
+        sec('info',['resumen','notas','avisos','registro'])+
         `<div class="fila2"><button class="prim" id="ajSave">${t('ajSave')}</button><button class="txt" id="ajUndo">${t('ajUndo')}</button></div>`;
       const hint=()=>{const k=$('ajTipo').value;$('ajHint').textContent=t('retoHint')[k];$('ajV').placeholder=$('ajV').ariaLabel=t('retoUnit')[k]};hint();
       $('ajTipo').onchange=hint;
@@ -2374,15 +2405,19 @@ async function renderSala(keepMsg){
         if(!confirm(t('cpConfirm')))return;
         const r=await srvPost('restaurar',{copia:b.dataset.c});
         r.ok?location.reload():errSay(r)});
-    }else{
+    }else if(salaTab==='perfil'){
       await perfLoad();if(renderSala.tok!==tok)return;
-      B.innerHTML=`<div class="cuGrid"><div>${perfForm()}<h4>${t('cuT')}</h4><form id="cuForm" class="fila2">${ojo('cuA',t('cuActual'),'current-password')}${ojo('cuN',t('cuNueva'),'new-password')}<button class="prim">${t('cuBtn')}</button></form>`+
-        `<h4>${t('cuCambiar')}</h4><p class="mu2">${t('cuCambiarP')}</p><div class="fila2"><button id="cuOtra">${t('cuCambiar')}</button><button id="cuOut">${t('cuSalir')}</button></div>`+
-        `<h4>${t('ntT')}</h4><p class="mu2">${t('ntP')}</p>`+ntHtml()+`</div><div id="pv"></div></div>`;
-      PRIV?.render();
-      if($('ntBtn'))$('ntBtn').onclick=ntClick;
+      B.innerHTML=perfForm();
       $('pfF').onsubmit=async e=>{e.preventDefault();const r=await srvPost('perfil',{color:B.querySelector('[name=pfc]:checked')?.value,frase:$('pfFr').value,fav:$('pfFv').value,estilo:$('pfEs').value,cartera:$('pfCa').checked});
         if(r.ok){PERF[ME.id]=r.perfil;jugCache='';salaSay('up','pfOk')}else errSay(r)};
+    }else if(salaTab==='priv'){
+      B.innerHTML='<div id="pv"></div>';PRIV?.render();
+    }else if(salaTab==='avisos'){
+      B.innerHTML=`<h4>${t('ntT')}</h4><p class="mu2">${t('ntP')}</p>`+ntHtml();
+      if($('ntBtn'))$('ntBtn').onclick=ntClick;
+    }else{
+      B.innerHTML=`<h4>${t('cuT')}</h4><form id="cuForm" class="fila2">${ojo('cuA',t('cuActual'),'current-password')}${ojo('cuN',t('cuNueva'),'new-password')}<button class="prim">${t('cuBtn')}</button></form>`+
+        `<h4>${t('cuCambiar')}</h4><p class="mu2">${t('cuCambiarP')}</p><div class="fila2"><button id="cuOtra">${t('cuCambiar')}</button><button id="cuOut">${t('cuSalir')}</button></div>`;
       $('cuForm').onsubmit=async e=>{e.preventDefault();const r=await srvPost('clave',{actual:$('cuA').value,nueva:$('cuN').value});
         if(r.ok){$('cuA').value=$('cuN').value='';salaSay('up','cuOk')}else errSay(r)};
       const irA=u=>{location.href=u};
@@ -2392,7 +2427,10 @@ async function renderSala(keepMsg){
 }
 if(SRV){
   $('bSala').onclick=openSala;$('bRank').onclick=()=>openSala('res');$('salaClose').onclick=closeSala;
-  $('salaTabs').onclick=e=>{const b=e.target.closest('button');if(b){salaTab=b.dataset.k;ajDraft=null;perfVer=null;renderSala()}};
+  $('salaTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.g){const V=tabs(),L=GRUPOS.find(([g])=>g===b.dataset.g)[1].filter(k=>V.includes(k)),u=salaUlt.g?.[b.dataset.g];salaVer(L.includes(u)?u:L[0])}
+    else salaVer(b.dataset.k);
+    ajDraft=null;perfVer=null;renderSala()};
   $('sala').addEventListener('keydown',e=>{if(e.key==='Tab')trap($('sala'),e)});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sala').hidden)closeSala()});   // en toda la página: al repintar una pestaña el foco puede salir de la ventana
   $('sala').onclick=e=>{if(e.target===$('sala'))return closeSala();
