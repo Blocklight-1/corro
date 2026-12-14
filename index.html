@@ -741,7 +741,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  ntNo:'El navegador ha bloqueado los avisos. Si los quieres, permítelos en la configuración del sitio.',ntSin:'Este navegador no admite avisos.',ntAdm:'El admin ha desactivado los avisos del sistema en esta partida.',
  ntMen:a=>`Te han mencionado en el chat de ${a}`,ntVel:a=>`${a.n} vota ${a.v} mientras estás en pausa`,
  ajVotoMin:'Desde (€)',ajChatSeg:'Segundos entre mensajes',lentoNota:a=>`Modo lento: puedes escribir un mensaje cada ${a} s.`,
- lentoAdm:a=>`Modo lento activo (un mensaje cada ${a} s); tú no esperas porque gestionas la partida.`,lentoEspera:a=>`Modo lento: espera ${a} s para el siguiente mensaje.`,ajVotoLev:'También para subir el apalancamiento',ajRetos:'Retos de la partida',ajSec:{chat:'Chat y avisos',votos:'Cartera común y votaciones',comp:'Competición',info:'Información'},ajQuitar:'Quitar',ajTipo:'Tipo de reto',ajAdd:'Añadir reto',
+ lentoAdm:a=>`Modo lento activo (un mensaje cada ${a} s); tú no esperas porque gestionas la partida.`,lentoEspera:a=>`Modo lento: espera ${a} s para el siguiente mensaje.`,ajVotoLev:'También para subir el apalancamiento',ajRetos:'Retos de la partida',ajSec:{chat:'Chat y avisos',votos:'Cartera común y votaciones',comp:'Competición',info:'Información',viva:'Economía viva'},ajVelMax:'Velocidad máxima:',ajVelMaxN:'Las órdenes se aplican 2 segundos después de enviarlas: en Turbo o Ultra eso son semanas o meses de juego. Con «1 día/s» llegan a tiempo.',ajQuitar:'Quitar',ajTipo:'Tipo de reto',ajAdd:'Añadir reto',
  ajSave:'Guardar ajustes',ajUndo:'Deshacer cambios',ajBadV:'Indica un número',ajMax:'Como mucho 10 retos',ajOk:'Ajustes guardados',
  lbH:['','Cartera','Patrimonio','Rentabilidad','Frente al índice'],lbTu:'(tú)',lbNote:'Cada cartera empezó con 10.000 €. «Frente al índice» compara con lo que ha hecho el índice desde que empezó esa cartera.',
  resT:'Operaciones por persona',
@@ -957,7 +957,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  ntNo:'The browser has blocked notifications. If you want them, allow them in the site settings.',ntSin:'This browser doesn’t support notifications.',ntAdm:'The admin has turned off system notifications in this game.',
  ntMen:a=>`You were mentioned in the ${a} chat`,ntVel:a=>`${a.n} votes ${a.v} while you are paused`,
  ajVotoMin:'From (€)',ajChatSeg:'Seconds between messages',lentoNota:a=>`Slow mode: you can send one message every ${a} s.`,
- lentoAdm:a=>`Slow mode is on (one message every ${a} s); you don’t wait because you manage the game.`,lentoEspera:a=>`Slow mode: wait ${a} s before your next message.`,ajVotoLev:'Also for raising leverage',ajRetos:'Game challenges',ajSec:{chat:'Chat and alerts',votos:'Shared portfolio and votes',comp:'Competition',info:'Information'},ajQuitar:'Remove',ajTipo:'Challenge type',ajAdd:'Add challenge',
+ lentoAdm:a=>`Slow mode is on (one message every ${a} s); you don’t wait because you manage the game.`,lentoEspera:a=>`Slow mode: wait ${a} s before your next message.`,ajVotoLev:'Also for raising leverage',ajRetos:'Game challenges',ajSec:{chat:'Chat and alerts',votos:'Shared portfolio and votes',comp:'Competition',info:'Information',viva:'Live economy'},ajVelMax:'Top speed:',ajVelMaxN:'Orders apply 2 seconds after you send them: in Turbo or Ultra that is weeks or months of game time. With “1 day/s” they arrive in time.',ajQuitar:'Remove',ajTipo:'Challenge type',ajAdd:'Add challenge',
  ajSave:'Save settings',ajUndo:'Undo changes',ajBadV:'Enter a number',ajMax:'10 challenges at most',ajOk:'Settings saved',
  lbH:['','Portfolio','Net worth','Return','Against the index'],lbTu:'(you)',lbNote:'Every portfolio started with €10,000. “Against the index” compares with what the index has done since that portfolio started.',
  resT:'Trades by person',
@@ -1969,7 +1969,7 @@ async function sendEv(a,d,c){
 }
 // aplica una orden en el tick que le toca, en la cartera que diga, como si la hiciera su autor
 function applyEv(e){
-  NICK[e.u]=e.nick;
+  NICK[e.u]=e.nick;appN=e.n;
   if(e.a.startsWith('apuesta')){const r=betEv(e);if(e.u===ME.id&&!alDia)say(r?'dn':'up',r||'apOk');return}
   if(e.a==='alta'){if(!hasAcc(e.u)){S.cuentas[e.u]=newAcc();if(e.u===ME.id)accShow()}return}
   const r=withAcc(e.c,()=>{actor=e.nick;try{
@@ -1989,6 +1989,24 @@ function applyDue(){
     applyEv(e);
   }
 }
+// economía viva: al cerrar cada día, una huella del estado (precios, carteras y azar) para comprobar que todos calculan lo mismo,
+// y, cada minuto, una foto comprimida del estado para que quien entre empiece desde ahí
+let VER=0,CARGA=0,hDay=-1,HU=null,huSent=null,appN=0,fotoT=0,fotoVa=false;
+function fnv(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(16)}
+function diaCerrado(){
+  hDay=S.day;if(S.silent)return;
+  const acc=[S.accOn,...Object.keys(S.cuentas||{})].sort().map(n=>withAcc(n,()=>[n,S.cash,Object.entries(S.pos).map(([k,q])=>[k,q.q,q.avg]),S.orders.length]));
+  HU={g:GEN,d:S.day,h:fnv(JSON.stringify([RS,S.k,S.stocks.map(lastOf),acc]))};
+  if(!alDia&&!fotoVa&&Date.now()+OFF-fotoT*1000>60000)fotoSube(HU);
+}
+async function fotoSube(hu){
+  fotoVa=true;
+  try{const z=await new Response(new Blob([JSON.stringify({...S,rs:RS,appN})]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+    let b='';const u=new Uint8Array(z);for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode(...u.subarray(i,i+32768));
+    const r=await srvPost('foto',{...hu,k:S.k,n:appN,z:btoa(b)});if(r.ok)fotoT=Math.floor((Date.now()+OFF)/1000)}catch(_){}
+  fotoVa=false;
+}
+const huParam=()=>{if(alDia||!HU||HU===huSent)return '';huSent=HU;return '&hu='+encodeURIComponent(JSON.stringify(HU))};
 // al cerrar cada día, el patrimonio de todas las carteras de jugadores (con lo que ha hecho el índice desde que empezó cada una): el servidor lo da por bueno cuando dos cuentas coinciden
 let cfT=0;
 function cfParam(){
@@ -2000,8 +2018,10 @@ function cfParam(){
 async function srvPulse(){
   if(!SRV||!ME||!S||!RELOJ)return;
   const mio=!alDia&&hasAcc(ME.id)?withAcc(ME.id,()=>`&e=${r2(equity())}&d=${S.date}`):'';
-  try{const t0=Date.now(),o=await srvGet(`pulso&vel=${miVel}&vis=${document.hidden?0:1}&m=${seenMsg()}&desde=${lastN}`+mio+cfParam());
+  try{const t0=Date.now(),o=await srvGet(`pulso&vel=${miVel}&vis=${document.hidden?0:1}&m=${seenMsg()}&desde=${lastN}`+mio+cfParam()+huParam());
     OFF=o.ahora-(t0+Date.now())/2;SAFE=o.ahora;srvWarned=false;
+    if(o.ver&&VER&&o.ver!==VER||o.volver>CARGA)return location.reload();   // versión nueva del juego, o dos navegadores calcularon distinto: se vuelve a la última foto buena
+    fotoT=Math.max(fotoT,o.fotoT||0);
     if(o.partida)takePartida(o.partida);
     const okAntes=VOTOS_OK,menAntes=MENC;
     const notas=JSON.stringify(o.notas||{}),repinta=notas!==JSON.stringify(NOTAS)||(o.aj&&JSON.stringify(o.aj)!==JSON.stringify(SALA.ajustes));
@@ -2030,6 +2050,8 @@ function renderSrvBar(){
     (vo&&AJ('votos')?` <span class="badge vo" aria-label="${esc(t('voAria',vo))}">✓${vo}</span>`:'')+
     (pvUnread()?` <span class="badge pv" aria-label="${esc(t('pvUnread',pvUnread()))}">${pvUnread()}</span>`:'');
   if(!$('sala').hidden)renderSalaTabs();
+  const vm=SALA.ajustes.velMax||19500;$('spd').querySelectorAll('[data-i]').forEach(b=>b.disabled=SPEEDS[+b.dataset.i]>vm);   // velocidad máxima de la partida
+  if(miVel>vm)miVel=vm;
   tabTitle();
 }
 
@@ -2375,12 +2397,13 @@ async function renderSala(keepMsg){
         `<div class="fila2"><select id="ajTipo" aria-label="${esc(t('ajTipo'))}">${['objetivo','suelo','diversificar','indice'].map(k=>`<option value="${k}">${t('retoTipo')[k]}</option>`).join('')}</select>`+
         `<input type="number" id="ajV" min="0" step="any" style="flex:0 0 120px;min-width:0"><button class="txt" id="ajAdd">${t('ajAdd')}</button></div><p class="mu2" id="ajHint"></p>`+
         sec('info',['resumen','notas','avisos','registro'])+
+        `<h4>${t('ajSec').viva}</h4><div class="fila2"><label class="chk2">${t('ajVelMax')} <select id="ajVMx">${SPEEDS.slice(1).map((v,i)=>`<option value="${v}"${(A.velMax||19500)===v?' selected':''}>${t('speeds')[i+1]}</option>`).join('')}</select></label></div><p class="mu2">${t('ajVelMaxN')}</p>`+
         `<div class="fila2"><button class="prim" id="ajSave">${t('ajSave')}</button><button class="txt" id="ajUndo">${t('ajUndo')}</button></div>`;
       const hint=()=>{const k=$('ajTipo').value;$('ajHint').textContent=t('retoHint')[k];$('ajV').placeholder=$('ajV').ariaLabel=t('retoUnit')[k]};hint();
       $('ajTipo').onchange=hint;
       B.querySelectorAll('[data-aj]').forEach(i=>i.onchange=()=>{A[i.dataset.aj]=i.checked});
       $('ajMin').oninput=e=>{A.votoMin=Math.max(0,Math.floor(+e.target.value)||0)};$('ajLev').onchange=e=>{A.votoLev=e.target.checked};
-      $('ajVE').onchange=e=>{A.velEmpate=e.target.value};$('ajVM').onchange=e=>{A.votoModo=e.target.value};
+      $('ajVE').onchange=e=>{A.velEmpate=e.target.value};$('ajVMx').onchange=e=>{A.velMax=+e.target.value};$('ajVM').onchange=e=>{A.votoModo=e.target.value};
       $('ajTmp').onchange=e=>{A.temporada=e.target.value;$('ajTA').hidden=A.temporada!=='anios';$('ajTF').hidden=A.temporada!=='fecha'};
       $('ajTA').oninput=e=>{A.tempAnios=Math.min(10,Math.max(1,Math.floor(+e.target.value)||1))};$('ajTF').oninput=e=>{A.tempFecha=e.target.value};
       $('ajSeg').oninput=e=>{A.chatSeg=Math.min(3600,Math.max(3,Math.floor(+e.target.value)||3))};
@@ -2402,7 +2425,8 @@ async function renderSala(keepMsg){
       if(tmp.length)B.innerHTML+=`<h4>${t('tmpHist')}</h4>`+tmp.map(x=>`<p class="msg"><span class="mu">${when(x.t)}</span> `+x.res.map((r,i)=>`${i+1}. <b>${esc(r.n)}</b> <span class="${cls(r.r)}">${pct(r.r)}</span>`).join(', ')+`</p>`).join('');
       B.innerHTML+=table(t('resH'),Object.keys(u).sort((a,b)=>u[b].g-u[a].g).map(k=>`<tr><td><b>${esc(k)}</b></td><td>${u[k].n}</td><td>${money(u[k].f)}</td><td class="n ${cls(u[k].g)}">${signed(u[k].g)}</td></tr>`),t('resEmpty'))+`<p class="mu2">${t('resNote')}</p>`;
       if($('tmpSig'))$('tmpSig').onclick=async()=>{if(!confirm(t('tmpConf')))return;
-        const r=await srvPost('temporada',{});                     // la clasificación final la hace el servidor con lo confirmadoif(!r.ok)return errSay(r);await srvPost('nueva',{scn:SALA.tema,seed:newSeed()});location.reload()};
+        // la clasificación final la hace el servidor con lo confirmado
+        const r=await srvPost('temporada',{});if(!r.ok)return errSay(r);await srvPost('nueva',{scn:SALA.tema,seed:newSeed()});location.reload()};
     }else if(salaTab==='pers'){
       const [L,{union:U}]=await Promise.all([load('personas'),load('union')]);
       const fixed=p=>p.admin||p.id===ME.id||(!ME.admin&&p.permisos.includes('gestionar'));
@@ -2472,7 +2496,7 @@ function loop(ts){
     const ahora=Date.now()+OFF,goal=Math.floor(Math.min(tickAt(ahora),tickAt(SAFE+RETRASO))),v=seg(ahora).v;
     alDia=goal-S.k>3*Math.max(390,v);                            // muy atrás (al entrar): se pone al día sin efectos en pantalla
     applyDue();
-    while(S.k<goal&&n<25000&&!seasonOver()){S.speed=v||1;tick();S.k++;n++;applyDue();
+    while(S.k<goal&&n<25000&&!seasonOver()){S.speed=v||1;tick();S.k++;n++;if(S.day!==hDay)diaCerrado();applyDue();
       if(!S.speed&&miVel&&!alDia){miVel=0;srvPulse()}}           // el juego pidió pausa (noticia, margen, aviso): votas pausa
     S.speed=seasonOver()?0:v;if(seasonOver()&&!alDia)seasonEnd();
     $('loading').hidden=!alDia;if(alDia)$('loading').textContent=t('srvCatch',dstr(S.date));
@@ -2486,9 +2510,9 @@ function loop(ts){
   requestAnimationFrame(loop);
 }
 // generar un año de histórico tarda casi un segundo: se muestra un aviso mientras tanto
-function startGame(scn,seed,then){
+function startGame(scn,seed,then,snap){
   $('loading').hidden=false;
-  setTimeout(()=>{newGame(scn,seed);sel='SIM15';view='d6';$('loading').hidden=true;render(true);if(!running){running=true;requestAnimationFrame(loop)}if(then)then()},30);
+  setTimeout(()=>{if(snap){S=snap;S.silent=false;S.speed=0}else newGame(scn,seed);sel='SIM15';view='d6';$('loading').hidden=true;render(true);if(!running){running=true;requestAnimationFrame(loop)}if(then)then()},30);
 }
 function migrate(){                                                         // partidas guardadas con versiones anteriores
   S.lev??=1;S.realized??=0;S.fin??=0;S.tilt??={m:0,s:{}};S.queue??=[];S.story??=null;S.crash??=0;S.rate??=3;S.infl??=2.4;S.cbCons??='hold';S.cpiCons??=2.4;
@@ -2535,18 +2559,23 @@ let seen=false;try{seen=!!localStorage.getItem('corro.tour')}catch(_){}
       if(!can('jugar')&&!can('operar')){$('loading').textContent=t('srvNoGame');$('loading').hidden=false;return}
       await srvPost('nueva',{scn:SALA.tema,seed:newSeed()});return location.reload();
     }
-    GEN=o.partida.gen;OFF=o.ahora-Date.now();SAFE=o.ahora;takePartida(o.partida);histN=lastN;
+    GEN=o.partida.gen;OFF=o.ahora-Date.now();SAFE=o.ahora;VER=o.ver;CARGA=Math.floor(o.ahora/1000);
+    // la última foto buena del estado: se empieza desde ahí y solo se recalcula lo que falta (si no hay o falla, desde el principio)
+    let snap=null;
+    if(o.foto)try{const r=await fetch(`api.php?a=foto&g=${GEN}&d=${o.foto.d}`,API);if(!r.ok)throw 0;
+      snap=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());lastN=appN=snap.appN;hDay=snap.day}catch(_){snap=null;lastN=appN=0}
+    takePartida(o.partida);histN=lastN;
     $('bLoad').hidden=true;                                        // cargar un archivo no encaja: la partida es de todos
     applyLang();
     startGame(o.partida.scn,o.partida.seed,()=>{
-      S.k=0;S.cuentas={};S.accOn='*';migrate();loadAl();
+      if(!snap){S.k=0;S.cuentas={};S.accOn='*'}migrate();loadAl();accShow();
       renderSrvBar();privInit();srvPulse();setInterval(srvPulse,1000);
       $('srvBar').addEventListener('click',e=>{if(e.target.id!=='bCart')return;accWant=S.accOn==='*'?'yo':'*';
         try{localStorage.setItem('corro.cartera',accWant)}catch(_){}accShow();renderSrvBar()});
       document.addEventListener('visibilitychange',()=>{if(!document.hidden)srvPulse()});
       if(!seen)tourShow(0);
       else if(AJ('resumen')&&VISTO)setTimeout(()=>novData().then(N=>{if(N.n&&$('sala').hidden&&tourI<0)openSala('nov')}).catch(()=>{}),4000);
-    });
+    },snap);
     return;
   }
   try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}

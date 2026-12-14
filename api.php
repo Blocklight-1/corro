@@ -107,6 +107,37 @@ function ajustar_reloj(array &$p, array $antes, array $ahora, array $sala): void
 }
 
 // copias: CABECERA, metadatos y la partida comprimida con gzip al máximo
+// versión del juego: si cambia, los navegadores recargan para que todos calculen con el mismo código
+function version(): int { return (int)@filemtime(__DIR__ . '/datos/juego.php'); }
+// la foto desde la que empezar: la última cuya huella nadie contradice (si juegas solo, la tuya vale) y anterior a un desfase sin resolver
+function foto_buena(string $dir, int $gen): ?array
+{
+    $hv = leer("$dir/huellas.php"); $mal = $hv['mal'] ?? PHP_INT_MAX; $ok = null;
+    foreach (leer("$dir/fotos.php") as $f)
+        if ($f['g'] === $gen && $f['d'] < $mal && array_values(array_unique($hv['d'][$f['d']] ?? [$f['h']])) === [$f['h']]) $ok = $f;
+    return $ok;
+}
+function huella(string $dir, string $sid, array $sala, string $uid, int $gen, int $d, string $h): void
+{
+    $mal = editar("$dir/huellas.php", function (array &$hv) use ($uid, $gen, $d, $h) {
+        if (($hv['g'] ?? 0) !== $gen) $hv = ['g' => $gen, 'd' => []];
+        $hv['d'][$d][$uid] = $h;
+        if (count($hv['d']) > 60) $hv['d'] = array_slice($hv['d'], -60, null, true);
+        $dia = $hv['d'][$d];
+        if (count(array_unique($dia)) < 2) {                // coinciden: un día bueno después del desfase lo da por resuelto
+            if (count($dia) >= 2 && $d > ($hv['mal'] ?? PHP_INT_MAX)) unset($hv['mal']);
+            return null;
+        }
+        $nuevo = !isset($hv['avisado'][$d]);
+        $hv['avisado'][$d] = 1;
+        if ($nuevo) { $hv['mal'] = min($hv['mal'] ?? PHP_INT_MAX, $d); $hv['volver'] = time(); }   // la primera vez se vuelve atrás; si se repite, solo se avisa
+        return [$nuevo ? 'vuelta' : 'repetido', $dia];
+    });
+    if ($mal) editar("$dir/desfases.php", function (array &$l) use ($d, $mal, $sala) {
+        $l[] = ['t' => time(), 'd' => $d, 'a' => $mal[0], 'q' => implode(', ', array_map(fn($u, $h) => nombre_de($sala, (string)$u) . " $h", array_keys($mal[1]), $mal[1]))];
+        if (count($l) > 100) array_shift($l);
+    });
+}
 function copiar(string $dir, string $nombre, array $p): void
 {
     $meta = ['t' => ms(), 'seed' => $p['seed'], 'ev' => count($p['log'])];
@@ -151,11 +182,35 @@ case 'estado':
     $pres = leer("$dir/presencia.php");
     $p = is_file("$dir/partida.php") ? editar("$dir/partida.php", function (array &$p) use ($pres, $sala) { ajustar_reloj($p, $pres, $pres, $sala); return $p; }) : null;
     salir(200, ['partida' => $p, 'ahora' => ms(), 'sala' => sala_publica($sala), 'yo' => yo_publico($sala, $uid), 'gente' => gente($sala),
-                'visto' => (int)($pres[$uid]['vis'] ?? 0)]);
+                'visto' => (int)($pres[$uid]['vis'] ?? 0), 'foto' => $p ? foto_buena($dir, $p['gen']) : null, 'ver' => version()]);
+
+// foto comprimida del estado (la sube un navegador cada minuto, al cerrar un día): solo vale si su huella es la de ese navegador
+case 'foto':
+    if (!$post) {
+        $f = foto_buena($dir, (int)($_GET['g'] ?? 0));
+        if (!$f || (int)($_GET['d'] ?? -1) !== $f['d']) salir(404, ['error' => 'foto']);
+        header('Content-Type: application/octet-stream');
+        readfile("$dir/fotos/{$f['g']}-{$f['d']}.gz");
+        exit;
+    }
+    $g = (int)($json['g'] ?? 0); $d = (int)($json['d'] ?? 0); $z = base64_decode($s($json['z'] ?? ''), true);
+    $h = $s($json['h'] ?? '');
+    if ($z === false || strlen($z) > 12e6 || !preg_match('/^[0-9a-f]{1,8}$/', $h) || $g !== (leer("$dir/partida.php")['gen'] ?? -1)) salir(400, ['error' => 'datos']);
+    huella($dir, $sid, $sala, $uid, $g, $d, $h);         // la foto cuenta como la huella de quien la sube: solo vale cuando otro navegador la confirma
+    @mkdir("$dir/fotos", 0755, true);
+    file_put_contents("$dir/fotos/$g-$d.gz", $z);
+    editar("$dir/fotos.php", function (array &$l) use ($g, $d, $json, $dir) {
+        $l = array_values(array_filter($l, fn($x) => $x['g'] === $g && $x['d'] !== $d));
+        $l[] = ['g' => $g, 'd' => $d, 'k' => (int)($json['k'] ?? 0), 'n' => (int)($json['n'] ?? 0), 'h' => $json['h'], 't' => time()];
+        foreach (array_splice($l, 0, max(0, count($l) - 6)) as $x) @unlink("$dir/fotos/{$x['g']}-{$x['d']}.gz");   // se guardan las 6 últimas
+    });
+    salir(200, ['ok' => 1]);
+
 
 case 'pulso':
     $vel = (int)($_GET['vel'] ?? 0);
     if (!in_array($vel, VELOCIDADES, true) || !puede($sala, $uid, 'jugar')) $vel = 0;
+    $vel = min($vel, ajustes($sala)['velMax']);                 // la velocidad máxima la fija el admin
     $delante = ($_GET['vis'] ?? '0') === '1';
     [$antes, $pres] = editar("$dir/presencia.php", function (array &$p) use ($uid, $vel, $delante) {
         $antes = $p;                                    // las entradas viejas se quedan: el panel Dev las usa como última conexión
@@ -182,6 +237,12 @@ case 'pulso':
     $cf = json_decode((string)($_GET['cf'] ?? ''), true);
     if (is_array($cf) && is_int($cf['g'] ?? null) && is_numeric($cf['t'] ?? null) && is_array($cf['c'] ?? null) && count($cf['c']) <= 200)
         apuntar_resultados($sid, $sala, $uid, $cf['g'], +$cf['t'], $cf['c']);
+    // huella del último día cerrado: si dos navegadores no coinciden, todos vuelven a la última foto buena y se avisa al Dev
+    $hu = json_decode((string)($_GET['hu'] ?? ''), true);
+    if (is_array($hu) && is_int($hu['g'] ?? null) && is_int($hu['d'] ?? null) && is_string($hu['h'] ?? null) && strlen($hu['h']) <= 16 && $hu['g'] === ($part['gen'] ?? -1))
+        huella($dir, $sid, $sala, $uid, $hu['g'], $hu['d'], $hu['h']);
+    $hv = leer("$dir/huellas.php");
+    $fotos = leer("$dir/fotos.php");
     $aj = ajustes($sala);
     $pend = 0; $aprobadas = 0;                         // propuestas que puedo votar y propuestas mías ya aprobadas
     if ($aj['votos'] && puede($sala, $uid, 'operar'))
@@ -200,7 +261,8 @@ case 'pulso':
         $conectados[] = ['id' => (string)$k, 'n' => nombre_de($sala, (string)$k), 'vel' => $x['vel'] ?? 0];
     salir(200, ['partida' => $part, 'ahora' => ms(), 'conectados' => $conectados, 'msg' => $msgs ? end($msgs)['id'] : 0, 'yo' => yo_publico($sala, $uid),
                 'aj' => $aj, 'gente' => gente($sala), 'votos' => $pend, 'votosOk' => $aprobadas, 'men' => $men, 'notas' => $aj['notas'] ? leer("$dir/notas.php") : [],
-                'amigos' => amigos_de($uid), 'priv' => leer(DIR_PRIVADO . '/indice.php')[$uid] ?? [], 'reac' => leer("$dir/reacciones.php")]);
+                'amigos' => amigos_de($uid), 'priv' => leer(DIR_PRIVADO . '/indice.php')[$uid] ?? [], 'reac' => leer("$dir/reacciones.php"),
+                'volver' => $hv['volver'] ?? 0, 'fotoT' => $fotos ? end($fotos)['t'] : 0, 'ver' => version()]);
 
 // una orden sobre una cartera: la propia o la común. Se aplica en el tick que fija el servidor, igual en todos los navegadores
 case 'evento':
@@ -473,6 +535,7 @@ case 'ajustes':
     $n['tempFecha'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($json['tempFecha'] ?? '')) ? $json['tempFecha'] : '';
     if ($n['temporada'] === 'fecha' && $n['tempFecha'] === '') $n['temporada'] = 'no';
     $n['velEmpate'] = ($json['velEmpate'] ?? '') === 'lenta' ? 'lenta' : 'rapida';
+    $n['velMax'] = in_array((int)($json['velMax'] ?? 0), array_slice(VELOCIDADES, 1), true) ? (int)$json['velMax'] : AJUSTES['velMax'];
     $n['votoModo'] = in_array($json['votoModo'] ?? '', ['uno', 'mayoria', 'conectados'], true) ? $json['votoModo'] : 'mayoria';
     $n['listaRetos'] = [];
     foreach (array_slice((array)($json['listaRetos'] ?? []), 0, 10) as $r) {

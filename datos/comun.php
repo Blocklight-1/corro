@@ -16,6 +16,9 @@
 // datos/salas/<id>/sala.php        nombre, temática, código de unión, personas (cuenta -> permisos y veto)
 // datos/salas/<id>/partida.php     la partida: semilla, escenario, reloj común y registro de órdenes
 // datos/salas/<id>/diario.php      quién jugó, cuándo y con qué resultado
+// datos/salas/<id>/huellas.php    resumen del estado de cada navegador al cerrar cada día, para ver que todos calculan lo mismo
+// datos/salas/<id>/fotos/          fotos comprimidas del estado: quien entra empieza desde la última buena
+// datos/salas/<id>/desfases.php    días en que dos navegadores calcularon distinto (los ve el Dev)
 // datos/salas/<id>/resultados.php  patrimonio de cada cartera al cierre de cada día, confirmado por dos cuentas
 // datos/salas/<id>/mensajes.php    notas entre jugadores
 // datos/salas/<id>/presencia.php   quién tiene la partida abierta y qué velocidad vota
@@ -37,7 +40,7 @@ const ESCENARIOS = ['normal', 'crash87', 'crisis08', 'bubble'];
 const AJUSTES = ['resumen' => true, 'votos' => false, 'votoMin' => 5000, 'votoLev' => true, 'avisos' => true, 'notas' => true,
                  'retos' => true, 'listaRetos' => [], 'registro' => true, 'pestana' => true, 'menciones' => true,
                  'chatLento' => false, 'chatSeg' => 30, 'chat' => true, 'actividad' => true, 'sistema' => true, 'apuestas' => true,
-                 'temporada' => 'no', 'tempAnios' => 1, 'tempFecha' => '', 'velEmpate' => 'rapida', 'votoModo' => 'mayoria'];
+                 'temporada' => 'no', 'tempAnios' => 1, 'tempFecha' => '', 'velEmpate' => 'rapida', 'votoModo' => 'mayoria', 'velMax' => 19500];
 const TIPOS_RETO = ['indice', 'objetivo', 'suelo', 'diversificar'];
 
 if (is_file(__DIR__ . '/config.php')) require __DIR__ . '/config.php';

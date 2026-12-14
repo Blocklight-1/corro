@@ -253,6 +253,10 @@ cabeza(false, '1100px', 'Corro · Panel Dev'); ?>
 <?php endforeach ?>
       </tbody>
     </table>
+    <?php $df = array_reverse(leer(dir_sala($sid) . '/desfases.php')); if ($df): ?>
+    <h3 class="dn">Desfases: navegadores que calcularon distinto</h3>
+    <p class="mu"><?php foreach (array_slice($df, 0, 10) as $f): ?><?= $fecha($f['t']) ?>, día <?= (int)$f['d'] ?> (<?= $f['a'] === 'vuelta' ? 'se volvió a la última foto buena' : 'se repitió' ?>): <?= h($f['q']) ?>. <?php endforeach ?></p>
+    <?php endif ?>
     <?php if ($x['reg']): ?>
     <h3>Últimas acciones de admin y Dev</h3>
     <table><tbody>
