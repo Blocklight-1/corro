@@ -169,7 +169,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
   #cPx{font-size:36px}#chartBox{min-height:360px}#pf th:nth-child(3),#pf td:nth-child(3){display:none}
   /* móvil: la pizarra no empuja el gráfico y la orden fuera de la vista, y todo se toca con el pulgar */
   #pizarra{max-height:62vh;overflow-y:auto;overscroll-behavior:contain}
-  .mandos button,.seg button,#ticket input,#ticket select,#ticket button,#chatForm input,#chatForm button,.pleg,#pie button,#sala button,#sala input,#sala select{min-height:40px}}
+  .mandos button,.seg button,#ticket input,#ticket select,#ticket button,#chatForm input,#chatForm button,.pleg,#pie button,:is(#sala,#inm) button,:is(#sala,#inm) input,:is(#sala,#inm) select{min-height:40px}}
 
 /* ---------- tutorial: una nota de tiza sobre la pizarra ---------- */
 #tour{position:fixed;inset:0;z-index:50}
@@ -242,17 +242,26 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 /* ---------- sala (partida compartida) ---------- */
 #srvBar b{font:600 17px var(--cond);color:var(--tiza)}
 .badge.vo{background:var(--sube)}.badge.pv{background:var(--gris)}.badge.men{background:var(--baja)}
-#sala mark.men{background:#EFE3BF;color:inherit;padding:0 2px;border-radius:2px}#sala mark.men.yo{background:#F2C9BC;font-weight:600}
-#sala .aj{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E0DCCE;font-size:14px;cursor:pointer}
-#sala .aj input{margin-top:3px}#sala .aj .mu{font-size:13px}
-#sala .ajSub{margin:0 0 6px 26px}#sala .ajSub input{flex:0 0 auto;min-width:0}
-#sala select{background:#fff;color:var(--pizarra);border-color:#B9B5A6}
+:is(#sala,#inm) mark.men{background:#EFE3BF;color:inherit;padding:0 2px;border-radius:2px}:is(#sala,#inm) mark.men.yo{background:#F2C9BC;font-weight:600}
+:is(#sala,#inm) .aj{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E0DCCE;font-size:14px;cursor:pointer}
+:is(#sala,#inm) .aj input{margin-top:3px}:is(#sala,#inm) .aj .mu{font-size:13px}
+:is(#sala,#inm) .ajSub{margin:0 0 6px 26px}:is(#sala,#inm) .ajSub input{flex:0 0 auto;min-width:0}
+:is(#sala,#inm) select{background:#fff;color:var(--pizarra);border-color:#B9B5A6}
 .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--laton);color:var(--pizarra);font:600 12px/18px var(--cond);text-align:center}
-#sala .nota{width:min(880px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px}
-#sala h3{font:700 28px/1.05 var(--cond);margin:0 0 2px}
-#sala h4{font:700 19px/1.1 var(--cond);margin:18px 0 6px}
-#sala h5{font:600 16px/1.1 var(--cond);margin:14px 0 6px}
+:is(#sala,#inm) .nota{width:min(880px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px}
+:is(#sala,#inm) h3{font:700 28px/1.05 var(--cond);margin:0 0 2px}
+:is(#sala,#inm) h4{font:700 19px/1.1 var(--cond);margin:18px 0 6px}
+:is(#sala,#inm) h5{font:600 16px/1.1 var(--cond);margin:14px 0 6px}
 #salaTabs{margin:14px 0 10px}
+/* inmuebles: plano de la ciudad con los barrios coloreados por precio del m² */
+#inm .nota{width:min(980px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px}
+#inm h3{font:700 28px/1.05 var(--cond);margin:0 0 8px}
+.inmMapa{display:block;width:100%;max-width:560px;height:auto;margin:6px 0}
+.inmMapa g{cursor:pointer}.inmMapa g:focus-visible rect{stroke:#8A6A1E;stroke-width:3}
+.inmMapa text{font:600 14px var(--cond);fill:var(--pizarra);pointer-events:none}.inmMapa text.p{font:500 12px var(--cond);fill:#3D4F47}
+#inmTabs{display:flex;gap:2px;border-bottom:1px solid #CFCABA;margin:6px 0 10px}#inmTabs button{border-radius:3px 3px 0 0;border-width:0 0 2px;border-color:transparent}
+#inmTabs button.on{color:var(--pizarra);border-bottom-color:var(--tapete)}
+#inm td input{width:90px;padding:2px 6px;background:#fff;color:var(--pizarra);border:1px solid #B9B5A6;border-radius:3px}
 #salaTabs .fila{position:relative;display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid #CFCABA}
 #salaTabs button{border-radius:3px 3px 0 0;border-width:0 0 2px;border-color:transparent}
 #salaTabs button.on{color:var(--pizarra);border-bottom-color:var(--tapete)}
@@ -261,19 +270,19 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 #salaTabs .salaS button{font-size:14px;white-space:nowrap;flex:none}
 #salaTabs .punto{color:var(--baja);font-weight:700}
 @media (max-width:520px){#salaTabs .salaG{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#salaTabs .salaG button{font-size:14px;padding:6px 5px;white-space:nowrap;flex:none}}
-#sala .tabla{overflow:auto;border-top:1px solid #CFCABA}
-#sala .tabla.largo{max-height:44vh}
-#sala th{color:#5E7168;position:sticky;top:0;background:var(--tiza);text-align:left}
-#sala td{font-size:13px;border-bottom:1px solid #E0DCCE;text-align:left}
-#sala td.n{font:600 15px var(--cond)}
-#sala td button{padding:2px 8px;font-size:15px}
-#sala .up{color:#2B7A4B}#sala .dn{color:#B0452C}#sala .wa{color:#8A6A1E}#sala .mu,#sala .mu2{color:#5E7168}
-#sala .mu2{font-size:12px;margin:6px 0 0;max-width:80ch}
-#sala .msg{margin:0;padding:8px 2px;border-bottom:1px solid #E0DCCE;font-size:14px;white-space:normal;overflow-wrap:anywhere}
-#sala .fila2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-#sala .fila2 input:not([type=checkbox]){flex:1;min-width:150px;background:#fff;color:var(--pizarra);border-color:#B9B5A6}
-#sala .chk2{font-size:14px;display:flex;align-items:center;gap:4px}
-#sala input[type=checkbox]{accent-color:var(--tapete)}
+:is(#sala,#inm) .tabla{overflow:auto;border-top:1px solid #CFCABA}
+:is(#sala,#inm) .tabla.largo{max-height:44vh}
+:is(#sala,#inm) th{color:#5E7168;position:sticky;top:0;background:var(--tiza);text-align:left}
+:is(#sala,#inm) td{font-size:13px;border-bottom:1px solid #E0DCCE;text-align:left}
+:is(#sala,#inm) td.n{font:600 15px var(--cond)}
+:is(#sala,#inm) td button{padding:2px 8px;font-size:15px}
+:is(#sala,#inm) .up{color:#2B7A4B}:is(#sala,#inm) .dn{color:#B0452C}:is(#sala,#inm) .wa{color:#8A6A1E}:is(#sala,#inm) .mu,:is(#sala,#inm) .mu2{color:#5E7168}
+:is(#sala,#inm) .mu2{font-size:12px;margin:6px 0 0;max-width:80ch}
+:is(#sala,#inm) .msg{margin:0;padding:8px 2px;border-bottom:1px solid #E0DCCE;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+:is(#sala,#inm) .fila2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+:is(#sala,#inm) .fila2 input:not([type=checkbox]){flex:1;min-width:150px;background:#fff;color:var(--pizarra);border-color:#B9B5A6}
+:is(#sala,#inm) .chk2{font-size:14px;display:flex;align-items:center;gap:4px}
+:is(#sala,#inm) input[type=checkbox]{accent-color:var(--tapete)}
 #salaMsg{min-height:1.4em;margin:10px 0 0;font-size:14px}
 /* respuesta al pulsar: todo botón se hunde un poco; los importantes sueltan un destello breve */
 button,a.boton,.desp>summary{transition:transform .12s ease,background-color .15s,border-color .15s,color .15s,box-shadow .2s}
@@ -312,22 +321,22 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
 .jg>div{flex:1;min-width:0}.jg b{font-weight:600}.jg .est{display:block;font-size:12px;color:var(--gris)}.jg .est.on{color:var(--sube)}
 .jg button{padding:3px 9px;font-size:13px;white-space:nowrap}.jg .enviada{font-size:12px;color:var(--gris)}
 .jg .tag{font:600 13px var(--cond);color:var(--laton);margin-left:6px}
-#sala .jg{border-color:#E0DCCE}#sala .jg .est,#sala .jg .enviada{color:#5E7168}#sala .jg .est.on{color:#2B7A4B}#sala .jg .tag{color:#8A6A1E}
-#sala .jg button{background:#fff;color:var(--pizarra);border-color:#B9B5A6}
+:is(#sala,#inm) .jg{border-color:#E0DCCE}:is(#sala,#inm) .jg .est,:is(#sala,#inm) .jg .enviada{color:#5E7168}:is(#sala,#inm) .jg .est.on{color:#2B7A4B}:is(#sala,#inm) .jg .tag{color:#8A6A1E}
+:is(#sala,#inm) .jg button{background:#fff;color:var(--pizarra);border-color:#B9B5A6}
 /* logros */
-#sala .logros{display:flex;flex-wrap:wrap;gap:6px}
-#sala .lg{border:1px dashed #B9B5A6;border-radius:3px;padding:3px 8px;font-size:13px;color:#7A8A82}
-#sala .lg.on{border:1px solid #8A6A1E;color:var(--pizarra);background:#F3E9C6}#sala .lg small{color:#5E7168}
+:is(#sala,#inm) .logros{display:flex;flex-wrap:wrap;gap:6px}
+:is(#sala,#inm) .lg{border:1px dashed #B9B5A6;border-radius:3px;padding:3px 8px;font-size:13px;color:#7A8A82}
+:is(#sala,#inm) .lg.on{border:1px solid #8A6A1E;color:var(--pizarra);background:#F3E9C6}:is(#sala,#inm) .lg small{color:#5E7168}
 /* perfiles */
 .mono{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font:600 13px/1 var(--cond);color:var(--pizarra);flex:none;vertical-align:middle;margin-right:8px}
 .mono.g{width:56px;height:56px;font-size:24px}
 .mono.laton{background:var(--laton)}.mono.sube{background:var(--sube)}.mono.baja{background:var(--baja)}.mono.cielo{background:#8DB7D6}.mono.lila{background:#B9A3D6}.mono.tiza{background:var(--tiza)}
-#sala .mono.tiza{background:#fff;border:1px solid #B9B5A6}
+:is(#sala,#inm) .mono.tiza{background:#fff;border:1px solid #B9B5A6}
 .pfSvg{display:block;width:100%;height:150px;margin:8px 0 2px;background:#F3F0E6;border-radius:3px}
 .pfLey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:0 0 10px}.pfLey span[style]::before{content:"";display:inline-block;width:14px;height:3px;background:var(--c);vertical-align:middle;margin-right:5px}
 .pfAcc{margin:6px 0 12px}.pfAcc button[aria-pressed="true"]{background:var(--pizarra);color:var(--tiza)}
 .mono svg{width:62%;height:62%}.jg>.mono{margin-right:0}.pfCab{display:flex;gap:14px;align-items:center;margin:4px 0 10px}.pfCab h4{margin:0}
-#sala button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+:is(#sala,#inm) button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 /* Mi cuenta: a la derecha, los mensajes privados (privado.js) */
 /* crédito */
 #pie{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;padding:3px 22px;font-size:12px;color:var(--gris);background:var(--pizarra);border-top:1px solid var(--raya)}
@@ -342,11 +351,11 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
 #actv .act{background:var(--pizarra);color:var(--tiza);border:1px solid var(--raya);border-left:3px solid var(--laton);border-radius:3px;padding:6px 10px;font-size:13px;animation:actIn .2s ease-out}
 @keyframes actIn{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){#actv .act{animation:none}}
-#sala .ojo{position:relative;display:block;flex:1;min-width:170px}
-#sala .fila2 .ojo input{width:100%;min-width:0;padding-right:40px}
-#sala .ojoBtn{position:absolute;right:1px;top:1px;bottom:1px;width:36px;padding:0;background:transparent;border:0;color:#3E5249;display:grid;place-items:center}
-#sala .ojoBtn:hover{color:var(--pizarra)}
-#sala .ojoBtn[aria-pressed="false"] .tacha{display:none}
+:is(#sala,#inm) .ojo{position:relative;display:block;flex:1;min-width:170px}
+:is(#sala,#inm) .fila2 .ojo input{width:100%;min-width:0;padding-right:40px}
+:is(#sala,#inm) .ojoBtn{position:absolute;right:1px;top:1px;bottom:1px;width:36px;padding:0;background:transparent;border:0;color:#3E5249;display:grid;place-items:center}
+:is(#sala,#inm) .ojoBtn:hover{color:var(--pizarra)}
+:is(#sala,#inm) .ojoBtn[aria-pressed="false"] .tacha{display:none}
 </style>
 </head>
 <body>
@@ -371,6 +380,7 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
     <details class="desp" id="jug" hidden><summary id="jugSum"></summary><div class="menu" id="jugList"></div></details>
     <button id="bRank" class="sutil" hidden></button>
     <button id="bSala" class="sutil" hidden></button>
+    <button id="bInm" class="sutil" data-t="inmBtn"></button>
     <a id="bMis" class="sutil boton" href="./" data-t="misBtn" hidden></a>
     <details class="desp" id="mas"><summary data-t="masBtn"></summary><div class="menu">
       <button id="bTour" class="sutil" data-t="tutBtn"></button>
@@ -465,6 +475,15 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
   </div>
 </div>
 <div id="actv" aria-live="polite"></div>
+<div id="inm" class="modal" hidden>
+  <div class="nota" role="dialog" aria-modal="true" aria-labelledby="inmT">
+    <h3 id="inmT" data-t="inmBtn"></h3>
+    <div id="inmTabs" role="tablist"></div>
+    <div id="inmBody"></div>
+    <p id="inmMsg" role="status"></p>
+    <div class="tourBtns"><span></span><button class="prim" id="inmClose" data-t="close"></button></div>
+  </div>
+</div>
 <div id="sala" class="modal" hidden>
   <div class="nota" role="dialog" aria-modal="true" aria-labelledby="salaT">
     <h3 id="salaT"></h3>
@@ -636,7 +655,16 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  srvTurn:a=>`${a} está jugando: espera a que pare para jugar u operar`,srvTurnLost:'Otro jugador ha empezado a jugar antes: se ha cargado su partida',
  srvNoPerm:a=>`No tienes permiso para ${a}. Pídeselo al admin de la partida.`,srvNoPerm2:'Ya no tienes permiso para cambiar la partida: se ha cargado la del servidor',
  srvDown:'No se puede conectar con el servidor. Recarga la página dentro de un rato.',srvBad:'La partida guardada no se puede leer. Pide al Dev que la revise; no se ha tocado nada.',srvAs:a=>`juegas como ${a}`,srvPlaying:a=>`${a} está jugando: puedes mirar`,srvOnline:a=>`También aquí: ${a}`,
- salaBtn:'Sala',unread:a=>`${a} mensajes sin leer`,tab:{nov:'Novedades',msg:'Mensajes',jug:'Jugadores',apuestas:'Apuestas',votos:'Votaciones',diario:'Diario',res:'Resultados',retos:'Retos',pers:'Personas',registro:'Registro',ajustes:'Ajustes',copias:'Copias',perfil:'Perfil',priv:'Mensajes privados',avisos:'Avisos',clave:'Contraseña y sesiones'},
+ inmBtn:'Inmuebles',inmTabs:{mer:'En venta',mios:'Mis inmuebles'},inmTipos:{piso:'Piso',local:'Local',garaje:'Garaje',trastero:'Trastero'},
+ inmH:['Barrio','Tipo','m²','Estado','Precio','€/m²','Alquiler','Rentab.',''],inmComprar:'Comprar',inmTodos:'Todos los barrios',inmNuevo:'obra nueva',
+ inmConf:a=>`¿Comprar este ${a.t} en ${a.b} por ${a.p}? Con impuestos, notaría y registro pagarás ${a.total}.`,inmVacio:'No hay anuncios en este barrio ahora mismo.',
+ inmMiosVacio:'Todavía no tienes inmuebles. Mira los que están en venta.',inmMiosH:['Inmueble','Valor','Alquiler','Venta',''],
+ inmAlquilado:a=>`Alquilado por ${a} al mes`,inmBusca:a=>`Busca inquilino por ${a} al mes`,inmLibre:'Vacío',inmEnVenta:a=>`En venta por ${a}`,inmNoVenta:'No está en venta',
+ inmPedir:'Pedir',inmAnunciar:'Anunciar',inmQuitar:'Quitar',inmUrg:'Vender ya (−20 %)',inmUrgConf:a=>`¿Vender ya por ${a}? Es un 20 % menos de lo que vale.`,
+ inmOk:'Hecho.',inmNo:'Ese inmueble ya no está disponible.',inmSinDinero:a=>`No tienes efectivo suficiente: hacen falta ${a}.`,inmVendido:a=>`Has vendido un inmueble por ${money(a.p)}.`,
+ inmCerrado:'El mercado inmobiliario abre en unos segundos.',inmAlqPh:'€ al mes',inmVentaPh:'Precio',inmTotal:a=>`Tus inmuebles valen ${a}.`,
+ inmNota:'Precios de mercado. Al comprar pagas un 8 % de impuesto (10 % de IVA en obra nueva) y un 1,5 % de notaría y registro. Cada mes cobras el alquiler y pagas el IBI y la comunidad. Al vender con anuncio pagas un 3 % de gastos, y cuanto más pidas, más tarda en salir un comprador.',
+ inmMapaAria:'Plano de la ciudad: cada barrio con su precio del metro cuadrado. Pulsa uno para ver sus anuncios.',salaBtn:'Sala',unread:a=>`${a} mensajes sin leer`,tab:{nov:'Novedades',msg:'Mensajes',jug:'Jugadores',apuestas:'Apuestas',votos:'Votaciones',diario:'Diario',res:'Resultados',retos:'Retos',pers:'Personas',registro:'Registro',ajustes:'Ajustes',copias:'Copias',perfil:'Perfil',priv:'Mensajes privados',avisos:'Avisos',clave:'Contraseña y sesiones'},
  grp:{com:'Comunidad',comp:'Competición',adm:'Administración',cuenta:'Mi cuenta'},grpAria:'Apartados de la Sala',grpNuevo:'hay novedades',
  msgPh:'Escribe un mensaje para los demás',msgSend:'Enviar',msgEmpty:'Todavía no hay mensajes.',
  diH:['Quién','Cuándo','En la partida','Patrimonio al acabar','Resultado'],diEmpty:'Todavía nadie ha jugado.',diReset:'Empezó otra partida',
@@ -852,7 +880,16 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  srvTurn:a=>`${a} is playing: wait until they stop to play or trade`,srvTurnLost:'Another player started playing first: their game has been loaded',
  srvNoPerm:a=>`You aren’t allowed to ${a}. Ask the game’s admin.`,srvNoPerm2:'You’re no longer allowed to change the game: the server’s game has been loaded',
  srvDown:'Can’t reach the server. Reload the page in a while.',srvBad:'The saved game can’t be read. Ask the Dev to check it; nothing has been changed.',srvAs:a=>`playing as ${a}`,srvPlaying:a=>`${a} is playing: you can watch`,srvOnline:a=>`Also here: ${a}`,
- salaBtn:'Room',unread:a=>`${a} unread messages`,tab:{nov:'What’s new',msg:'Messages',jug:'Players',apuestas:'Bets',votos:'Votes',diario:'Log',res:'Results',retos:'Challenges',pers:'People',registro:'Activity',ajustes:'Settings',copias:'Backups',perfil:'Profile',priv:'Private messages',avisos:'Notifications',clave:'Password and sessions'},
+ inmBtn:'Property',inmTabs:{mer:'For sale',mios:'My property'},inmTipos:{piso:'Flat',local:'Shop',garaje:'Parking space',trastero:'Storage room'},
+ inmH:['District','Type','m²','Condition','Price','€/m²','Rent','Yield',''],inmComprar:'Buy',inmTodos:'All districts',inmNuevo:'new build',
+ inmConf:a=>`Buy this ${a.t} in ${a.b} for ${a.p}? With taxes, notary and registry you will pay ${a.total}.`,inmVacio:'No listings in this district right now.',
+ inmMiosVacio:'You don’t own any property yet. Have a look at what’s for sale.',inmMiosH:['Property','Value','Rent','Sale',''],
+ inmAlquilado:a=>`Rented for ${a} a month`,inmBusca:a=>`Looking for a tenant at ${a} a month`,inmLibre:'Empty',inmEnVenta:a=>`For sale at ${a}`,inmNoVenta:'Not for sale',
+ inmPedir:'Ask',inmAnunciar:'List',inmQuitar:'Remove',inmUrg:'Sell now (−20%)',inmUrgConf:a=>`Sell now for ${a}? That’s 20% less than it’s worth.`,
+ inmOk:'Done.',inmNo:'That property is no longer available.',inmSinDinero:a=>`Not enough cash: you need ${a}.`,inmVendido:a=>`You sold a property for ${money(a.p)}.`,
+ inmCerrado:'The property market opens in a few seconds.',inmAlqPh:'€ a month',inmVentaPh:'Price',inmTotal:a=>`Your property is worth ${a}.`,
+ inmNota:'Market prices. When you buy you pay 8% tax (10% VAT on new builds) and 1.5% for notary and registry. Every month you collect the rent and pay property tax and building fees. Selling with a listing costs 3%, and the more you ask, the longer it takes to find a buyer.',
+ inmMapaAria:'City map: each district with its price per square metre. Select one to see its listings.',salaBtn:'Room',unread:a=>`${a} unread messages`,tab:{nov:'What’s new',msg:'Messages',jug:'Players',apuestas:'Bets',votos:'Votes',diario:'Log',res:'Results',retos:'Challenges',pers:'People',registro:'Activity',ajustes:'Settings',copias:'Backups',perfil:'Profile',priv:'Private messages',avisos:'Notifications',clave:'Password and sessions'},
  grp:{com:'Community',comp:'Competition',adm:'Admin',cuenta:'My account'},grpAria:'Room sections',grpNuevo:'something new',
  msgPh:'Write a message for the others',msgSend:'Send',msgEmpty:'No messages yet.',
  diH:['Who','When','In the game','Equity at the end','Result'],diEmpty:'Nobody has played yet.',diReset:'Started another game',
@@ -1043,6 +1080,7 @@ function newGame(scn='normal',seed=newSeed()){
   startDay();
   for(let i=0;i<260*TPD;i++)tick();   // ~1 año de histórico generado con el mismo motor
   S.silent=false; S.d0=S.day; S.queue=[]; S.tilt={m:0,s:{}};
+  if(!SRV)inmNueva();                                                        // en la compartida abre en el tick que fija el servidor
   S.eqH=[{t:S.date,e:S.start,i:r2(S.idx.c)}];
   news('welcome',null,'wa');
   save();
@@ -1211,6 +1249,7 @@ function endDay(){
   });
   const y0=new Date(S.date).getFullYear(), nd=nextBiz(S.date);
   if(!S.silent&&new Date(nd).getFullYear()!==y0)eachAcc(()=>yearEnd(y0));   // impuestos antes de registrar el cierre del año
+  if(S.inm&&!S.silent)inmDia();
   if(!S.silent)eachAcc(()=>{S.eqH.push({t:S.date,e:r2(equity()),i:r2(S.idx.c)}); if(S.eqH.length>3000)S.eqH.shift();checkRetos();if(SRV)checkLogros()});
   S.day++; S.date=nd;
   if(S.apuestas?.length)settleBets();
@@ -1381,7 +1420,70 @@ function logTrade(r){if(S.silent)return;const actor=accWho();if(actor){r.u=actor
 const mark=(s,q)=>{const v=quote(s);return q>0?v.bid:v.ask};               // valoración al precio de cierre de la posición
 function grossExp(){let g=0;for(const k in S.pos)g+=Math.abs(S.pos[k].q)*px(getObj(k));return g}
 const buyingPower=()=>Math.max(0,equity()*S.lev-grossExp());
-function equity(){let v=S.cash;for(const k in S.pos){const p=S.pos[k];v+=p.q*mark(getObj(k),p.q)}return v}
+function equity(){let v=S.cash+inmPatr();for(const k in S.pos){const p=S.pos[k];v+=p.q*mark(getObj(k),p.q)}return v}
+
+// ================== INMUEBLES ==================
+// Ciudad ficticia con nueve barrios. Tiene su propio generador aleatorio (S.inm.rs) para no alterar la bolsa de las partidas que ya existían.
+// El precio de un inmueble sale del precio por m² de su barrio, su tamaño, su tipo y su estado. Cada día cada barrio se mueve un poco,
+// sube con la bolsa de hace unos meses y baja cuando suben los tipos. Los inmuebles son únicos: o son de la ciudad o de una cartera.
+// nombre, €/m², rentabilidad bruta del alquiler, volatilidad anual, tendencia anual y sitio en el plano (x, y, ancho, alto)
+const BARRIOS=[['Casco Viejo',4200,.042,.06,.02,[150,70,120,90]],['Ensanche',3800,.044,.05,.025,[275,40,140,120]],['La Ribera',3300,.05,.07,.03,[150,165,120,70]],
+  ['Campus',2600,.062,.06,.025,[420,40,110,110]],['Puerto',3000,.055,.08,.02,[20,165,125,110]],['San Lázaro',1900,.068,.06,.015,[275,165,140,110]],
+  ['Las Huertas',1500,.07,.05,.01,[20,40,125,120]],['Mirador',2300,.058,.09,.045,[420,155,110,120]],['Polígono Norte',1100,.08,.07,.01,[150,240,120,42]]];
+// tipo: m² mínimo y máximo, factor de precio, puntos extra de rentabilidad
+const INMT={piso:[45,140,1,0],local:[40,220,.9,.015],garaje:[12,12,.5,-.005],trastero:[5,5,.45,-.01]};
+const accId=()=>S.accOn??'yo', inmAcc=(o,f)=>o===accId()?f():withAcc(o,f);   // sin partida compartida solo hay una cartera, «yo»
+function irng(){const I=S.inm;I.rs=I.rs+0x6D2B79F5|0;let x=Math.imul(I.rs^I.rs>>>15,1|I.rs);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}
+const irn=()=>Math.sqrt(-2*Math.log(1-irng()))*Math.cos(6.283185307*irng());
+const inmVal=it=>Math.round(S.inm.b[it.b].i*it.m2*INMT[it.t][2]*(.75+.5*it.e)/100)*100;
+const inmRenta=it=>Math.round(inmVal(it)*(BARRIOS[it.b][2]+INMT[it.t][3])/12/10)*10;   // alquiler mensual de mercado
+const inmPatr=()=>{let v=0;if(S.inm){const a=accId();for(const it of S.inm.it)if(it.o===a)v+=inmVal(it)}return v};
+function inmItem(b,t,nuevo){const T=INMT[t];return {id:S.inm.it.length,b,t,m2:T[0]+Math.floor(irng()*(T[1]-T[0]+1)),e:nuevo?1:Math.round((.2+.75*irng())*100)/100,o:null,v:null,r:0,q:null,nuevo:!!nuevo}}
+function inmNueva(){
+  S.inm={rs:hashSeed(S.seed+'|inm'),b:BARRIOS.map(b=>({i:b[1]})),it:[],h:[],mes:new Date(S.date).getMonth()};
+  BARRIOS.forEach((_,b)=>{for(let i=0;i<24;i++)S.inm.it.push(inmItem(b,i<15?'piso':i<19?'local':i<22?'garaje':'trastero'))});
+  inmAnuncios();
+}
+// la ciudad mantiene unos 30 anuncios: se retiran algunos y salen otros, a precios cerca del de mercado
+function inmAnuncios(){
+  const L=S.inm.it.filter(x=>x.o===null);
+  for(const it of L)if(it.v&&irng()<.01)it.v=null;
+  let n=L.filter(x=>x.v).length;
+  for(let tries=0;n<30&&tries<200;tries++){const it=L[Math.floor(irng()*L.length)];if(!it.v){it.v=Math.round(inmVal(it)*(.92+.2*irng())/100)*100;n++}}
+}
+// un día de la ciudad: precios por barrio, compradores simulados, inquilinos y, al cambiar de mes, rentas y gastos
+function inmDia(){
+  const I=S.inm;I.h.push(S.idx.c);if(I.h.length>130)I.h.shift();
+  const bolsa=I.h.length>=130?I.h[65]/I.h[0]-1:0, mes=new Date(S.date).getMonth();
+  I.b.forEach((b,k)=>{const B=BARRIOS[k];b.i*=Math.exp((B[4]+.15*bolsa-.02*(S.rate-3))/DPY+B[3]/Math.sqrt(DPY)*irn())});
+  for(const it of I.it){
+    if(it.o===null){if(it.v&&irng()<.015*(inmVal(it)/it.v)**4)it.v=null;continue}   // otro comprador se lo lleva
+    if(it.v&&irng()<.02*(inmVal(it)/it.v)**6){const p=it.v,o=it.o;inmAcc(o,()=>{S.cash+=p*.97});inmLog(o,'inmVendido',{p,b:it.b,t:it.t});Object.assign(it,{o:null,v:null,r:0,q:null});continue}
+    if(it.r&&!it.q&&irng()<.04*(inmRenta(it)/it.r)**4)it.q={r:it.r,hasta:S.day+DPY};
+    if(it.q&&S.day>=it.q.hasta)it.q=it.r?{r:Math.round(it.q.r*(1+S.infl/100)),hasta:S.day+DPY}:null;   // renovación con la inflación, o el inquilino se va
+  }
+  if(irng()<.008){const it=inmItem(Math.floor(irng()*9),'piso',true);it.v=Math.round(inmVal(it)*1.05/100)*100;I.it.push(it)}   // obra nueva
+  inmAnuncios();
+  if(mes!==I.mes){I.mes=mes;
+    for(const it of I.it)if(it.o!==null){const ok=it.q&&irng()>.01,g=Math.round(inmVal(it)*.008/12);
+      inmAcc(it.o,()=>{S.cash+=(ok?it.q.r:0)-g})}}                   // renta (salvo impago) menos IBI y comunidad
+}
+const inmLog=(o,k,a)=>{if(o===accId()&&!alDia&&!S.silent&&(!SRV||o===ME.id||o==='*'))say('up',k,a)};
+// órdenes de la cartera activa (o la que diga el registro en la partida compartida)
+function inmAct(a,d){
+  const it=S.inm?.it[d.id];if(!it)return {k:'inmNo'};const yo=accId();
+  if(a==='inmCompra'){
+    if(it.o!==null||!it.v)return {k:'inmNo'};
+    const total=Math.round(it.v*(1+(it.nuevo?.10:.08)+.015));         // ITP 8 % (IVA 10 % en obra nueva) y notaría y registro
+    if(S.cash<total)return {k:'inmSinDinero',a:money(total)};
+    S.cash-=total;Object.assign(it,{o:yo,c:it.v,v:null,nuevo:false,r:0,q:null});return null;
+  }
+  if(it.o!==yo)return {k:'inmNo'};
+  if(a==='inmVenta'){it.v=d.p||null;return null}
+  if(a==='inmAlq'){it.r=d.p;return null}
+  if(a==='inmUrgente'){S.cash+=Math.round(inmVal(it)*.8);Object.assign(it,{o:null,v:null,r:0,q:null});return null}
+  return {k:'inmNo'};
+}
 function marginCheck(){
   const g=grossExp(); if(!g||equity()>=MARGIN.closeOut*g/S.lev)return;
   const ps=Object.keys(S.pos).map(getObj).sort((a,b)=>Math.abs(S.pos[b.sym].q)*px(b)-Math.abs(S.pos[a.sym].q)*px(a));
@@ -1960,7 +2062,7 @@ const seg=ms=>{let r=RELOJ[0];for(const x of RELOJ)if(x.t<=ms)r=x;return r};
 const tickAt=ms=>{const r=seg(ms);return r.k+Math.max(0,ms-r.t)/1000*r.v};
 function takePartida(p){
   if(p.gen!==GEN)return location.reload();                       // otra partida o una copia recuperada: se empieza de nuevo
-  RELOJ=p.reloj;KFIN=p.kFin??null;
+  RELOJ=p.reloj;KFIN=p.kFin??null;INMK=p.inmK??INMK;
   for(const e of p.log)if(e.n>lastN){LOGQ.push(e);lastN=e.n}
 }
 async function sendEv(a,d,c){
@@ -1972,6 +2074,7 @@ function applyEv(e){
   NICK[e.u]=e.nick;appN=e.n;
   if(e.a.startsWith('apuesta')){const r=betEv(e);if(e.u===ME.id&&!alDia)say(r?'dn':'up',r||'apOk');return}
   if(e.a==='alta'){if(!hasAcc(e.u)){S.cuentas[e.u]=newAcc();if(e.u===ME.id)accShow()}return}
+  if(e.a.startsWith('inm')){const r=withAcc(e.c,()=>inmAct(e.a,e.d));if(e.u===ME.id&&!alDia){r?say('dn',r.k,r.a):say('up','inmOk');$('inmMsg').innerHTML=$('msg').innerHTML}if(!$('inm').hidden)inmRender();return}
   const r=withAcc(e.c,()=>{actor=e.nick;try{
     if(e.a==='orden')return doOrder(e.d);
     if(e.a==='lev')return doLev(e.d.l);
@@ -1991,12 +2094,12 @@ function applyDue(){
 }
 // economía viva: al cerrar cada día, una huella del estado (precios, carteras y azar) para comprobar que todos calculan lo mismo,
 // y, cada minuto, una foto comprimida del estado para que quien entre empiece desde ahí
-let VER=0,CARGA=0,hDay=-1,HU=null,huSent=null,appN=0,fotoT=0,fotoVa=false;
+let INMK=-1,VER=0,CARGA=0,hDay=-1,HU=null,huSent=null,appN=0,fotoT=0,fotoVa=false;
 function fnv(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(16)}
 function diaCerrado(){
   hDay=S.day;if(S.silent)return;
   const acc=[S.accOn,...Object.keys(S.cuentas||{})].sort().map(n=>withAcc(n,()=>[n,S.cash,Object.entries(S.pos).map(([k,q])=>[k,q.q,q.avg]),S.orders.length]));
-  HU={g:GEN,d:S.day,h:fnv(JSON.stringify([RS,S.k,S.stocks.map(lastOf),acc]))};
+  HU={g:GEN,d:S.day,h:fnv(JSON.stringify([RS,S.k,S.stocks.map(lastOf),acc,S.inm&&[S.inm.rs,S.inm.b.map(b=>b.i),S.inm.it.map(x=>[x.o,x.v,x.r,x.q])]]))};
   if(!alDia&&!fotoVa&&Date.now()+OFF-fotoT*1000>60000)fotoSube(HU);
 }
 async function fotoSube(hu){
@@ -2284,6 +2387,53 @@ function betHtml(){
       `<button class="prim" id="apGo">${t('apCrear')}</button></div><p class="mu2">${t('apNota')}</p>`:'');
 }
 
+// ---- ventana «Inmuebles»: plano de la ciudad, anuncios y mis inmuebles ----
+let inmTab='mer',inmBar=-1;
+function inmOrden(a,d){
+  if(SRV){if(!can('operar'))return;sendEv(a,d,S.accOn);return}
+  const r=inmAct(a,d);r?say('dn',r.k,r.a):say('up','inmOk');$('inmMsg').innerHTML=$('msg').innerHTML;inmRender();render(true);
+}
+function inmMapa(){
+  const I=S.inm,v=I.b.map(b=>b.i),lo=Math.min(...v),hi=Math.max(...v);
+  const col=x=>{const f=(x-lo)/((hi-lo)||1),c=(a,b)=>Math.round(a+(b-a)*f);return `rgb(${c(228,200)},${c(223,162)},${c(207,74)})`};   // de tiza a latón
+  return `<svg class="inmMapa" viewBox="0 0 550 287" role="group" aria-label="${esc(t('inmMapaAria'))}">`+
+    `<path d="M0 150 C120 130 200 250 300 150 S470 140 550 140" fill="none" stroke="#A9C3CF" stroke-width="10" opacity=".7"/>`+
+    BARRIOS.map((B,k)=>{const [x,y,w,h]=B[5];return `<g data-bar="${k}" role="button" tabindex="0" aria-pressed="${inmBar===k}" aria-label="${esc(B[0]+': '+money(I.b[k].i)+'/m²')}">`+
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${col(I.b[k].i)}" stroke="${inmBar===k?'#0A1A15':'#B9B5A6'}" stroke-width="${inmBar===k?2.5:1}"/>`+
+      `<text x="${x+8}" y="${y+20}">${esc(B[0])}</text><text class="p" x="${x+8}" y="${y+36}">${Math.round(I.b[k].i).toLocaleString(LOC())} €/m²</text></g>`}).join('')+`</svg>`;
+}
+function inmRender(){
+  $('inmTabs').innerHTML=Object.entries(t('inmTabs')).map(([k,v])=>`<button class="txt${k===inmTab?' on':''}" data-it="${k}" role="tab" aria-selected="${k===inmTab}">${v}</button>`).join('');
+  const B=$('inmBody'),I=S.inm;if(!I){B.innerHTML=`<p class="mu2">${t('inmCerrado')}</p>`;return}
+  const nom=it=>`${t('inmTipos')[it.t]} ${it.m2} m², ${esc(BARRIOS[it.b][0])}`,yo=accId();
+  if(inmTab==='mer'){
+    const L=I.it.filter(x=>x.o===null&&x.v&&(inmBar<0||x.b===inmBar)).sort((a,b)=>a.v-b.v);
+    B.innerHTML=inmMapa()+`<p class="mu2">${inmBar<0?'':`<button class="txt" data-bar="-1">${t('inmTodos')}</button> `}${t('inmNota')}</p>`+
+      table(t('inmH'),L.map(it=>`<tr><td>${esc(BARRIOS[it.b][0])}</td><td>${t('inmTipos')[it.t]}${it.nuevo?` <span class="mu">${t('inmNuevo')}</span>`:''}</td><td>${it.m2}</td>`+
+        `<td>${Math.round(it.e*100)} %</td><td class="n">${money(it.v)}</td><td>${Math.round(it.v/it.m2).toLocaleString(LOC())}</td><td>${money(inmRenta(it))}</td>`+
+        `<td>${pct(inmRenta(it)*12/it.v)}</td><td>${!SRV||can('operar')?`<button data-ic="${it.id}">${t('inmComprar')}</button>`:''}</td></tr>`),t('inmVacio'));
+  }else{
+    const L=I.it.filter(x=>x.o===yo);
+    B.innerHTML=`<p>${t('inmTotal',money(inmPatr()))}</p>`+table(t('inmMiosH'),L.map(it=>`<tr><td>${nom(it)}</td><td class="n">${money(inmVal(it))}</td>`+
+      `<td>${it.q?t('inmAlquilado',money(it.q.r)):it.r?t('inmBusca',money(it.r)):t('inmLibre')}<br><input type="number" min="0" step="10" data-ia="${it.id}" placeholder="${t('inmAlqPh')}" aria-label="${t('inmAlqPh')}" value="${it.r||''}"> <button data-iap="${it.id}">${t('inmPedir')}</button></td>`+
+      `<td>${it.v?t('inmEnVenta',money(it.v)):t('inmNoVenta')}<br><input type="number" min="0" step="1000" data-iv="${it.id}" placeholder="${t('inmVentaPh')}" aria-label="${t('inmVentaPh')}" value="${it.v||inmVal(it)}"> <button data-ivp="${it.id}">${t('inmAnunciar')}</button>${it.v?` <button data-ivq="${it.id}">${t('inmQuitar')}</button>`:''}</td>`+
+      `<td><button data-iu="${it.id}">${t('inmUrg')}</button></td></tr>`),t('inmMiosVacio'));
+  }
+}
+function inmOpen(){$('inm').hidden=false;$('inmMsg').innerHTML='';inmRender();$('inmClose').focus()}
+$('bInm').onclick=inmOpen;$('inmClose').onclick=()=>{$('inm').hidden=true;$('bInm').focus()};
+$('inm').addEventListener('keydown',e=>{if(e.key==='Escape'){$('inm').hidden=true;$('bInm').focus()}else if(e.key==='Tab')trap($('inm'),e);
+  else if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.bar){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('inm').addEventListener('click',e=>{if(e.target===$('inm')){$('inm').hidden=true;return}
+  const b=e.target.closest('[data-bar],[data-it],[data-ic],[data-iap],[data-ivp],[data-ivq],[data-iu]');if(!b)return;const d=b.dataset,v=s=>+$('inm').querySelector(s).value||0;
+  if(d.bar!==undefined){inmBar=+d.bar===inmBar?-1:+d.bar;return inmRender()}
+  if(d.it){inmTab=d.it;return inmRender()}
+  if(d.ic){const it=S.inm.it[+d.ic];if(confirm(t('inmConf',{t:t('inmTipos')[it.t].toLowerCase(),b:BARRIOS[it.b][0],p:money(it.v),total:money(it.v*(1+(it.nuevo?.1:.08)+.015))})))inmOrden('inmCompra',{id:it.id})}
+  else if(d.iap)inmOrden('inmAlq',{id:+d.iap,p:Math.round(v(`[data-ia="${d.iap}"]`))});
+  else if(d.ivp)inmOrden('inmVenta',{id:+d.ivp,p:Math.round(v(`[data-iv="${d.ivp}"]`))});
+  else if(d.ivq)inmOrden('inmVenta',{id:+d.ivq,p:0});
+  else if(d.iu){const it=S.inm.it[+d.iu];if(confirm(t('inmUrgConf',money(inmVal(it)*.8))))inmOrden('inmUrgente',{id:it.id})}
+});
 // ---- ventana «Sala»: mensajes, diario, resultados, personas, copias y cuenta ----
 // las secciones van en cuatro grupos: dos filas de pestañas, arriba los grupos y debajo las secciones del grupo elegido
 const tabs=()=>[AJ('resumen')&&'nov','msg','jug','res','diario',AJ('retos')&&'retos',AJ('apuestas')&&S.cuentas&&'apuestas',AJ('votos')&&'votos',
@@ -2496,7 +2646,7 @@ function loop(ts){
     const ahora=Date.now()+OFF,goal=Math.floor(Math.min(tickAt(ahora),tickAt(SAFE+RETRASO))),v=seg(ahora).v;
     alDia=goal-S.k>3*Math.max(390,v);                            // muy atrás (al entrar): se pone al día sin efectos en pantalla
     applyDue();
-    while(S.k<goal&&n<25000&&!seasonOver()){S.speed=v||1;tick();S.k++;n++;if(S.day!==hDay)diaCerrado();applyDue();
+    while(S.k<goal&&n<25000&&!seasonOver()){S.speed=v||1;tick();S.k++;n++;if(S.k===INMK&&!S.inm)inmNueva();if(S.day!==hDay)diaCerrado();applyDue();
       if(!S.speed&&miVel&&!alDia){miVel=0;srvPulse()}}           // el juego pidió pausa (noticia, margen, aviso): votas pausa
     S.speed=seasonOver()?0:v;if(seasonOver()&&!alDia)seasonEnd();
     $('loading').hidden=!alDia;if(alDia)$('loading').textContent=t('srvCatch',dstr(S.date));
@@ -2524,6 +2674,7 @@ function migrate(){                                                         // p
   S.carryL??=(S.carry?[{y:new Date(S.date).getFullYear()-1,v:S.carry}]:[]);
   for(const s of S.stocks)if(s.tko&&s.tko.h===undefined){s.tko.h=1-Math.pow(.85,1/Math.max(1,s.tko.d-S.day));delete s.tko.fail;}
   RS=S.rs??hashSeed(S.seed);
+  if(!SRV&&!S.inm)inmNueva();                                               // partidas guardadas de antes de los inmuebles
   for(const k in S.pos){const p=S.pos[k];if(p.avg===undefined){p.avg=p.cost/p.q;delete p.cost}}
   for(const o of S.orders)o.tif??='gtc';
   for(const s of S.stocks){s.pend??=0;if(s.sint===undefined){s.sint=s.sint0=s.spb>=45?.12:.03}if(s.daily.length>HIST)s.daily.splice(0,s.daily.length-HIST)}
@@ -2568,7 +2719,7 @@ let seen=false;try{seen=!!localStorage.getItem('corro.tour')}catch(_){}
     $('bLoad').hidden=true;                                        // cargar un archivo no encaja: la partida es de todos
     applyLang();
     startGame(o.partida.scn,o.partida.seed,()=>{
-      if(!snap){S.k=0;S.cuentas={};S.accOn='*'}migrate();loadAl();accShow();
+      if(!snap){S.k=0;S.cuentas={};S.accOn='*';if(INMK===0)inmNueva()}migrate();loadAl();accShow();
       renderSrvBar();privInit();srvPulse();setInterval(srvPulse,1000);
       $('srvBar').addEventListener('click',e=>{if(e.target.id!=='bCart')return;accWant=S.accOn==='*'?'yo':'*';
         try{localStorage.setItem('corro.cartera',accWant)}catch(_){}accShow();renderSrvBar()});

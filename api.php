@@ -77,13 +77,15 @@ function tick_en(array $reloj, int $ms): float
 }
 function partida_nueva(string $scn, string $seed, int $gen): array
 {
-    return ['gen' => $gen, 'scn' => $scn, 'seed' => $seed, 'creada' => time(), 'n' => 0, 'reloj' => [['t' => ms(), 'k' => 0, 'v' => 0]], 'log' => []];
+    return ['gen' => $gen, 'scn' => $scn, 'seed' => $seed, 'creada' => time(), 'n' => 0, 'reloj' => [['t' => ms(), 'k' => 0, 'v' => 0]], 'log' => [], 'inmK' => 0];
 }
 // Si la sala se quedó vacía, el reloj se paró EN_LINEA s después del último pulso (nadie pudo calcular más allá).
 // Con gente, la velocidad es la mediana de los votos de los conectados que pueden jugar; si empatan, la más rápida o la más lenta según Ajustes.
 function ajustar_reloj(array &$p, array $antes, array $ahora, array $sala): void
 {
     $fin = end($p['reloj']);
+    // el mercado inmobiliario abre en un tick fijo, el mismo para todos (unos segundos por delante, como las órdenes)
+    if (!isset($p['inmK'])) $p['inmK'] = (int)ceil(tick_en($p['reloj'], ms() + 3000)) + 1;
     $ultimo = $antes ? max(array_column($antes, 't')) : 0;
     if ($fin['v'] > 0 && time() - $ultimo > EN_LINEA) {
         $t = ($ultimo + EN_LINEA) * 1000;
@@ -220,7 +222,7 @@ case 'pulso':
     $desde = (int)($_GET['desde'] ?? 0);
     $part = is_file("$dir/partida.php") ? editar("$dir/partida.php", function (array &$p) use ($antes, $pres, $sala, $desde) {
         ajustar_reloj($p, $antes, $pres, $sala);
-        return ['gen' => $p['gen'], 'reloj' => $p['reloj'], 'kFin' => $p['kFin'] ?? null, 'log' => array_values(array_filter($p['log'], fn($e) => $e['n'] > $desde))];
+        return ['gen' => $p['gen'], 'reloj' => $p['reloj'], 'kFin' => $p['kFin'] ?? null, 'inmK' => $p['inmK'], 'log' => array_values(array_filter($p['log'], fn($e) => $e['n'] > $desde))];
     }) : null;
     // diario: cada minuto como mucho, la fecha del juego y el patrimonio de mi cartera; con menos de 30 min entre pulsos es la misma sesión
     $e = $_GET['e'] ?? null; $d = $_GET['d'] ?? null;
@@ -277,6 +279,9 @@ case 'evento':
             'lev' => in_array((int)($d['l'] ?? 0), [1, 2, 3, 5], true) ? ['l' => (int)$d['l']] : null,
             'apuesta' => datos_apuesta($d, $sala, $uid),
             'apuestaSi', 'apuestaNo' => ['id' => (int)($d['id'] ?? 0)],
+            // inmuebles: comprar, poner a la venta (precio 0 quita el anuncio), vender ya con descuento y pedir alquiler (0 deja de buscar inquilino)
+            'inmCompra', 'inmUrgente' => ['id' => max(0, min(9999, (int)($d['id'] ?? 0)))],
+            'inmVenta', 'inmAlq' => ['id' => max(0, min(9999, (int)($d['id'] ?? 0))), 'p' => max(0, min(1e9, (int)($d['p'] ?? 0)))],
             default => null,
         };
         if (str_starts_with($ac, 'apuesta')) { exige(ajustes($sala)['apuestas']); $c = $uid; }   // siempre con la cartera personal
