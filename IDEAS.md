@@ -4,7 +4,8 @@ Cosas que se han propuesto pero aún no están hechas. Salvo lo que se indica co
 
 - **Especular con pisos y otros activos**: además de acciones, poder comprar y vender inmuebles (pisos, locales, garajes) y quizá otros activos, con sus propias reglas (precio por barrio, alquileres, hipoteca, gastos e impuestos de compraventa, poca liquidez). Lo decidido hasta ahora está en [Inmuebles: decisiones](#inmuebles-decisiones).
 - **Abrir negocios**: montar negocios propios (bares, tiendas, restaurantes…) y hacerlos crecer hasta formar cadenas, con varios locales, franquicias, gastos de personal y alquiler, beneficios que dependen de la ubicación y la competencia, y la posibilidad de vender el negocio o sacar la cadena a bolsa.
-- **Ordenar los selectores de Sala**: los selectores de arriba de la ventana «Sala» se entienden mal. Hay que agruparlos en categorías más grandes según lo que tengan en común.
+- **Ordenar los selectores de Sala**: los selectores de arriba de la ventana «Sala» se entienden mal. Hay que agruparlos en categorías más grandes según lo que tengan en común. Lo decidido hasta ahora está en [Sala: decisiones](#sala-decisiones).
+- **Pestaña principal de perfil**: hablarlo más adelante (lo pidió el usuario el 14-12-2026).
 
 ## Inmuebles: decisiones
 
@@ -240,3 +241,45 @@ Las huellas (ver «Guardado en vivo») sirven para comprobar que esto se cumple.
 - Tras la salida a bolsa, no pueden vender durante 6 meses.
 - Sus compras y ventas salen en el teletipo.
 - Un regulador simulado puede multar las operaciones sospechosas, como vender justo antes de una mala noticia.
+
+## Sala: decisiones
+
+Decidido en la entrevista del 14-12-2026. Todavía no hay nada programado.
+
+**El problema**: la Sala tiene hasta 13 pestañas seguidas en una sola fila (Novedades, Mensajes, Jugadores, Apuestas, Votaciones, Diario, Resultados, Retos, Personas, Registro, Ajustes, Copias y Mi cuenta).
+
+### Grupos
+
+| Grupo | Secciones | Quién lo ve |
+|---|---|---|
+| Comunidad | Novedades, Mensajes, Jugadores | Todos |
+| Competición | Resultados, Diario, Retos, Apuestas, Votaciones | Todos |
+| Administración | Personas, Ajustes, Registro, Copias | Quien tiene permiso de gestionar o de reiniciar |
+| Mi cuenta | Perfil, Mensajes privados, Avisos y teletipo, Contraseña y sesiones | Todos |
+
+Las secciones que hoy dependen de un ajuste o de un permiso (Novedades, Apuestas, Votaciones, Retos, Registro…) siguen apareciendo solo cuando corresponde.
+
+### Cómo se ve
+
+- **Dos filas de pestañas**: arriba, pestañas grandes con los grupos; debajo, pestañas pequeñas con las secciones del grupo elegido.
+  - Cada grupo recuerda la última sección que abriste.
+  - En el móvil, la fila de abajo se desliza hacia los lados.
+- **Grupo con una sola sección visible**: se oculta la fila de abajo y el grupo abre directamente esa sección.
+- **Al abrir la Sala**: vuelve al grupo y la sección donde lo dejaste. La primera vez abre Comunidad > Mensajes, o Novedades si el resumen está activado y hay novedades.
+- **Avisos**:
+  - un número en la sección (por ejemplo, «Mensajes 3»);
+  - un punto en su grupo («Comunidad •»), para verlo sin tener que abrir el grupo.
+
+### Ajustes, en apartados
+
+Hoy Ajustes es una lista larga de interruptores. Se divide en apartados con título:
+
+- **Chat y avisos**: menciones, modo lento, chat siempre visible, actividad en directo, aviso en el título.
+- **Cartera común y votaciones**: votación de operaciones grandes y del apalancamiento.
+- **Competición**: retos, temporadas y apuestas.
+- **Información**: resumen al entrar, notas en los valores, avisos de precio y registro de acciones.
+- **Economía viva**, cuando exista: velocidad máxima, y eventos de inmuebles y de negocios.
+
+### Mi cuenta
+
+Mi cuenta pasa a ser un grupo y en ella van los ajustes personales de cada jugador. Por ejemplo, la sección Avisos y teletipo incluirá qué eventos de inmuebles y de negocios ve cada uno en su teletipo.
