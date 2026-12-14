@@ -1,5 +1,12 @@
 # Ideas para más adelante
 
+## Para la próxima sesión (pedido el 15-12-2026)
+
+1. **Inmuebles, fase 3**: solares y edificios (construir y rehabilitar), venta entre jugadores con negociación, eventos inmobiliarios (urbanismo, normativa, ciclo y burbuja, sucesos) con sus ajustes para el admin y para cada jugador, y votación de la cartera común para las compras grandes.
+2. **Revisar movimientos erráticos al hacer clic**: que los paneles y ventanas no salten, se desplacen ni cambien de tamaño de forma rara al pulsar botones, pestañas o filas. *Por aclarar con el usuario: en qué pantallas lo ha visto y qué se mueve.*
+3. **Chats con proporciones correctas** (todos: chat de la partida, panel de chat siempre visible y mensajes privados, en la Sala y en el perfil): que se vean bien y no falte nada. Ejemplo visto en ordenador, en Sala > Mi cuenta > Mensajes privados: la conversación queda cortada por abajo y no se ve el campo para escribir ni el botón de enviar; la lista de conversaciones y el chat no aprovechan el alto de la ventana.
+4. **Pendiente de la fase 2 de inmuebles**: ver funcionar en el juego los pagos mensuales de la hipoteca, los impagos, la subasta, el final de las reformas y el impuesto de fin de año (no se pudo dejar pasar el tiempo en la prueba).
+
 Cosas que se han propuesto pero aún no están hechas. Salvo lo que se indica como decidido, son solo ideas.
 
 - **Especular con pisos y otros activos**: además de acciones, poder comprar y vender inmuebles (pisos, locales, garajes) y quizá otros activos, con sus propias reglas (precio por barrio, alquileres, hipoteca, gastos e impuestos de compraventa, poca liquidez). Lo decidido hasta ahora está en [Inmuebles: decisiones](#inmuebles-decisiones).
