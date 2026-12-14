@@ -50,12 +50,20 @@ $T = $en ? [
     'okTodo' => 'Done: your other sessions have been closed.', 'token' => 'The form expired. Try again.',
     'sinJugar' => 'No results yet', 'confirmado' => 'confirmed', 'pendiente' => 'waiting for confirmation',
     'desde' => 'playing since %s', 'editar' => 'Edit profile', 'color' => 'Colour', 'frase' => 'About you', 'fav' => 'Favourite stock', 'estilo' => 'Investor style',
-    'ciudad' => 'Country or city', 'privT' => 'Who sees each part', 'privPres' => 'Introduction', 'privRes' => 'Games and results', 'privCartera' => 'Portfolio inside the game',
+    'ciudad' => 'Country or city', 'privT' => 'Who sees each part', 'privPres' => 'Introduction', 'privRes' => 'Games and results', 'privCartera' => 'Portfolio inside the game', 'privTrofeos' => 'Achievements and trophies', 'privAct' => 'Recent activity in the game',
     'niv' => ['todos' => 'Everyone', 'comp' => 'Game mates and friends', 'amigos' => 'Friends only', 'nadie' => 'Nobody'],
     'bGuardar' => 'Save profile', 'okPerfil' => 'Profile saved.', 'buscar' => 'Find players', 'bBuscar' => 'Search', 'buscaNada' => 'Nobody has a nick like that.',
     'buscaCorto' => 'Type at least 2 letters.', 'volver' => 'Back to my profile', 'privado' => 'This part of the profile is private.', 'conAhora' => 'Online now',
     'susPartidas' => 'Games', 'noExiste' => 'That account doesn’t exist.', 'bPedirAm' => 'Add as friend', 'sonAmigos' => 'You are friends', 'solEnviada' => 'Request sent',
-    'sinPartidas' => 'Not in any game yet.', 'colores' => ['laton' => 'Brass', 'sube' => 'Green', 'baja' => 'Coral', 'cielo' => 'Blue', 'lila' => 'Lilac', 'tiza' => 'Chalk'], 'misBtn' => 'My profile',
+    'sinPartidas' => 'Not in any game yet.', 'logros' => ['campeon' => ['Champion', 'Seasons won'], 'rentable' => ['Profitable', 'Best return in a game'], 'indice' => ['Beat the index', 'Games of at least a year beating the index'],
+      'veterano' => ['Veteran', 'Game years'], 'viajero' => ['Traveller', 'Games played'], 'sociable' => ['Sociable', 'Friends']],
+    'nivel' => ['Not yet', 'Bronze', 'Silver', 'Gold'], 'logrosT' => 'Achievements', 'sig' => 'next level: %s', 'anios' => '%s years',
+    'historial' => 'Games played: %d. Best return: %s. Seasons won: %d. Game years: %s.', 'emblema' => 'Profile picture', 'monograma' => 'Monogram',
+    'vitrinaT' => 'Showcase (up to 3 achievements)', 'clasif' => 'Rankings', 'cTabs' => ['logros' => 'Achievements', 'dinero' => 'Money', 'temporadas' => 'Seasons', 'indice' => 'Beat the index'],
+    'cPer' => ['siempre' => 'All time', 'mes' => 'This month'], 'cDesc' => ['logros' => 'Points for achievements: bronze 1, silver 3, gold 10.', 'dinero' => 'Best confirmed return in a game.',
+      'temporadas' => 'Seasons won; ties go to second and third places.', 'indice' => 'Average yearly return above the index, with at least 3 game years.'],
+    'cTu' => 'Your rank: %d.', 'cFuera' => 'You are not in this table because your “%s” part is not visible to everyone. Change it in “Edit profile”.', 'cVacia' => 'Nobody in this table yet.',
+    'cH' => ['Rank', 'Player', 'Value'], 'colores' => ['laton' => 'Brass', 'sube' => 'Green', 'baja' => 'Coral', 'cielo' => 'Blue', 'lila' => 'Lilac', 'tiza' => 'Chalk'], 'misBtn' => 'My profile',
     'estilos' => ['' => '', 'largo' => 'Long term', 'especula' => 'Speculator', 'dividendos' => 'Dividends', 'indice' => 'Index investor', 'cortos' => 'Shorts and leverage'],
     'scn' => ['normal' => 'Normal market', 'crash87' => 'Black Monday', 'crisis08' => 'Financial crisis', 'bubble' => 'Tech bubble'],
 ] : [
@@ -89,12 +97,20 @@ $T = $en ? [
     'okTodo' => 'Hecho: tus otras sesiones se han cerrado.', 'token' => 'El formulario ha caducado. Prueba otra vez.',
     'sinJugar' => 'Sin resultados todavía', 'confirmado' => 'confirmado', 'pendiente' => 'pendiente de confirmar',
     'desde' => 'juega desde %s', 'editar' => 'Editar perfil', 'color' => 'Color', 'frase' => 'Frase de presentación', 'fav' => 'Valor favorito', 'estilo' => 'Estilo inversor',
-    'ciudad' => 'País o ciudad', 'privT' => 'Quién ve cada apartado', 'privPres' => 'Presentación', 'privRes' => 'Partidas y resultados', 'privCartera' => 'Cartera dentro de la partida',
+    'ciudad' => 'País o ciudad', 'privT' => 'Quién ve cada apartado', 'privPres' => 'Presentación', 'privRes' => 'Partidas y resultados', 'privCartera' => 'Cartera dentro de la partida', 'privTrofeos' => 'Logros y trofeos', 'privAct' => 'Actividad reciente en la partida',
     'niv' => ['todos' => 'Todo el mundo', 'comp' => 'Compañeros de partida y amigos', 'amigos' => 'Solo amigos', 'nadie' => 'Nadie'],
     'bGuardar' => 'Guardar perfil', 'okPerfil' => 'Perfil guardado.', 'buscar' => 'Buscar jugadores', 'bBuscar' => 'Buscar', 'buscaNada' => 'No hay nadie con un nick parecido.',
     'buscaCorto' => 'Escribe al menos 2 letras.', 'volver' => 'Volver a mi perfil', 'privado' => 'Esta parte del perfil es privada.', 'conAhora' => 'Conectado ahora',
     'susPartidas' => 'Partidas', 'noExiste' => 'Esa cuenta no existe.', 'bPedirAm' => 'Pedir amistad', 'sonAmigos' => 'Sois amigos', 'solEnviada' => 'Solicitud enviada',
-    'sinPartidas' => 'Todavía no está en ninguna partida.', 'colores' => ['laton' => 'Latón', 'sube' => 'Verde', 'baja' => 'Coral', 'cielo' => 'Azul', 'lila' => 'Lila', 'tiza' => 'Tiza'], 'misBtn' => 'Mi perfil',
+    'sinPartidas' => 'Todavía no está en ninguna partida.', 'logros' => ['campeon' => ['Campeón', 'Temporadas ganadas'], 'rentable' => ['Rentable', 'Mejor rentabilidad en una partida'], 'indice' => ['Mejor que el índice', 'Partidas de al menos un año ganando al índice'],
+      'veterano' => ['Veterano', 'Años de juego'], 'viajero' => ['Viajero', 'Partidas jugadas'], 'sociable' => ['Sociable', 'Amigos']],
+    'nivel' => ['Sin conseguir', 'Bronce', 'Plata', 'Oro'], 'logrosT' => 'Logros', 'sig' => 'siguiente nivel: %s', 'anios' => '%s años',
+    'historial' => 'Partidas jugadas: %d. Mejor rentabilidad: %s. Temporadas ganadas: %d. Años de juego: %s.', 'emblema' => 'Imagen del perfil', 'monograma' => 'Monograma',
+    'vitrinaT' => 'Vitrina (hasta 3 logros)', 'clasif' => 'Clasificación', 'cTabs' => ['logros' => 'Logros', 'dinero' => 'Dinero', 'temporadas' => 'Temporadas', 'indice' => 'Ganar al índice'],
+    'cPer' => ['siempre' => 'Siempre', 'mes' => 'Este mes'], 'cDesc' => ['logros' => 'Puntos por logros: bronce 1, plata 3, oro 10.', 'dinero' => 'Mejor rentabilidad confirmada en una partida.',
+      'temporadas' => 'Temporadas ganadas; si hay empate, cuentan los segundos y terceros puestos.', 'indice' => 'Rentabilidad media al año por encima del índice, con al menos 3 años de juego.'],
+    'cTu' => 'Tu puesto: %d.', 'cFuera' => 'No sales en esta tabla porque tu apartado «%s» no es visible para todo el mundo. Cámbialo en «Editar perfil».', 'cVacia' => 'Todavía no hay nadie en esta tabla.',
+    'cH' => ['Puesto', 'Jugador', 'Valor'], 'colores' => ['laton' => 'Latón', 'sube' => 'Verde', 'baja' => 'Coral', 'cielo' => 'Azul', 'lila' => 'Lila', 'tiza' => 'Tiza'], 'misBtn' => 'Mi perfil',
     'estilos' => ['' => '', 'largo' => 'Largo plazo', 'especula' => 'Especulador', 'dividendos' => 'Dividendos', 'indice' => 'Indexado', 'cortos' => 'Cortos y apalancamiento'],
     'scn' => ['normal' => 'Mercado normal', 'crash87' => 'Lunes negro', 'crisis08' => 'Crisis financiera', 'bubble' => 'Burbuja tecnológica'],
 ];
@@ -263,10 +279,32 @@ if ($yo):
     };
     $iniciales = fn(string $n) => mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/u', trim($n)) ?: [], 0, 2))));
     $enlace = fn(string $id) => '<a class="nickA" href="?perfil=' . h($id) . '">' . (isset($cs[$id]) ? h(nick($cs[$id])) : '?') . '</a>';
+    $pc = fn(float $r) => ($r > 0 ? '+' : '') . number_format($r * 100, 2, $en ? '.' : ',', '') . ' %';
+    $num = fn(float $x) => number_format($x, 1, $en ? '.' : ',', '');
+    $emb = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="iconos/emblemas.svg#' . h($k) . '"/></svg>';
+    $monoDe = fn(string $id, array $pf) => '<span class="mono ' . h($pf['color']) . '" aria-hidden="true">' . ($pf['emblema'] ? $emb($pf['emblema']) : h($iniciales(nick($cs[$id])))) . '</span>';
+    $valor = fn(string $k, float $v) => $k === 'rentable' ? $pc($v) : ($k === 'veterano' ? sprintf($T['anios'], $num($v)) : (string)(int)$v);
+    // vitrina (lo que el dueño ha elegido) y lista de logros con su nivel y lo que falta para el siguiente
+    $vitrina = function (string $uid, array $pf) use ($T, $emb): string {
+        $L = logros_de($uid); $h = '';
+        foreach ($pf['vitrina'] as $k) if (($L[$k]['n'] ?? 0) > 0) $h .= '<span class="trofeo n' . $L[$k]['n'] . '">' . $emb($k) . '<b>' . $T['logros'][$k][0] . '</b><small>' . $T['nivel'][$L[$k]['n']] . '</small></span>';
+        return $h ? '<div class="vitrina">' . $h . '</div>' : '';
+    };
+    $logros = function (string $uid) use ($T, $emb, $valor): string {
+        $h = '<div class="logros">';
+        foreach (logros_de($uid) as $k => $x) $h .= '<div class="logro n' . $x['n'] . '">' . $emb($k) . '<span><b>' . $T['logros'][$k][0] . '</b> <small>' . $T['nivel'][$x['n']] . '</small><br><span class="meta">'
+            . $T['logros'][$k][1] . ': ' . $valor($k, $x['v']) . ($x['n'] < 3 ? ', ' . sprintf($T['sig'], $valor($k, LOGROS[$k][$x['n']])) : '') . '</span></span></div>';
+        return $h . '</div>';
+    };
+    $historial = function (string $uid) use ($T, $pc, $num): string {
+        $hs = array_values(leer(F_HISTORIAL)[$uid] ?? []);
+        return '<p class="meta">' . sprintf($T['historial'], count($hs), $hs ? $pc(max(array_map(fn($x) => $x['e'] / 10000 - 1, $hs))) : '—',
+            count(array_filter(temporadas_de($uid), fn($x) => $x['puesto'] === 1)), $num(array_sum(array_map('anios', $hs)))) . '</p>';
+    };
     // cabecera de un perfil: monograma y nick siempre; el resto, si la privacidad deja verlo
-    $cabecera = function (string $id, bool $pres, string $extra = '') use ($cs, $T, $mes, $iniciales, $mias, $yo): string {
+    $cabecera = function (string $id, bool $pres, string $extra = '') use ($cs, $T, $mes, $monoDe, $mias, $yo): string {
         $c = $cs[$id]; $pf = perfil_de($id);
-        $h = '<header class="ficha"><span class="mono ' . h($pf['color']) . '" aria-hidden="true">' . h($iniciales(nick($c))) . '</span><div><h2>' . h(nick($c)) . '</h2>';
+        $h = '<header class="ficha">' . $monoDe($id, $pf) . '<div><h2>' . h(nick($c)) . '</h2>';
         if ($pres) {
             if ($pf['frase'] !== '') $h .= '<p class="frase">' . h($pf['frase']) . '</p>';
             $m = array_filter([$T['estilos'][$pf['estilo']] ?? '', $pf['fav'], $pf['ciudad'], sprintf($T['desde'], $mes((int)$c['alta']))]);
@@ -280,10 +318,27 @@ if ($yo):
     };
     $verId = is_string($_GET['perfil'] ?? null) ? $_GET['perfil'] : null;
     $busca = is_string($_GET['buscar'] ?? null) ? trim($_GET['buscar']) : null;
-    if ($verId !== null && $verId !== $yo[1] || $busca !== null): ?>
+    $clas = isset($_GET['clasificacion']);
+    if ($verId !== null && $verId !== $yo[1] || $busca !== null || $clas): ?>
   <p class="arriba"><a class="volver" href="./"><?= $T['volver'] ?></a><a class="salir" href="?salir"><?= $T['salir'] ?></a></p>
   <?= $ok ? '<p class="ok" role="status">' . $T[$ok] . '</p>' : '' ?><?= $error ? $err : '' ?>
-<?php if ($busca !== null):
+<?php if ($clas):
+        $tab = in_array($_GET['t'] ?? '', ['logros', 'dinero', 'temporadas', 'indice'], true) ? $_GET['t'] : 'logros';
+        $per = ($_GET['p'] ?? '') === 'mes' ? 'mes' : 'siempre';
+        $ap = in_array($tab, ['logros', 'temporadas'], true) ? 'trofeos' : 'res';
+        $filas = clasificacion($tab, $per === 'mes' ? strtotime(date('Y-m-01')) : 0);
+        $pub = array_values(array_filter($filas, fn($f) => perfil_de($f['u'])['priv'][$ap] === 'todos'));
+        $mio = array_search($yo[1], array_column($pub, 'u'), true);
+        $ver = fn(array $f) => $tab === 'dinero' ? $pc($f['v']) . ' <small>' . h($f['extra']) . '</small>' : ($tab === 'indice' ? $pc($f['v']) : (string)$f['v']); ?>
+  <h2><?= $T['clasif'] ?></h2>
+  <nav class="pestanas"><?php foreach ($T['cTabs'] as $k => $n): ?><a href="?clasificacion&t=<?= $k ?>&p=<?= $per ?>"<?= $k === $tab ? ' aria-current="page"' : '' ?>><?= $n ?></a><?php endforeach ?></nav>
+  <p><?= $T['cDesc'][$tab] ?> <?php foreach ($T['cPer'] as $k => $n): ?><a class="<?= $k === $per ? 'on' : 'volver' ?>" href="?clasificacion&t=<?= $tab ?>&p=<?= $k ?>"><?= $n ?></a> <?php endforeach ?></p>
+  <?php if ($mio === false && in_array($yo[1], array_column($filas, 'u'), true)): ?><p class="error"><?= sprintf($T['cFuera'], $T[$ap === 'res' ? 'privRes' : 'privTrofeos']) ?></p><?php elseif ($mio !== false): ?><p class="ok"><?= sprintf($T['cTu'], $mio + 1) ?></p><?php endif ?>
+  <?php if (!$pub): ?><p><?= $T['cVacia'] ?></p><?php else: ?>
+  <div class="tablero"><?php foreach ($pub as $n => $f) if ($n < 50 || $f['u'] === $yo[1]): ?>
+    <div class="fila<?= $f['u'] === $yo[1] ? ' yo' : '' ?>"><span class="nom"><?= $n + 1 ?>. <?= $enlace($f['u']) ?></span><span class="cif"><b><?= $ver($f) ?></b></span></div>
+  <?php endif ?></div><?php endif ?>
+<?php elseif ($busca !== null):
         $hall = mb_strlen($busca) < 2 ? null : array_filter($cs, fn($c) => !$c['bloqueada'] && str_contains(minus(nick($c)), minus($busca))); ?>
   <h2><?= $T['buscar'] ?></h2>
   <form method="get" action="./" class="busca"><label class="oculto" for="buscar"><?= $T['nick'] ?></label><input id="buscar" name="buscar" maxlength="24" value="<?= h($busca) ?>" autocomplete="off"><button><?= $T['bBuscar'] ?></button></form>
@@ -293,22 +348,31 @@ if ($yo):
   <p class="error"><?= $T['noExiste'] ?></p>
 <?php else:
         $pf = perfil_de($verId); $rel = relacion($yo[1], $verId);
+        if (es_dev() && $rel !== 'yo') {                   // el Dev ve todos los apartados; si alguno estaba oculto, queda en su registro
+            if (array_filter($pf['priv'], fn($n) => !puede_ver($n, $rel)))
+                editar(DIR_DATOS . '/vistas_dev.php', function (array &$v) use ($verId) { $v[] = ['t' => time(), 'u' => $verId]; if (count($v) > 200) array_shift($v); });
+            $rel = 'yo';
+        }
         $accionAm = in_array($verId, $am['a'], true) ? '<p class="on">' . $T['sonAmigos'] . '</p>' : (in_array($verId, $am['e'], true) ? '<p class="meta">' . $T['solEnviada'] . '</p>' :
             '<form method="post" action="./?perfil=' . h($verId) . '">' . $token . '<input type="hidden" name="accion" value="amigo"><input type="hidden" name="op" value="pedir"><input type="hidden" name="otro" value="' . h($verId) . '"><button class="sec">'
             . (in_array($verId, $am['r'], true) ? $T['bAceptar'] : $T['bPedirAm']) . '</button></form>');      // si ya me la pidió, pedir es aceptar
-        echo $cabecera($verId, puede_ver($pf['priv']['pres'], $rel), $accionAm); ?>
+        echo $cabecera($verId, puede_ver($pf['priv']['pres'], $rel), $accionAm);
+        if (puede_ver($pf['priv']['trofeos'], $rel)) echo $vitrina($verId, $pf); ?>
   <h2 class="sep"><?= $T['susPartidas'] ?></h2>
 <?php if (!puede_ver($pf['priv']['res'], $rel)): ?>
   <p><?= $T['privado'] ?></p>
-<?php else: $suyas = salas_de($verId); if (!$suyas): ?><p><?= $T['sinPartidas'] ?></p><?php endif ?>
+<?php else: $suyas = salas_de($verId); echo $historial($verId); if (!$suyas): ?><p><?= $T['sinPartidas'] ?></p><?php endif ?>
   <div class="tablero"><?php foreach ($suyas as $sid => $s): ?>
     <div class="fila"><span class="nom"><?= h($s['nombre']) ?><small><?= $T['scn'][$s['tema']] ?? '' ?></small></span><span class="cif"><?= $cifras((string)$sid, $verId) ?></span></div>
   <?php endforeach ?></div>
-<?php endif; endif ?>
+<?php endif;
+        if (puede_ver($pf['priv']['trofeos'], $rel)): ?><h2 class="sep"><?= $T['logrosT'] ?></h2><?= $logros($verId) ?><?php endif;
+      endif ?>
 <?php else:
     $pf = perfil_de($yo[1]); ?>
   <div class="cabeza2"><?= $cabecera($yo[1], true, '<p class="meta">' . sprintf($T['tuUsuario'], h($yo[2]['nombre']), date('d/m/Y', (int)$yo[2]['alta'])) . '</p>') ?>
-    <a class="salir" href="?salir"><?= $T['salir'] ?></a></div>
+    <span class="enlaces"><a class="volver" href="?clasificacion"><?= $T['clasif'] ?></a> <a class="salir" href="?salir"><?= $T['salir'] ?></a></span></div>
+  <?= $vitrina($yo[1], $pf) ?>
   <?= $ok ? '<p class="ok" role="status">' . $T[$ok] . '</p>' : '' ?>
   <?= $error && !in_array($accion, ['nick', 'clave', 'todo'], true) ? $err : '' ?>
   <details class="editar"<?= $abierto('perfil') ?>><summary><?= $T['editar'] ?></summary>
@@ -317,24 +381,32 @@ if ($yo):
     <fieldset class="colores"><legend><?= $T['color'] ?></legend>
     <?php foreach (COLORES as $col): ?><label><input type="radio" name="color" value="<?= $col ?>"<?= $pf['color'] === $col ? ' checked' : '' ?>><span class="mono <?= $col ?>"><?= h($iniciales(nick($yo[2]))) ?></span><span class="oculto"><?= $T['colores'][$col] ?></span></label><?php endforeach ?>
     </fieldset>
+    <?php $mios = array_filter(logros_de($yo[1]), fn($x) => $x['n'] > 0); ?>
+    <fieldset class="colores"><legend><?= $T['emblema'] ?></legend>
+    <label><input type="radio" name="emblema" value=""<?= $pf['emblema'] === '' ? ' checked' : '' ?>><span class="mono <?= h($pf['color']) ?>"><?= h($iniciales(nick($yo[2]))) ?></span><span class="oculto"><?= $T['monograma'] ?></span></label>
+    <?php foreach ($mios as $k => $_): ?><label><input type="radio" name="emblema" value="<?= $k ?>"<?= $pf['emblema'] === $k ? ' checked' : '' ?>><span class="mono <?= h($pf['color']) ?>"><?= $emb($k) ?></span><span class="oculto"><?= $T['logros'][$k][0] ?></span></label><?php endforeach ?>
+    </fieldset>
+    <?php if ($mios): ?><fieldset class="vitrinaSel"><legend><?= $T['vitrinaT'] ?></legend><?php foreach ($mios as $k => $x): ?><label class="chk"><input type="checkbox" name="vitrina[]" value="<?= $k ?>"<?= in_array($k, $pf['vitrina'], true) ? ' checked' : '' ?>> <?= $T['logros'][$k][0] ?> (<?= $T['nivel'][$x['n']] ?>)</label><?php endforeach ?></fieldset><?php endif ?>
     <label for="pfFrase"><?= $T['frase'] ?></label><input id="pfFrase" name="frase" maxlength="140" value="<?= h($pf['frase']) ?>">
     <div class="tres"><div><label for="pfEst"><?= $T['estilo'] ?></label><select id="pfEst" name="estilo"><?php foreach ($T['estilos'] as $k => $n): ?><option value="<?= $k ?>"<?= $pf['estilo'] === $k ? ' selected' : '' ?>><?= $n ?: '—' ?></option><?php endforeach ?></select></div>
     <div><label for="pfFav"><?= $T['fav'] ?></label><input id="pfFav" name="fav" maxlength="8" value="<?= h($pf['fav']) ?>" autocomplete="off"></div>
     <div><label for="pfCiu"><?= $T['ciudad'] ?></label><input id="pfCiu" name="ciudad" maxlength="40" value="<?= h($pf['ciudad']) ?>"></div></div>
     <h3><?= $T['privT'] ?></h3>
-    <div class="tres"><?php foreach (['pres' => 'privPres', 'res' => 'privRes', 'cartera' => 'privCartera'] as $k => $l): ?><div><label for="pv_<?= $k ?>"><?= $T[$l] ?></label>
+    <div class="tres"><?php foreach (['pres' => 'privPres', 'trofeos' => 'privTrofeos', 'res' => 'privRes', 'cartera' => 'privCartera', 'act' => 'privAct'] as $k => $l): ?><div><label for="pv_<?= $k ?>"><?= $T[$l] ?></label>
       <select id="pv_<?= $k ?>" name="priv_<?= $k ?>"><?php foreach ($T['niv'] as $n => $x): ?><option value="<?= $n ?>"<?= $pf['priv'][$k] === $n ? ' selected' : '' ?>><?= $x ?></option><?php endforeach ?></select></div><?php endforeach ?></div>
     <button type="submit"><?= $T['bGuardar'] ?></button>
   </form></details>
   <div class="dos"><div class="izq">
   <h2><?= $T['mis'] ?></h2>
   <p><?= $mias ? $T['pMis'] : $T['ninguna'] ?></p>
+  <?= $historial($yo[1]) ?>
   <div class="partidas tablero">
 <?php foreach ($mias as $sid => $s): ?>
     <form method="post" action="./"><?= $token ?><input type="hidden" name="accion" value="elegir"><input type="hidden" name="sala" value="<?= h($sid) ?>">
       <button class="fila"><span class="nom"><?= h($s['nombre']) ?><small><?= $T['scn'][$s['tema']] ?? '' ?><?= $s['admin'] === $yo[1] ? ', ' . $T['admin'] : '' ?></small></span><span class="cif"><?= $cifras((string)$sid, $yo[1]) ?></span></button></form>
 <?php endforeach ?>
   </div>
+  <h2 class="sep"><?= $T['logrosT'] ?></h2><?= $logros($yo[1]) ?>
 <?php $dejables = array_filter($mias, fn($s) => !es_admin($s, $yo[1])); if ($dejables): ?>
   <details<?= $abierto('abandonar') ?>><summary><?= $T['abandonar'] ?></summary>
   <p><?= $T['pAbandonar'] ?></p>

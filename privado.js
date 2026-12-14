@@ -179,5 +179,5 @@ export function crearPrivado(env) {
     for (const [o, x] of Object.entries(c)) if (x.u > (antes[o]?.u || 0) && x.u > read(o)) env.notify(t('ntPv', name(o)), 'pv' + o);
     if (env.el()) render(true); else env.cambio();
   }
-  return { render, pulse, unread };
+  return { render, pulse, unread, abrir: o => { PV.con = o; } };
 }

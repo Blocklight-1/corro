@@ -231,13 +231,14 @@ case 'evento':
     if (!is_file("$dir/copias/dia-" . date('Y-m-d') . '.php')) copiar($dir, 'dia-' . date('Y-m-d'), $p);
     salir(200, $r);
 
-// temporada terminada: quien puede reiniciar guarda la clasificación final antes de empezar la siguiente
+// temporada terminada: quien puede reiniciar la cierra; la clasificación la hace el servidor con los patrimonios confirmados
 case 'temporada':
     exige($post && puede($sala, $uid, 'reiniciar'));
     $res = [];
-    foreach (array_slice((array)($json['res'] ?? []), 0, 50) as $x)
-        if (is_array($x) && is_string($x['n'] ?? null) && is_numeric($x['r'] ?? null)) $res[] = ['n' => mb_substr($x['n'], 0, 30), 'r' => round(+$x['r'], 4)];
-    editar("$dir/temporadas.php", function (array &$t) use ($res) { $t[] = ['t' => time(), 'res' => $res]; if (count($t) > 50) array_shift($t); });
+    foreach (resultados($sid)['acc'] ?? [] as $u => $x)
+        if (isset($x['ok'], $sala['personas'][$u])) $res[] = ['u' => (string)$u, 'n' => nombre_de($sala, (string)$u), 'r' => round($x['ok']['e'] / 10000 - 1, 4)];
+    usort($res, fn($a, $b) => $b['r'] <=> $a['r']);
+    editar("$dir/temporadas.php", function (array &$t) use ($res) { $t[] = ['t' => time(), 'res' => array_slice($res, 0, 50)]; if (count($t) > 50) array_shift($t); });
     salir(200, ['ok' => 1]);
 case 'temporadas':
     salir(200, array_reverse(leer("$dir/temporadas.php")));

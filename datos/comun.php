@@ -9,6 +9,8 @@
 // datos/privado/indice.php        conversaciones privadas de cada cuenta: último mensaje, estado de la solicitud y quién la abrió
 // datos/privado/<a>-<b>.php       mensajes privados entre dos cuentas, cifrados en el navegador
 // datos/perfiles.php              perfil de cada cuenta: color, frase, valor favorito, estilo, ciudad y quién ve cada apartado
+// datos/historial.php             resultado confirmado de cada cuenta en cada partida (de ahí salen logros y clasificación)
+// datos/logros.php                 nivel de cada logro de cuenta y cuándo se alcanzó
 // datos/invitaciones.php           códigos de un solo uso para registrarse (los crea el Dev)
 // datos/salas/indice.php           nombre de partida en minúsculas -> id
 // datos/salas/<id>/sala.php        nombre, temática, código de unión, personas (cuenta -> permisos y veto)
@@ -183,11 +185,11 @@ const COLORES = ['laton', 'sube', 'baja', 'cielo', 'lila', 'tiza'];
 const ESTILOS = ['largo', 'especula', 'dividendos', 'indice', 'cortos'];
 // privacidad del perfil: cada apartado lo ve todo el mundo, quien comparte partida o es amigo, solo los amigos o nadie
 const NIVELES = ['todos', 'comp', 'amigos', 'nadie'];
-const PRIV_DEFECTO = ['pres' => 'todos', 'res' => 'comp', 'cartera' => 'amigos'];
+const PRIV_DEFECTO = ['pres' => 'todos', 'trofeos' => 'todos', 'res' => 'comp', 'cartera' => 'amigos', 'act' => 'amigos'];
 // el perfil de una cuenta con todos sus campos; los de antes guardaban la cartera como sí o no (sí era «la ve la partida»)
 function perfil_de(string $uid): array
 {
-    $p = (leer(F_PERFILES)[$uid] ?? []) + ['color' => 'laton', 'frase' => '', 'fav' => '', 'estilo' => '', 'ciudad' => '', 'priv' => []];
+    $p = (leer(F_PERFILES)[$uid] ?? []) + ['color' => 'laton', 'frase' => '', 'fav' => '', 'estilo' => '', 'ciudad' => '', 'priv' => [], 'emblema' => '', 'vitrina' => []];
     if (isset($p['cartera']) && !isset($p['priv']['cartera'])) $p['priv']['cartera'] = $p['cartera'] ? 'comp' : 'nadie';
     unset($p['cartera']);
     $p['priv'] += PRIV_DEFECTO;
@@ -201,7 +203,11 @@ function guardar_perfil(string $uid, array $in): array
     $fav = strtoupper($t('fav', 8));
     $p = ['color' => in_array($in['color'] ?? '', COLORES, true) ? $in['color'] : $p['color'], 'frase' => $t('frase', 140),
           'fav' => preg_match('/^[A-Z0-9]{0,8}$/', $fav) ? $fav : $p['fav'], 'estilo' => in_array($in['estilo'] ?? '', ESTILOS, true) ? $in['estilo'] : '',
-          'ciudad' => $t('ciudad', 40), 'priv' => $p['priv']];
+          'ciudad' => $t('ciudad', 40), 'priv' => $p['priv'], 'emblema' => '', 'vitrina' => []];
+    // emblema y vitrina: solo de logros conseguidos
+    $mios = array_keys(array_filter(logros_de($uid), fn($x) => $x['n'] > 0));
+    if (in_array($in['emblema'] ?? '', $mios, true)) $p['emblema'] = $in['emblema'];
+    $p['vitrina'] = array_values(array_slice(array_intersect($mios, (array)($in['vitrina'] ?? [])), 0, 3));
     foreach (PRIV_DEFECTO as $k => $_) if (in_array($in['priv_' . $k] ?? '', NIVELES, true)) $p['priv'][$k] = $in['priv_' . $k];
     editar(F_PERFILES, function (array &$d) use ($uid, $p) { $d[$uid] = $p; });
     return $p;
@@ -220,24 +226,97 @@ function puede_ver(string $nivel, string $rel): bool
 // resultados de cada partida: un patrimonio vale cuando lo mandan dos cuentas distintas con la misma cifra para el mismo día de juego
 // (cada navegador calcula las carteras de todos, así que nadie puede inventarse el suyo)
 function resultados(string $sid): array { return leer(dir_sala($sid) . '/resultados.php'); }
+// cada cartera manda [patrimonio, rentabilidad del índice desde que empezó, día en que empezó] (las páginas antiguas, solo el patrimonio)
 function apuntar_resultados(string $sid, array $sala, string $quien, int $gen, float $t, array $carteras): void
 {
-    editar(dir_sala($sid) . '/resultados.php', function (array &$r) use ($sala, $quien, $gen, $t, $carteras) {
+    $nuevos = editar(dir_sala($sid) . '/resultados.php', function (array &$r) use ($sala, $quien, $gen, $t, $carteras) {
         if (($r['gen'] ?? 0) !== $gen) {
-            if (($r['gen'] ?? 0) > $gen) return;           // llega de una partida anterior
+            if (($r['gen'] ?? 0) > $gen) return [];        // llega de una partida anterior
             $r = ['gen' => $gen, 'acc' => []];             // partida nueva: se empieza de cero
         }
-        foreach ($carteras as $uid => $e) {
+        $nuevos = [];
+        foreach ($carteras as $uid => $v) {
+            [$e, $i, $t0] = is_array($v) ? array_values($v) + [0, null, null, null] : [$v, null, null];
             if (!isset($sala['personas'][$uid]) || !is_numeric($e) || !is_finite(+$e) || +$e < 0 || +$e > 1e12) continue;
+            if (!is_numeric($i) || !is_finite(+$i) || abs(+$i) > 1e3 || !is_numeric($t0) || +$t0 > $t) $i = $t0 = null;
+            $x = ['t' => $t, 'e' => round(+$e, 2), 'i' => $i === null ? null : round(+$i, 4), 't0' => $t0 === null ? null : +$t0];
             $a = &$r['acc'][$uid];
-            $a['p'] = ['t' => $t, 'e' => round(+$e, 2)];  // el último que ha llegado, pendiente de confirmar
-            $k = $t . '|' . number_format(+$e, 2, '.', '');
+            $a['p'] = $x;                                   // el último que ha llegado, pendiente de confirmar
+            $k = implode('|', [$t, number_format($x['e'], 2, '.', ''), $x['i'], $x['t0']]);
             $a['r'][$k][$quien] = 1;
-            if (count($a['r'][$k]) >= 2 && $t >= ($a['ok']['t'] ?? 0)) $a['ok'] = ['t' => $t, 'e' => round(+$e, 2)];
+            if (count($a['r'][$k]) >= 2 && $t >= ($a['ok']['t'] ?? 0)) { $a['ok'] = $x; $nuevos[$uid] = $x; }
             if (count($a['r']) > 40) $a['r'] = array_slice($a['r'], -40, null, true);
             unset($a);
         }
+        return $nuevos;
     });
+    // lo confirmado pasa al historial de cada cuenta: de ahí salen los logros y la clasificación global
+    if ($nuevos) editar(F_HISTORIAL, function (array &$h) use ($nuevos, $sid, $gen) {
+        foreach ($nuevos as $uid => $x) $h[$uid]["$sid:$gen"] = $x + ['s' => $sid, 'c' => time()];
+    });
+}
+// ---------- historial, logros y clasificación global: solo con datos confirmados o que guarda el servidor ----------
+const F_HISTORIAL = DIR_DATOS . '/historial.php';
+const F_LOGROS = DIR_DATOS . '/logros.php';
+const ANIO_MS = 31557600000;
+// logro => umbrales de bronce, plata y oro
+const LOGROS = ['campeon' => [1, 3, 5], 'rentable' => [.1, .5, 1], 'indice' => [1, 3, 5], 'veterano' => [1, 5, 10], 'viajero' => [1, 3, 10], 'sociable' => [1, 5, 10]];
+const PUNTOS = [0, 1, 3, 10];
+// temporadas: puesto de cada cuenta en cada temporada cerrada (las de antes de guardar la cuenta no cuentan)
+function temporadas_de(string $uid): array
+{
+    $l = [];
+    foreach (leer(DIR_SALAS . '/indice.php') as $sid)
+        foreach (leer(dir_sala((string)$sid) . '/temporadas.php') as $tm)
+            foreach ($tm['res'] as $n => $x) if (($x['u'] ?? '') === $uid) $l[] = ['puesto' => $n + 1, 't' => $tm['t']];
+    return $l;
+}
+// clasificación global: una fila por cuenta con datos (sin mirar la privacidad, eso lo hace quien la enseña); $desde filtra «este mes»
+function clasificacion(string $tab, int $desde): array
+{
+    $hist = leer(F_HISTORIAL); $f = [];
+    foreach (cuentas() as $uid => $c) {
+        if ($c['bloqueada']) continue;
+        $uid = (string)$uid; $h = array_filter($hist[$uid] ?? [], fn($x) => $x['c'] >= $desde);
+        if ($tab === 'logros') {
+            $L = array_filter(logros_de($uid), fn($x) => $x['n'] > 0 && $x['t'] >= $desde);
+            if ($L) $f[] = ['u' => $uid, 'v' => array_sum(array_map(fn($x) => PUNTOS[$x['n']], $L)), 'k' => -max(array_column($L, 't'))];
+        } elseif ($tab === 'dinero') {
+            if (!$h) continue;
+            $b = array_reduce($h, fn($a, $x) => $a && $a['e'] >= $x['e'] ? $a : $x);
+            $f[] = ['u' => $uid, 'v' => $b['e'] / 10000 - 1, 'k' => 0, 'extra' => sala($b['s'])['nombre'] ?? ''];
+        } elseif ($tab === 'temporadas') {
+            $p = array_count_values(array_column(array_filter(temporadas_de($uid), fn($x) => $x['t'] >= $desde), 'puesto'));
+            if ($p[1] ?? $p[2] ?? $p[3] ?? 0) $f[] = ['u' => $uid, 'v' => $p[1] ?? 0, 'k' => ($p[2] ?? 0) * 1000 + ($p[3] ?? 0)];
+        } else {
+            $h = array_filter($h, fn($x) => $x['i'] !== null);
+            $a = array_sum(array_map('anios', $h));
+            if ($a >= 3) $f[] = ['u' => $uid, 'v' => array_sum(array_map(fn($x) => $x['e'] / 10000 - 1 - $x['i'], $h)) / $a, 'k' => 0];
+        }
+    }
+    usort($f, fn($a, $b) => [$b['v'], $b['k']] <=> [$a['v'], $a['k']]);
+    return $f;
+}
+function anios(array $x): float { return $x['t0'] === null ? 0 : max(0, ($x['t'] - $x['t0']) / ANIO_MS); }
+/** @return array<string,array{v:float,n:int,t:int}>  valor, nivel (0 a 3) y cuándo se alcanzó */
+function logros_de(string $uid): array
+{
+    $h = array_values(leer(F_HISTORIAL)[$uid] ?? []);
+    $v = ['campeon' => count(array_filter(temporadas_de($uid), fn($x) => $x['puesto'] === 1)),
+          'rentable' => $h ? max(array_map(fn($x) => $x['e'] / 10000 - 1, $h)) : 0,
+          'indice' => count(array_filter($h, fn($x) => $x['i'] !== null && anios($x) >= 1 && $x['e'] / 10000 - 1 > $x['i'])),
+          'veterano' => array_sum(array_map('anios', $h)), 'viajero' => count($h), 'sociable' => count(amigos_de($uid)['a'])];
+    $nivel = fn(string $k) => count(array_filter(LOGROS[$k], fn($x) => $v[$k] >= $x));
+    $d = leer(F_LOGROS)[$uid] ?? [];
+    // cuándo se alcanzó cada nivel: se apunta la primera vez que se ve (solo se escribe si hay algo nuevo)
+    if (array_filter(array_keys(LOGROS), fn($k) => $nivel($k) > ($d[$k]['n'] ?? 0)))
+        $d = editar(F_LOGROS, function (array &$all) use ($uid, $nivel) {
+            foreach (LOGROS as $k => $_) if ($nivel($k) > ($all[$uid][$k]['n'] ?? 0)) $all[$uid][$k] = ['n' => $nivel($k), 't' => time()];
+            return $all[$uid];
+        });
+    $l = [];
+    foreach (LOGROS as $k => $_) $l[$k] = ['v' => $v[$k], 'n' => $nivel($k), 't' => $d[$k]['t'] ?? 0];
+    return $l;
 }
 /** @return array{a:string[],r:string[],e:string[]}  amigos, solicitudes recibidas y enviadas */
 function amigos_de(string $uid): array

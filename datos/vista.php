@@ -103,6 +103,19 @@ p.on,.on{color:var(--sube)}
 .volver{color:var(--gris)}.volver:hover{color:var(--tiza)}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:600px){.ficha>.mono{width:56px;height:56px;font-size:25px}.ficha h2{font-size:34px}.tres{grid-template-columns:1fr}.tablero .fila{grid-template-columns:1fr}.fila .cif{justify-content:flex-start}.fila .estado{text-align:left}}
+.mono svg{width:62%;height:62%}.enlaces{white-space:nowrap}
+.vitrina{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.trofeo{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border:1px solid var(--raya);border-radius:20px;color:var(--gris)}
+.trofeo svg,.logro svg{width:26px;height:26px;flex:none}.trofeo b{font:600 17px "Barlow Condensed",sans-serif;color:var(--tiza)}.trofeo small{font-size:12px}
+.n1 svg{color:#C08A5B}.n2 svg{color:#C9CED1}.n3 svg{color:var(--laton)}.trofeo.n3{border-color:var(--laton)}
+.logros{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 16px;margin:8px 0 22px}
+.logro{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--raya)}.logro.n0{opacity:.55}.logro.n0 svg{color:var(--gris)}
+.logro b{font:600 17px "Barlow Condensed",sans-serif}.logro small{color:var(--gris)}.logro .meta{font-size:13px;color:var(--gris)}
+.vitrinaSel{border:0;padding:0;margin:12px 0 0}.vitrinaSel legend{font-weight:500;padding:0;margin-bottom:4px}.chk{display:inline-flex;gap:6px;align-items:center;margin:0 16px 4px 0;font-weight:400}.chk input{width:auto}
+.fila.yo{border-left:3px solid var(--laton)}a.on{color:var(--laton)}
+.pestanas{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--raya);margin:8px 0 12px}
+.pestanas a{padding:8px 12px;color:var(--gris);text-decoration:none;border-bottom:2px solid transparent;font:600 18px "Barlow Condensed",sans-serif}
+.pestanas a[aria-current]{color:var(--tiza);border-bottom-color:var(--laton)}
 /* panel Dev */
 .dev h2{margin-top:26px}
 .dev .cifras{display:flex;flex-wrap:wrap;gap:6px 28px;margin:4px 0 8px;color:var(--gris)}

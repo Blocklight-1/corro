@@ -323,7 +323,10 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
 .mono.g{width:56px;height:56px;font-size:24px}
 .mono.laton{background:var(--laton)}.mono.sube{background:var(--sube)}.mono.baja{background:var(--baja)}.mono.cielo{background:#8DB7D6}.mono.lila{background:#B9A3D6}.mono.tiza{background:var(--tiza)}
 #sala .mono.tiza{background:#fff;border:1px solid #B9B5A6}
-.jg>.mono{margin-right:0}.pfCab{display:flex;gap:14px;align-items:center;margin:4px 0 10px}.pfCab h4{margin:0}
+.pfSvg{display:block;width:100%;height:150px;margin:8px 0 2px;background:#F3F0E6;border-radius:3px}
+.pfLey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:0 0 10px}.pfLey span[style]::before{content:"";display:inline-block;width:14px;height:3px;background:var(--c);vertical-align:middle;margin-right:5px}
+.pfAcc{margin:6px 0 12px}.pfAcc button[aria-pressed="true"]{background:var(--pizarra);color:var(--tiza)}
+.mono svg{width:62%;height:62%}.jg>.mono{margin-right:0}.pfCab{display:flex;gap:14px;align-items:center;margin:4px 0 10px}.pfCab h4{margin:0}
 #sala button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 /* Mi cuenta: a la derecha, los mensajes privados (privado.js) */
 /* crédito */
@@ -719,7 +722,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
   diversa:'Tener 5 valores distintos a la vez',corto:'Abrir una posición corta',palanca:'Usar apalancamiento de 3× o más',dividendos:'Cobrar 100 € en dividendos',
   anio:'Cerrar un año ganando al índice',crash:'Seguir en positivo con el índice un 20 % por debajo de su máximo'},
  n_logro:a=>`Logro conseguido: ${t('lgN')[a.k]}`,
- pfVolver:'Volver a jugadores',pfCompleto:'Ver su perfil completo',pfEditar:'Editar tu perfil',pfOculta:'Prefiere no enseñar su cartera.',pfSinCartera:'Aún no tiene cartera en esta partida.',pfVer:a=>`Ver el perfil de ${a}`,
+ pfVolver:'Volver a jugadores',pfMsg:'Mensaje privado',pfReto:'Retar a una apuesta',pfCmp:'Comparar conmigo',pfLeyIdx:'Índice',pfLeyTu:'Tú',pfCartera:'Cartera',pfGrafAria:a=>`Evolución de la cartera: ${a.a}; el índice, ${a.i}.`,pfPuesto:a=>`Puesto ${a.p} de ${a.n} en esta partida.`,pfMejor:'Mejor operación',pfPeor:'Peor operación',pfAct:'Actividad reciente',pfActVacia:'Todavía no ha operado.',pfResOculto:'Prefiere no enseñar sus resultados.',pfCompleto:'Ver su perfil completo',pfEditar:'Editar tu perfil',pfOculta:'Prefiere no enseñar su cartera.',pfSinCartera:'Aún no tiene cartera en esta partida.',pfVer:a=>`Ver el perfil de ${a}`,
  pfEstilos:{'':'Sin decir',largo:'Largo plazo',especula:'Especulador',dividendos:'Dividendos',indice:'Indexado',cortos:'Cortos y apalancamiento'},
  pfDatos:a=>`Patrimonio ${money(a.e)}, rentabilidad <span class="${cls(a.r)}">${pct(a.r)}</span>, frente al índice <span class="${cls(a.r-a.i)}">${pct(a.r-a.i)}</span>.`,
  pfPos:['Valor','Acciones','Precio medio','Resultado'],pfAmigos:a=>`${a} amigos en esta partida`,
@@ -935,7 +938,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
   diversa:'Hold 5 different stocks at once',corto:'Open a short position',palanca:'Use 3× leverage or more',dividendos:'Collect €100 in dividends',
   anio:'Close a year beating the index',crash:'Stay positive with the index 20% below its peak'},
  n_logro:a=>`Achievement unlocked: ${t('lgN')[a.k]}`,
- pfVolver:'Back to players',pfCompleto:'See full profile',pfEditar:'Edit your profile',pfOculta:'Prefers not to show their portfolio.',pfSinCartera:'No portfolio in this game yet.',pfVer:a=>`See ${a}’s profile`,
+ pfVolver:'Back to players',pfMsg:'Private message',pfReto:'Challenge to a bet',pfCmp:'Compare with me',pfLeyIdx:'Index',pfLeyTu:'You',pfCartera:'Portfolio',pfGrafAria:a=>`Portfolio over time: ${a.a}; the index, ${a.i}.`,pfPuesto:a=>`Rank ${a.p} of ${a.n} in this game.`,pfMejor:'Best trade',pfPeor:'Worst trade',pfAct:'Recent activity',pfActVacia:'No trades yet.',pfResOculto:'Prefers not to show their results.',pfCompleto:'See full profile',pfEditar:'Edit your profile',pfOculta:'Prefers not to show their portfolio.',pfSinCartera:'No portfolio in this game yet.',pfVer:a=>`See ${a}’s profile`,
  pfEstilos:{'':'Not said',largo:'Long term',especula:'Speculator',dividendos:'Dividends',indice:'Index investor',cortos:'Shorts and leverage'},
  pfDatos:a=>`Net worth ${money(a.e)}, return <span class="${cls(a.r)}">${pct(a.r)}</span>, against the index <span class="${cls(a.r-a.i)}">${pct(a.r-a.i)}</span>.`,
  pfPos:['Stock','Shares','Average price','Result'],pfAmigos:a=>`${a} friends in this game`,
@@ -1986,11 +1989,11 @@ function applyDue(){
     applyEv(e);
   }
 }
-// al cerrar cada día, el patrimonio de todas las carteras de jugadores: el servidor lo da por bueno cuando dos cuentas coinciden
+// al cerrar cada día, el patrimonio de todas las carteras de jugadores (con lo que ha hecho el índice desde que empezó cada una): el servidor lo da por bueno cuando dos cuentas coinciden
 let cfT=0;
 function cfParam(){
   const t=S.eqH?.at(-1)?.t;if(alDia||!t||t===cfT)return '';
-  const c={};for(const n of [S.accOn,...Object.keys(S.cuentas||{})])if(n!=='*'){const x=withAcc(n,()=>S.eqH.at(-1));if(x?.t===t)c[n]=x.e}
+  const c={};for(const n of [S.accOn,...Object.keys(S.cuentas||{})])if(n!=='*'){const x=withAcc(n,()=>{const a=S.eqH.at(-1),b=S.eqH[0];return a.t===t?[a.e,Math.round((a.i/b.i-1)*1e4)/1e4,b.t]:null});if(x)c[n]=x}
   cfT=t;return '&cf='+encodeURIComponent(JSON.stringify({g:GEN,t,c}));
 }
 // cada segundo: «sigo aquí», mi voto de velocidad, y trae el reloj, las órdenes nuevas y lo demás
@@ -2098,19 +2101,51 @@ async function ntClick(){
 // perfiles: color y monograma, frase, valor favorito, estilo y si enseña la cartera; se ven en Jugadores
 let PERF={},perfVer=null;
 const mono=(id,g)=>{const n=GENTE.find(x=>x.id===id)?.n||accName(id),p=PERF[id]||{};
-  return `<span class="mono ${esc(p.color||'laton')}${g?' g':''}" aria-hidden="true">${esc(n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`};
+  return `<span class="mono ${esc(p.color||'laton')}${g?' g':''}" aria-hidden="true">${p.emblema?`<svg viewBox="0 0 24 24"><use href="iconos/emblemas.svg#${esc(p.emblema)}"/></svg>`:esc(n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`};
 async function perfLoad(){try{PERF=await srvGet('perfiles')}catch(_){}}
+// ficha de una persona en esta partida: lo que enseña depende de lo que haya elegido en su perfil («Editar perfil» > quién ve cada apartado)
+const PRIVD={res:'comp',cartera:'amigos',act:'amigos'},perfVe=(id,k)=>{const n=PERF[id]?.priv?.[k]||PRIVD[k];return id===ME.id||n==='todos'||n==='comp'||n==='amigos'&&AMIGOS.a.includes(id)};
+let perfCmp=false,retoCon=null;
+// evolución de la cartera frente al índice (y la mía, al comparar); el eje es la fecha de juego
+function perfSvg(id){
+  const ser=n=>withAcc(n,()=>S.eqH.concat([{t:S.date,e:equity(),i:S.idx.c}]))||[],A=ser(id);if(A.length<2)return '';
+  const L=[[A.map(x=>[x.t,x.i/A[0].i-1]),'#2F6E9E',1.5,t('pfLeyIdx')],[A.map(x=>[x.t,x.e/A[0].e-1]),'#9A7420',2.5,esc(accName(id))]];
+  if(perfCmp&&id!==ME.id&&hasAcc(ME.id)){const M=ser(ME.id);L.push([M.map(x=>[x.t,x.e/M[0].e-1]),'#2E7D57',2.5,t('pfLeyTu')])}
+  const P=L.flatMap(l=>l[0]),t0=Math.min(...P.map(p=>p[0])),t1=Math.max(...P.map(p=>p[0])),lo=Math.min(0,...P.map(p=>p[1])),hi=Math.max(0,...P.map(p=>p[1]));
+  const x=v=>(v-t0)/((t1-t0)||1)*596+2,y=v=>150-(v-lo)/((hi-lo)||1)*140;
+  const line=([pts,c,w])=>{const st=Math.ceil(pts.length/300);return `<polyline fill="none" stroke="${c}" stroke-width="${w}" vector-effect="non-scaling-stroke" points="${pts.filter((_,i)=>i%st===0||i===pts.length-1).map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ')}"/>`};
+  return `<svg class="pfSvg" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="${esc(t('pfGrafAria',{a:pct(A.at(-1).e/A[0].e-1),i:pct(A.at(-1).i/A[0].i-1)}))}">`+
+    `<line x1="0" x2="600" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="#B9B5A6"/>${L.map(line).join('')}</svg>`+
+    `<p class="pfLey">${L.map(l=>`<span style="--c:${l[1]}">${l[3]}</span>`).join('')} <span class="mu">${dstr(t0)} – ${dstr(t1)}</span></p>`;
+}
 function perfHtml(id){
-  const g=GENTE.find(x=>x.id===id),p=PERF[id]||{},yo=id===ME.id,niv=p.priv?.cartera||'comp';
+  const g=GENTE.find(x=>x.id===id),p=PERF[id]||{},yo=id===ME.id,nom=accName(id);
   let h=(salaTab!=='jug'?'':`<p><button class="txt" id="pfBack">${t('pfVolver')}</button></p>`)+`<div class="pfCab">${mono(id,1)}<div><h4>${esc(g?.n||'?')}</h4>`+
     `<span class="mu2">${esc([t('pfEstilos')[p.estilo||''],p.fav,p.ciudad].filter(Boolean).join(', '))}</span></div></div>`+(p.frase?`<p>${esc(p.frase)}</p>`:'')+
     `<p><a href="./${yo?'':'?perfil='+encodeURIComponent(id)}">${t(yo?'pfEditar':'pfCompleto')}</a></p>`;
+  if(!yo){const ok=hasAcc(ME.id)&&hasAcc(id);
+    h+=`<div class="fila2 pfAcc">`+(AMIGOS.a.includes(id)?'':AMIGOS.e.includes(id)?`<span class="mu2">${t('amSent')}</span>`:`<button data-am="${esc(id)}" data-op="pedir">${t(AMIGOS.r.includes(id)?'amAcc':'amAdd')}</button>`)+
+      `<button data-pfmsg="${esc(id)}">${t('pfMsg')}</button>`+(ok&&AJ('apuestas')&&can('operar')?`<button data-pfreto="${esc(id)}">${t('pfReto')}</button>`:'')+
+      (ok&&perfVe(id,'res')?`<button data-pfcmp aria-pressed="${perfCmp}">${t('pfCmp')}</button>`:'')+`</div>`}
   if(!hasAcc(id))return h+`<p class="mu2">${t('pfSinCartera')}</p>`;
-  const x=withAcc(id,()=>{const e=equity();return {e,r:e/S.start-1,i:S.idx.c/(S.eqH[0]?.i||S.idx.c)-1,pos:Object.entries(S.pos).filter(([,q])=>q.q)}});
-  h+=`<p>${t('pfDatos',x)}</p>`+logrosHtml(id);
-  if(!yo&&(niv==='nadie'||niv==='amigos'&&!AMIGOS.a.includes(id)))return h+`<p class="mu2">${t('pfOculta')}</p>`;
-  return h+table(t('pfPos'),x.pos.map(([k,q])=>{const o=getObj(k),v=o?(lastOf(o)-q.avg)*q.q:0;return `<tr><td class="n">${esc(k)}</td><td>${q.q}</td><td>${fmt(q.avg)}</td><td class="n ${cls(v)}">${signed(v)}</td></tr>`}),'—');
+  if(perfVe(id,'res')){
+    const x=withAcc(id,()=>{const e=equity();return {e,r:e/S.start-1,i:S.idx.c/(S.eqH[0]?.i||S.idx.c)-1,pos:Object.entries(S.pos).filter(([,q])=>q.q)}});
+    const B=accBoard().filter(b=>b.n!=='*').sort((a,b)=>b.r-a.r),G=(S.trades||[]).filter(r=>r.u===nom&&r.g!=null);
+    const op=r=>r?`${esc(r.sym)} <span class="${cls(r.g)}">${signed(r.g)}</span> <span class="mu">${dstr(r.t)}</span>`:'—';
+    h+=`<p>${t('pfDatos',x)} ${B.length>1?t('pfPuesto',{p:B.findIndex(b=>b.n===id)+1,n:B.length}):''}</p>`+perfSvg(id)+
+      (G.length?`<p>${t('pfMejor')}: ${op(G.reduce((a,b)=>b.g>a.g?b:a))}. ${t('pfPeor')}: ${op(G.reduce((a,b)=>b.g<a.g?b:a))}.</p>`:'')+logrosHtml(id);
+  }else h+=`<p class="mu2">${t('pfResOculto')}</p>`;
+  if(perfVe(id,'act')){const A=(S.trades||[]).filter(r=>r.u===nom).slice(-8).reverse();
+    h+=`<h4>${t('pfAct')}</h4>`+(A.length?A.map(r=>`<p class="msg"><span class="mu">${dstr(r.t)} ${tstr(r.mi)}</span> ${trLabel(r)} ${r.q} ${esc(r.sym)}${r.g!=null?` <span class="${cls(r.g)}">${signed(r.g)}</span>`:''}</p>`).join(''):`<p class="mu2">${t('pfActVacia')}</p>`);
+  }
+  if(!perfVe(id,'cartera'))return h+`<p class="mu2">${t('pfOculta')}</p>`;
+  const pos=withAcc(id,()=>Object.entries(S.pos).filter(([,q])=>q.q));
+  return h+`<h4>${t('pfCartera')}</h4>`+table(t('pfPos'),pos.map(([k,q])=>{const o=getObj(k),v=o?(lastOf(o)-q.avg)*q.q:0;return `<tr><td class="n">${esc(k)}</td><td>${q.q}</td><td>${fmt(q.avg)}</td><td class="n ${cls(v)}">${signed(v)}</td></tr>`}),'—');
 }
+// acciones de la ficha: mensaje privado, retar a una apuesta y comparar
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pfmsg],[data-pfreto],[data-pfcmp]');if(!b)return;
+  if(b.dataset.pfmsg){PRIV?.abrir(b.dataset.pfmsg);salaVer('priv')}else if(b.dataset.pfreto){retoCon=b.dataset.pfreto;salaVer('apuestas')}else{perfCmp=!perfCmp;return renderSala(true)}
+  perfVer=null;renderSala()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;perfVer=b.dataset.pf;$('jug').open=false;if($('sala').hidden)openSala('jug');else{salaVer('jug');renderSala()}});
 
 // jugadores de la partida: quién está conectado y qué vota; tus amigos primero, y desde aquí se piden amistades
@@ -2306,6 +2341,7 @@ async function renderSala(keepMsg){
       B.querySelectorAll('button[data-x]').forEach(b=>b.onclick=()=>execProposal(L.find(x=>x.id===+b.dataset.x)));
     }else if(salaTab==='apuestas'){
       B.innerHTML=betHtml();
+      if(retoCon){const c=B.querySelector(`[data-apc="${CSS.escape(retoCon)}"]`);if(c){c.checked=true;c.focus()}retoCon=null}
       B.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{sendEv(b.dataset.si==='1'?'apuestaSi':'apuestaNo',{id:+b.dataset.ap},ME.id);salaSay('up','apOk')});
       if($('apGo'))$('apGo').onclick=()=>{const con=[...B.querySelectorAll('[data-apc]:checked')].map(x=>x.dataset.apc);if(!con.length)return salaSay('dn','apFalta');
         const v=Math.max(0,r2(+$('apV').value||0));if(withAcc(ME.id,()=>S.cash<v))return salaSay('dn','apSinDinero');
@@ -2366,8 +2402,7 @@ async function renderSala(keepMsg){
       if(tmp.length)B.innerHTML+=`<h4>${t('tmpHist')}</h4>`+tmp.map(x=>`<p class="msg"><span class="mu">${when(x.t)}</span> `+x.res.map((r,i)=>`${i+1}. <b>${esc(r.n)}</b> <span class="${cls(r.r)}">${pct(r.r)}</span>`).join(', ')+`</p>`).join('');
       B.innerHTML+=table(t('resH'),Object.keys(u).sort((a,b)=>u[b].g-u[a].g).map(k=>`<tr><td><b>${esc(k)}</b></td><td>${u[k].n}</td><td>${money(u[k].f)}</td><td class="n ${cls(u[k].g)}">${signed(u[k].g)}</td></tr>`),t('resEmpty'))+`<p class="mu2">${t('resNote')}</p>`;
       if($('tmpSig'))$('tmpSig').onclick=async()=>{if(!confirm(t('tmpConf')))return;
-        const res=accBoard().sort((a,b)=>b.r-a.r).map(x=>({n:accName(x.n),r:x.r}));
-        const r=await srvPost('temporada',{res});if(!r.ok)return errSay(r);await srvPost('nueva',{scn:SALA.tema,seed:newSeed()});location.reload()};
+        const r=await srvPost('temporada',{});                     // la clasificación final la hace el servidor con lo confirmadoif(!r.ok)return errSay(r);await srvPost('nueva',{scn:SALA.tema,seed:newSeed()});location.reload()};
     }else if(salaTab==='pers'){
       const [L,{union:U}]=await Promise.all([load('personas'),load('union')]);
       const fixed=p=>p.admin||p.id===ME.id||(!ME.admin&&p.permisos.includes('gestionar'));

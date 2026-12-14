@@ -195,6 +195,7 @@ cabeza(false, '1100px', 'Corro · Panel Dev'); ?>
           <?= campo_clave('c-' . $cid, 'clave', 'minlength="8" required autocomplete="new-password" aria-label="Nueva contraseña para ' . h($c['nombre']) . '" placeholder="Mín. 8"', false) ?>
           <button class="peq">Poner</button></form></td>
         <td><div class="acciones">
+          <a href="./?perfil=<?= h($cid) ?>">Ver perfil</a>
           <form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="crear"><input type="hidden" name="cuenta" value="<?= h($cid) ?>">
             <button class="peq sec"><?= $c['crear'] ? 'Quitar crear partidas' : 'Dejar crear partidas' ?></button></form>
           <form method="post" action="./?dev" class="linea"><?= $token ?><input type="hidden" name="accion" value="bloquear"><input type="hidden" name="cuenta" value="<?= h($cid) ?>">
@@ -205,6 +206,10 @@ cabeza(false, '1100px', 'Corro · Panel Dev'); ?>
     </tbody>
   </table>
   <?php else: ?><p>Todavía no hay cuentas: crea una invitación y regístrate con ella.</p><?php endif ?>
+  <?php $vistas = array_reverse(leer(DIR_DATOS . '/vistas_dev.php')); if ($vistas): ?>
+  <h3>Perfiles con apartados ocultos que ha visto el Dev</h3>
+  <p class="mu"><?php foreach (array_slice($vistas, 0, 30) as $v): ?><?= $fecha($v['t']) ?>: <?= h(isset($cuentas[$v['u']]) ? nick($cuentas[$v['u']]) : '?') ?>. <?php endforeach ?></p>
+  <?php endif ?>
 
 <?php else: ?>
 <?php foreach ($salas as $x): $s = $x['s']; $sid = $x['id']; if (!$casa($s['nombre'], ...array_column($s['personas'], 'nombre'))) continue; ?>
