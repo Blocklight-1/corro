@@ -2,8 +2,9 @@
 // Corro, hecho por Blocklight. Contacto: pepelacor847 (arroba) gmail.com
 // API de la partida compartida. Todas las peticiones llevan la cookie de sesión y la cabecera X-Corro: 1.
 //   GET  ?a=estado                 partida (semilla, reloj y órdenes), sala y quién soy
-//   GET  ?a=pulso&vel=N&desde=N&cf=JSON    "sigo aquí", mi voto de velocidad y el patrimonio de cada cartera; devuelve el reloj, las órdenes nuevas, quién está y lo demás
+//   GET  ?a=pulso&vel=N&desde=N&cf=JSON    "sigo aquí", mi voto de velocidad (vacío si aún no he votado) y el patrimonio de cada cartera; devuelve el reloj, las órdenes nuevas, quién está y lo demás
 //   POST ?a=evento                 una orden de una cartera (la mía o la común); el servidor fija en qué tick se aplica
+//   POST ?a=fijar                  el admin fija la velocidad de la partida (v) o la suelta (sin v)
 //   POST ?a=nueva                  empieza otra partida (semilla y escenario)
 //   GET  ?a=diario | ?a=mensajes | ?a=personas | ?a=copias
 //   POST ?a=mensaje | ?a=persona | ?a=permisos | ?a=vetar | ?a=clave | ?a=restaurar   (cuerpo JSON)
@@ -80,8 +81,11 @@ function partida_nueva(string $scn, string $seed, int $gen): array
     return ['gen' => $gen, 'scn' => $scn, 'seed' => $seed, 'creada' => time(), 'n' => 0, 'reloj' => [['t' => ms(), 'k' => 0, 'v' => 0]], 'log' => [], 'inmK' => 0];
 }
 // Si la sala se quedó vacía, el reloj se paró EN_LINEA s después del último pulso (nadie pudo calcular más allá).
-// Con gente, la velocidad es la mediana de los votos de los conectados que pueden jugar; si empatan, la más rápida o la más lenta según Ajustes.
-function ajustar_reloj(array &$p, array $antes, array $ahora, array $sala): void
+// Con gente, la velocidad es la que haya fijado el admin o, si no, la mediana de los votos de los conectados que pueden jugar;
+// si empatan, la más rápida o la más lenta según Ajustes. No cuenta quien aún no ha votado, ni un pulso suelto: los navegadores
+// dejan las pestañas ocultas en un pulso por minuto, y ese voto aceleraba la partida unos segundos cada vez.
+// $quien: la persona cuyo pulso provoca el cambio, para decir a los demás quién lo ha hecho.
+function ajustar_reloj(array &$p, array $antes, array $ahora, array $sala, string $quien = ''): void
 {
     $fin = end($p['reloj']);
     // el mercado inmobiliario abre en un tick fijo, el mismo para todos (unos segundos por delante, como las órdenes)
@@ -97,15 +101,20 @@ function ajustar_reloj(array &$p, array $antes, array $ahora, array $sala): void
     if (!isset($p['kFin']) && $aj['temporada'] === 'fecha' && ($tf = strtotime($aj['tempFecha'] . ' +1 day')) && $tf > ($p['creada'] ?? 0) && ms() >= $tf * 1000)
         $p['kFin'] = (int)floor(tick_en($p['reloj'], min(ms(), $tf * 1000)));
     if (isset($p['kFin'])) { if ($fin['v'] > 0) $p['reloj'][] = ['t' => ms(), 'k' => tick_en($p['reloj'], ms()), 'v' => 0]; return; }
-    $votos = [];
+    $votos = []; $gente = false;
     foreach ($ahora as $k => $x)
-        if (time() - $x['t'] <= EN_LINEA && puede($sala, (string)$k, 'jugar') && !($sala['personas'][$k]['vetado'] ?? true)) $votos[] = (int)($x['vel'] ?? 0);
+        if (time() - $x['t'] <= EN_LINEA && ($x['ini'] ?? 0) < $x['t'] && puede($sala, (string)$k, 'jugar') && !($sala['personas'][$k]['vetado'] ?? true)) {
+            $gente = true;
+            if (isset($x['vel'])) $votos[] = (int)$x['vel'];
+        }
     sort($votos);
-    $v = $votos ? $votos[intdiv(count($votos) - ($aj['velEmpate'] === 'lenta' ? 1 : 0), 2)] : 0;   // mediana; con número par, la de arriba o la de abajo
+    if (isset($p['fija'])) $v = $gente ? min($p['fija']['v'], $aj['velMax']) : 0;
+    else $v = $votos ? $votos[intdiv(count($votos) - ($aj['velEmpate'] === 'lenta' ? 1 : 0), 2)] : 0;   // mediana; con número par, la de arriba o la de abajo
     while (count($p['reloj']) > 1 && $p['reloj'][1]['t'] <= ms()) array_shift($p['reloj']);   // tramos ya pasados
     if ($v === $fin['v']) return;
     $t = ms() + RETRASO;
     $p['reloj'][] = ['t' => $t, 'k' => tick_en($p['reloj'], $t), 'v' => $v];
+    $p['vq'] = ['u' => $quien, 'v' => $v, 't' => $t];
 }
 
 // copias: CABECERA, metadatos y la partida comprimida con gzip al máximo
@@ -210,19 +219,22 @@ case 'foto':
 
 
 case 'pulso':
-    $vel = (int)($_GET['vel'] ?? 0);
-    if (!in_array($vel, VELOCIDADES, true) || !puede($sala, $uid, 'jugar')) $vel = 0;
-    $vel = min($vel, ajustes($sala)['velMax']);                 // la velocidad máxima la fija el admin
+    $vel = is_numeric($_GET['vel'] ?? '') ? (int)$_GET['vel'] : null;    // null: todavía no ha votado
+    if (!in_array($vel, VELOCIDADES, true) || !puede($sala, $uid, 'jugar')) $vel = null;
+    if ($vel !== null) $vel = min($vel, ajustes($sala)['velMax']);       // la velocidad máxima la pone el admin
     $delante = ($_GET['vis'] ?? '0') === '1';
     [$antes, $pres] = editar("$dir/presencia.php", function (array &$p) use ($uid, $vel, $delante) {
         $antes = $p;                                    // las entradas viejas se quedan: el panel Dev las usa como última conexión
-        $p[$uid] = ['t' => time(), 'vel' => $vel, 'vis' => $delante ? time() : ($p[$uid]['vis'] ?? 0)];
+        $sigue = time() - ($p[$uid]['t'] ?? 0) <= EN_LINEA;                 // ini: desde cuándo está conectado sin cortes
+        $p[$uid] = ['t' => time(), 'ini' => $sigue ? $p[$uid]['ini'] ?? 0 : time(), 'vel' => $vel, 'vis' => $delante ? time() : ($p[$uid]['vis'] ?? 0)];
         return [$antes, $p];
     });
     $desde = (int)($_GET['desde'] ?? 0);
-    $part = is_file("$dir/partida.php") ? editar("$dir/partida.php", function (array &$p) use ($antes, $pres, $sala, $desde) {
-        ajustar_reloj($p, $antes, $pres, $sala);
-        return ['gen' => $p['gen'], 'reloj' => $p['reloj'], 'kFin' => $p['kFin'] ?? null, 'inmK' => $p['inmK'], 'log' => array_values(array_filter($p['log'], fn($e) => $e['n'] > $desde))];
+    // el cambio es mío si he cambiado el voto o si con este pulso vuelve a contar; si no, es que alguien se ha ido
+    $mio = ($antes[$uid]['vel'] ?? null) !== $vel || ($antes[$uid]['ini'] ?? 0) === ($antes[$uid]['t'] ?? 0);
+    $part = is_file("$dir/partida.php") ? editar("$dir/partida.php", function (array &$p) use ($antes, $pres, $sala, $desde, $mio, $uid) {
+        ajustar_reloj($p, $antes, $pres, $sala, $mio ? $uid : '');
+        return ['gen' => $p['gen'], 'reloj' => $p['reloj'], 'fija' => $p['fija'] ?? null, 'vq' => $p['vq'] ?? null, 'kFin' => $p['kFin'] ?? null, 'inmK' => $p['inmK'], 'log' => array_values(array_filter($p['log'], fn($e) => $e['n'] > $desde))];
     }) : null;
     // diario: cada minuto como mucho, la fecha del juego y el patrimonio de mi cartera; con menos de 30 min entre pulsos es la misma sesión
     $e = $_GET['e'] ?? null; $d = $_GET['d'] ?? null;
@@ -260,11 +272,25 @@ case 'pulso':
     }
     $conectados = [];                                   // quién más está y qué velocidad vota
     foreach ($pres as $k => $x) if ($k !== $uid && time() - $x['t'] <= EN_LINEA && !($sala['personas'][$k]['vetado'] ?? true))
-        $conectados[] = ['id' => (string)$k, 'n' => nombre_de($sala, (string)$k), 'vel' => $x['vel'] ?? 0];
+        $conectados[] = ['id' => (string)$k, 'n' => nombre_de($sala, (string)$k), 'vel' => $x['vel'] ?? null];
     salir(200, ['partida' => $part, 'ahora' => ms(), 'conectados' => $conectados, 'msg' => $msgs ? end($msgs)['id'] : 0, 'yo' => yo_publico($sala, $uid),
                 'aj' => $aj, 'gente' => gente($sala), 'votos' => $pend, 'votosOk' => $aprobadas, 'men' => $men, 'notas' => $aj['notas'] ? leer("$dir/notas.php") : [],
                 'amigos' => amigos_de($uid), 'priv' => leer(DIR_PRIVADO . '/indice.php')[$uid] ?? [], 'reac' => leer("$dir/reacciones.php"),
                 'volver' => $hv['volver'] ?? 0, 'fotoT' => $fotos ? end($fotos)['t'] : 0, 'fotoK' => $fotos ? end($fotos)['d'] : null, 'ver' => version()]);
+
+// el admin fija la velocidad de la partida (los votos dejan de contar) o la suelta
+case 'fijar':
+    exige($post && es_admin($sala, $uid));
+    $v = $json['v'] ?? null;
+    if ($v !== null && !in_array($v, VELOCIDADES, true)) salir(400, ['error' => 'datos']);
+    if (!is_file("$dir/partida.php")) salir(409, ['error' => 'partida']);
+    $pres = leer("$dir/presencia.php");
+    editar("$dir/partida.php", function (array &$p) use ($v, $uid, $pres, $sala) {
+        if ($v === null) unset($p['fija']); else $p['fija'] = ['v' => $v, 'u' => $uid];
+        ajustar_reloj($p, $pres, $pres, $sala, $uid);
+    });
+    registrar($sid, $sala, $yo['nombre'], $v === null ? 'velSuelta' : 'velFija', $v === null ? '' : (string)$v);
+    salir(200, ['ok' => 1]);
 
 // una orden sobre una cartera: la propia o la común. Se aplica en el tick que fija el servidor, igual en todos los navegadores
 case 'evento':
@@ -525,6 +551,7 @@ case 'restaurar':
         if ($p) copiar($dir, 'antes-' . date('Ymd-His'), $p);
         $gen = ($p['gen'] ?? 0) + 1;
         $p = $c[1];
+        unset($p['fija'], $p['vq']);
         $p['gen'] = $gen;                               // otra generación: todos los navegadores recargan
         $p['reloj'] = [['t' => ms(), 'k' => tick_en($p['reloj'], (int)($c[0]['t'] ?? ms())), 'v' => 0]];   // en pausa, donde estaba al copiarla
     });
@@ -542,7 +569,7 @@ case 'ajustes':
     $n['tempAnios'] = max(1, min(10, (int)($json['tempAnios'] ?? 1)));
     $n['tempFecha'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($json['tempFecha'] ?? '')) ? $json['tempFecha'] : '';
     if ($n['temporada'] === 'fecha' && $n['tempFecha'] === '') $n['temporada'] = 'no';
-    $n['velEmpate'] = ($json['velEmpate'] ?? '') === 'lenta' ? 'lenta' : 'rapida';
+    $n['velEmpate'] = ($json['velEmpate'] ?? '') === 'rapida' ? 'rapida' : 'lenta';
     $n['velMax'] = in_array((int)($json['velMax'] ?? 0), array_slice(VELOCIDADES, 1), true) ? (int)$json['velMax'] : AJUSTES['velMax'];
     $n['votoModo'] = in_array($json['votoModo'] ?? '', ['uno', 'mayoria', 'conectados'], true) ? $json['votoModo'] : 'mayoria';
     $n['listaRetos'] = [];

@@ -54,11 +54,16 @@ header{display:grid;grid-template-columns:auto auto 1fr auto;align-items:end;gap
 .dato.grande{font-size:30px;color:var(--laton)}
 .dato select{font:600 18px var(--cond);padding:1px 6px}
 .mandos{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:8px 22px;background:var(--hondo);border-bottom:1px solid var(--raya)}
-.mandos>.fila{flex-wrap:nowrap}
+.mandos .fila{flex-wrap:nowrap}
 .seg{display:flex}
 .seg button{border-radius:0;margin-left:-1px;font:600 15px var(--cond);padding:4px 12px;background:transparent}
 .seg button:first-child{border-radius:3px 0 0 3px}.seg button:last-child{border-radius:0 3px 3px 0}
 .seg button.on{background:var(--laton);border-color:var(--laton);color:var(--pizarra);position:relative}
+.seg button:disabled:not(.on){opacity:.4}.seg button:disabled{cursor:default}
+/* lleno: la velocidad real de la partida; subrayado: tu voto, cuando no coincide */
+#spd button.voto{color:var(--laton);box-shadow:inset 0 -3px 0 var(--laton)}
+#velLin{display:flex;gap:10px;height:20px;margin-top:4px;font-size:13px;line-height:20px;color:var(--gris);white-space:nowrap}#velLin[hidden]{display:none}#velLin button{padding:0;border:0;background:none;font-size:13px;color:var(--laton);text-decoration:underline;text-underline-offset:2px}
+#velInfo b{color:var(--tiza);font-weight:500}
 #bNew,.sutil{background:transparent;color:var(--gris)}
 
 /* ---------- cuerpo ---------- */
@@ -164,7 +169,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
   #lado section:last-child{flex:none}#news{max-height:420px;overflow:auto}
   #chartBox{min-height:420px}
 }
-@media (max-width:600px){.mandos>.fila{flex-wrap:wrap}header{grid-template-columns:1fr 1fr;padding:14px 16px}.marca{grid-column:1/-1}.cuenta{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}body{overflow-x:hidden}.titulo>div:first-child{flex-basis:100%}#wl td:nth-child(4),#pizarra th:nth-child(4){display:none}.dato.grande{font-size:26px}
+@media (max-width:600px){.mandos .fila{flex-wrap:wrap}header{grid-template-columns:1fr 1fr;padding:14px 16px}.marca{grid-column:1/-1}.cuenta{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}body{overflow-x:hidden}.titulo>div:first-child{flex-basis:100%}#wl td:nth-child(4),#pizarra th:nth-child(4){display:none}.dato.grande{font-size:26px}
   .mandos{flex-wrap:wrap;padding:8px 16px}.seg{flex-wrap:wrap}.zona,#chartBox,#lado section{padding-left:16px;padding-right:16px}#wl td:first-child{padding-left:16px}#pizarra h2{padding:0 16px}
   #cPx{font-size:36px}#chartBox{min-height:360px}#pf th:nth-child(3),#pf td:nth-child(3){display:none}
   /* móvil: la pizarra no empuja el gráfico y la orden fuera de la vista, y todo se toca con el pulgar */
@@ -375,8 +380,9 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
   </div>
 </header>
 <div class="mandos">
-  <div class="fila" style="margin:0"><span class="mu" id="hStat"></span><div class="seg" id="spd" role="group" data-ta="speedAria"></div>
+  <div><div class="fila" style="margin:0"><span class="mu" id="hStat"></span><div class="seg" id="spd" role="group" data-ta="speedAria"></div>
     <label class="chk"><input type="checkbox" id="autoP"><span data-t="autoPause"></span></label></div>
+  <div id="velLin" hidden><span id="velInfo"></span><button id="velFija" class="txt" hidden></button></div></div>
   <div class="fila" style="margin:0">
     <span id="srvBar" hidden></span>
     <details class="desp" id="jug" hidden><summary id="jugSum"></summary><div class="menu" id="jugList"></div></details>
@@ -702,7 +708,11 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  alT:'Avisar si',alOpAria:'Condición del aviso',alUp:'sube a',alDn:'baja a',alPxAria:'Precio del aviso',alAdd:'Avisar',alOk:'Aviso guardado',alYa:'El precio ya está ahí: elige otro nivel',
  alItem:a=>`Aviso si ${a.op==='up'?'sube a':'baja a'} ${fmt(a.px)}${a.u?` · ${esc(a.u)}`:''}`,
  n_alert:a=>`Aviso${a.u?` de ${esc(a.u)}`:''}: ${a.sym} ${a.op==='up'?'ha subido a':'ha bajado a'} ${fmt(a.px)}`,
- accComun:'Cartera común',cartTuya:'la tuya',cartLbl:a=>`Cartera: ${a} ⇄`,cartAria:'Cambiar entre tu cartera y la común',velPausa:'pausa',
+ accComun:'Cartera común',cartTuya:'la tuya',cartLbl:a=>`Cartera: ${a} ⇄`,cartAria:'Cambiar entre tu cartera y la común',velPausa:'pausa',velFijar:'Fijar velocidad',velSoltar:'Soltar velocidad',velFijarT:'Mientras esté fijada, los votos de los demás no cuentan',
+ velTuya:'tu voto',velFijaPor:a=>`Fijada por <b>${a}</b>`,velFijaTu:'La has fijado tú',velPor:a=>`La ha puesto <b>${a}</b>`,velPorTu:'La has puesto tú',velSale:'Ha cambiado al irse alguien',
+ velVoto:a=>`Tu voto es ${a}`,velNoVoto:'Aún no has votado',velFijaNo:'El admin ha fijado la velocidad: los votos no cuentan hasta que la suelte.',
+ actIn:a=>`${a} entra en la partida`,actOut:a=>`${a} sale de la partida`,actVel:a=>`${a.n} vota ${a.v}`,actReal:a=>`${a.n} pone la partida ${a.p?'en pausa':'a '+a.v}`,actSale:a=>`La partida pasa a ${a.v} porque se ha ido alguien`,
+ actFija:a=>`${a.n} fija la velocidad: ${a.v}`,actSuelta:'El admin suelta la velocidad: vuelven a contar los votos',
  evSent:a=>`Orden enviada: se aplica para todos dentro de unos ${a} s`,m_ok:'Hecho',srvCatch:a=>`Poniéndose al día con la partida… ${a}`,
  srvNoGame:'Esta partida aún no ha empezado. Espera a que entre alguien que pueda jugar.',m_gone:'Ese valor ya no cotiza',tabTurno:'Turno libre',menAria:a=>`Te han mencionado ${a} veces`,voAria:a=>`${a} votaciones pendientes`,
  msgPhMen:'Escribe un mensaje (con @nombre le avisas)',
@@ -724,7 +734,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  n_retoOk:a=>`Reto cumplido: ${retoTxt(a)}`,n_retoKo:a=>`Reto fallado: ${retoTxt(a)}`,reOk:a=>`Cumplido el ${a}`,reKo:a=>`Fallado el ${a}`,reAguanta:'Aguantando',reCurso:'En curso',
  reT:'Reto',reEstado:'Estado',reEmpty:'No hay retos.',reNote:'Los retos los pone el admin de la partida.',reNoteAdm:'Los retos se ponen y se quitan en «Ajustes».',
  regH:['Cuándo','Quién','Qué'],regEmpty:'Todavía no hay nada apuntado.',regNote:'Se guardan las últimas 300 acciones. Lo que hace el Dev se apunta siempre.',
- regA:{alta:'Da de alta a',permisos:'Cambia los permisos de',veto:'Veta a',readmision:'Readmite a',restablecer:'Pone contraseña nueva a',restaurar:'Recupera la copia',
+ regA:{alta:'Da de alta a',permisos:'Cambia los permisos de',veto:'Veta a',readmision:'Readmite a',restablecer:'Pone contraseña nueva a',restaurar:'Recupera la copia',velFija:'Fija la velocidad en ticks por segundo:',velSuelta:'Suelta la velocidad',
   reinicio:'Empieza otra partida',union:'Pone código de unión con permisos:',unionNo:'Quita el código de unión',unido:'Se une con el código',ajustes:'Cambia los ajustes:',admin:'Hace admin a',descarga:'Descarga la partida',abandona:'Abandona la partida'},
  ajN:{resumen:'Resumen al entrar',votos:'Votación de operaciones grandes',avisos:'Avisos de precio',notas:'Notas en los valores',carteras:'Carteras individuales',
   retos:'Retos',registro:'Registro de acciones',pestana:'Aviso en la pestaña',menciones:'Menciones con @',chatLento:'Modo lento del chat',chat:'Chat siempre visible',actividad:'Actividad en directo',sistema:'Avisos del sistema',apuestas:'Apuestas',chatSeg:'segundos del modo lento',velEmpate:'empate en la velocidad',votoModo:'cómo se aprueban las propuestas',temporada:'temporadas',tempAnios:'años de la temporada',tempFecha:'fecha de fin',votoMin:'importe mínimo',votoLev:'apalancamiento',listaRetos:'lista de retos'},
@@ -745,7 +755,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  chatT:'Chat',actSuya:'su cartera',actComun:'la cartera común',actCompra:'compra',actVende:'vende',actOrd:a=>`${a.n} ${a.w} ${a.q} ${a.sym} en ${a.acc}`,
  actCancel:a=>`${a.n} cancela una orden en ${a.acc}`,actLev:a=>`${a.n} pone el apalancamiento a ${a.l}× en ${a.acc}`,
  masBtn:'Más',misBtn:'Mi perfil',jugBtn:a=>`Jugadores ${a.c}/${a.n}`,jugAria:a=>`${a.c} de ${a.n} jugadores conectados`,jugTu:'tú',
- jugCon:a=>`Conectado, vota ${a}`,jugDes:'Sin conexión',amAdd:'Añadir amigo',amSent:'Solicitud enviada',amAcc:'Aceptar amistad',amTag:'amigo',
+ jugCon:a=>`Conectado, vota ${a}`,jugSinV:'Conectado, aún no ha votado velocidad',jugDes:'Sin conexión',amAdd:'Añadir amigo',amSent:'Solicitud enviada',amAcc:'Aceptar amistad',amTag:'amigo',
  amNote:'Tus amigos salen primero. En «Mis partidas» ves si están conectados y puedes añadirlos a las partidas que gestionas.',
  hecho:'Hecho por Blocklight',verMail:'Ver email',
  voT:'Votaciones',velEmp:'Velocidad con empate:',velEmpN:{rapida:'avanza la más rápida',lenta:'manda la más lenta'},voModoL:'Propuestas de operaciones grandes:',
@@ -936,7 +946,11 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  alT:'Alert if it',alOpAria:'Alert condition',alUp:'rises to',alDn:'falls to',alPxAria:'Alert price',alAdd:'Alert me',alOk:'Alert saved',alYa:'The price is already there: pick another level',
  alItem:a=>`Alert if it ${a.op==='up'?'rises to':'falls to'} ${fmt(a.px)}${a.u?` · ${esc(a.u)}`:''}`,
  n_alert:a=>`Alert${a.u?` from ${esc(a.u)}`:''}: ${a.sym} has ${a.op==='up'?'risen to':'fallen to'} ${fmt(a.px)}`,
- accComun:'Shared portfolio',cartTuya:'yours',cartLbl:a=>`Portfolio: ${a} ⇄`,cartAria:'Switch between your portfolio and the shared one',velPausa:'pause',
+ accComun:'Shared portfolio',cartTuya:'yours',cartLbl:a=>`Portfolio: ${a} ⇄`,cartAria:'Switch between your portfolio and the shared one',velPausa:'pause',velFijar:'Lock speed',velSoltar:'Unlock speed',velFijarT:'While it is locked, the other players’ votes don’t count',
+ velTuya:'your vote',velFijaPor:a=>`Locked by <b>${a}</b>`,velFijaTu:'You locked it',velPor:a=>`Set by <b>${a}</b>`,velPorTu:'You set it',velSale:'It changed when someone left',
+ velVoto:a=>`Your vote is ${a}`,velNoVoto:'You haven’t voted yet',velFijaNo:'The admin has locked the speed: votes don’t count until they unlock it.',
+ actIn:a=>`${a} joins the game`,actOut:a=>`${a} leaves the game`,actVel:a=>`${a.n} votes ${a.v}`,actReal:a=>`${a.n} ${a.p?'pauses the game':'sets the game to '+a.v}`,actSale:a=>`The game goes to ${a.v} because someone left`,
+ actFija:a=>`${a.n} locks the speed: ${a.v}`,actSuelta:'The admin unlocks the speed: votes count again',
  evSent:a=>`Order sent: it applies for everyone in about ${a} s`,m_ok:'Done',srvCatch:a=>`Catching up with the game… ${a}`,
  srvNoGame:'This game hasn’t started yet. Wait for someone who can play to join.',m_gone:'That stock is no longer listed',tabTurno:'Turn free',menAria:a=>`You were mentioned ${a} times`,voAria:a=>`${a} pending votes`,
  msgPhMen:'Write a message (@name notifies someone)',
@@ -958,7 +972,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  n_retoOk:a=>`Challenge met: ${retoTxt(a)}`,n_retoKo:a=>`Challenge failed: ${retoTxt(a)}`,reOk:a=>`Met on ${a}`,reKo:a=>`Failed on ${a}`,reAguanta:'Holding',reCurso:'In progress',
  reT:'Challenge',reEstado:'Status',reEmpty:'No challenges.',reNote:'Challenges are set by the game admin.',reNoteAdm:'Challenges are added and removed in “Settings”.',
  regH:['When','Who','What'],regEmpty:'Nothing recorded yet.',regNote:'The last 300 actions are kept. Dev actions are always recorded.',
- regA:{alta:'Adds',permisos:'Changes the permissions of',veto:'Bans',readmision:'Readmits',restablecer:'Sets a new password for',restaurar:'Restores backup',
+ regA:{alta:'Adds',permisos:'Changes the permissions of',veto:'Bans',readmision:'Readmits',restablecer:'Sets a new password for',restaurar:'Restores backup',velFija:'Locks the speed, in ticks per second:',velSuelta:'Unlocks the speed',
   reinicio:'Starts another game',union:'Sets a join code with permissions:',unionNo:'Removes the join code',unido:'Joins with the code',ajustes:'Changes settings:',admin:'Makes admin',descarga:'Downloads the game',abandona:'Leaves the game'},
  ajN:{resumen:'Summary on entry',votos:'Votes on large trades',avisos:'Price alerts',notas:'Notes on stocks',carteras:'Individual portfolios',
   retos:'Challenges',registro:'Action log',pestana:'Browser tab notice',menciones:'@mentions',chatLento:'Chat slow mode',chat:'Always-visible chat',actividad:'Live activity',sistema:'System notifications',apuestas:'Bets',chatSeg:'slow mode seconds',velEmpate:'speed tie',votoModo:'how proposals pass',temporada:'seasons',tempAnios:'season years',tempFecha:'end date',votoMin:'minimum amount',votoLev:'leverage',listaRetos:'challenge list'},
@@ -979,7 +993,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  chatT:'Chat',actSuya:'their portfolio',actComun:'the shared portfolio',actCompra:'buys',actVende:'sells',actOrd:a=>`${a.n} ${a.w} ${a.q} ${a.sym} in ${a.acc}`,
  actCancel:a=>`${a.n} cancels an order in ${a.acc}`,actLev:a=>`${a.n} sets leverage to ${a.l}× in ${a.acc}`,
  masBtn:'More',misBtn:'My profile',jugBtn:a=>`Players ${a.c}/${a.n}`,jugAria:a=>`${a.c} of ${a.n} players online`,jugTu:'you',
- jugCon:a=>`Online, votes ${a}`,jugDes:'Offline',amAdd:'Add friend',amSent:'Request sent',amAcc:'Accept friend',amTag:'friend',
+ jugCon:a=>`Online, votes ${a}`,jugSinV:'Online, no speed vote yet',jugDes:'Offline',amAdd:'Add friend',amSent:'Request sent',amAcc:'Accept friend',amTag:'friend',
  amNote:'Your friends come first. In “My games” you can see whether they are online and add them to games you manage.',
  hecho:'Made by Blocklight',verMail:'Show email',
  voT:'Voting',velEmp:'Speed on a tie:',velEmpN:{rapida:'the faster one goes',lenta:'the slower one wins'},voModoL:'Large-trade proposals:',
@@ -1698,6 +1712,7 @@ function applyLang(){
 const langClick=e=>{const b=e.target.closest('button[data-l]');if(!b)return;LANG=b.dataset.l;try{localStorage.setItem('corro.lang',LANG)}catch(_){}applyLang();
   if(b.closest('.tourLang'))document.querySelector(`.tourLang button[data-l="${LANG}"]`).focus({preventScroll:true});};
 $('langs').onclick=langClick; document.querySelector('.tourLang').onclick=langClick;
+$('velFija').onclick=()=>fijar(FIJA?null:seg(Date.now()+OFF).v);
 $('spd').onclick=e=>{const b=e.target.closest('button');if(b)setSpeed(SPEEDS[b.dataset.i])};
 $('views').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;render(true)}};
 const pickRow=sym=>{sel=sym;noteEdit=null;noteHtml='';if(view==='acc')view='d6';$('oPx').value='';render(true);
@@ -1736,7 +1751,7 @@ $('ngGo').onclick=()=>{const scn=document.querySelector('#ngScn input:checked')?
   try{localStorage.removeItem(KEY)}catch(_){}startGame(scn,seed)};
 $('ng').addEventListener('keydown',e=>{if(e.key==='Escape')$('ngCancel').click();});
 const cvs=$('chart');cvs.onmousemove=e=>{hover={x:e.offsetX};drawChart()};cvs.onmouseleave=()=>{hover=null;$('cHover').textContent='';drawChart()};
-addEventListener('keydown',e=>{if(!S||tourI>=0||!$('ng').hidden||!$('hist').hidden)return;if(e.code==='Space'&&!['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();setSpeed((SRV?miVel:S.speed)?0:1)}});
+addEventListener('keydown',e=>{if(!S||tourI>=0||!$('ng').hidden||!$('hist').hidden)return;if(e.code==='Space'&&!['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();setSpeed((SRV&&!FIJA?miVel:S.speed)?0:1)}});
 addEventListener('resize',()=>{drawChart();if(tourI>=0)tourPlace()});
 
 function spark(o){
@@ -1789,7 +1804,7 @@ function render(force){
   $('hSeed').textContent=t('seedLbl',{scn:t('scn')[S.scn]?.[0]||'',seed:S.seed});
   const gx=grossExp(), ml=gx?eq/(gx/S.lev):0;
   $('hMar').innerHTML=gx?`<span class="${ml<1?'dn':ml<1.5?'wa':'up'}">${pctA(ml)}</span>`:'<span class="mu">—</span>';
-  document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',SPEEDS[b.dataset.i]===(SRV?miVel:S.speed)));
+  renderVel();
   document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   const bk=breaking&&now<breaking.until; $('breaking').hidden=!bk;
   if(bk)$('breaking').innerHTML=`<b>${t('breaking')}</b><span>${newsText(breaking.n)}</span>`;
@@ -1957,9 +1972,10 @@ addEventListener('beforeunload',()=>{if(S)save()});
 // Todos juegan a la vez. El mercado sale entero de la semilla y no depende de lo que haga nadie, así que cada navegador
 // lo calcula igual siguiendo el reloj común del servidor. Las órdenes (de tu cartera o de la común) van al servidor,
 // que les pone el tick en que se aplican, unos segundos por delante: así llegan a todos antes de pasar por ese tick
-// y todos calculan lo mismo. La velocidad la vota cada uno con los botones; manda la mediana (con dos, la menor).
+// y todos calculan lo mismo. La velocidad la vota cada uno con los botones; manda la mediana
+// (en un empate, la más lenta o la más rápida según Ajustes) o la que fije el admin.
 const SRV=!!window.CORRO_SRV, API={headers:{'X-Corro':'1'},cache:'no-store'}, PERMS=['jugar','operar','reiniciar','gestionar'];
-let srvWarned=false,LOGQ=[],lastN=0,histN=0,KFIN=null,finVisto=false,GEN=0,RELOJ=null,OFF=0,SAFE=0,miVel=0,alDia=false,altaPedida=false;
+let srvWarned=false,LOGQ=[],lastN=0,histN=0,KFIN=null,finVisto=false,GEN=0,RELOJ=null,OFF=0,SAFE=0,miVel=null,FIJA=null,VQ=null,alDia=false,altaPedida=false;
 const RETRASO=2000, NICK={};
 let ME=null,SALA=null,online=[],lastMsg=0,salaTab='msg';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -2107,8 +2123,33 @@ function mayAct(p){
 }
 function setSpeed(v){
   if(v&&!mayAct('jugar'))return;
-  if(SRV){miVel=v;render(true);srvPulse();return}                // tu voto: el reloj cambia para todos cuando lo decide el servidor
+  if(SRV){
+    if(FIJA)return ME.admin?fijar(v):say('wa','velFijaNo');
+    miVel=v;render(true);srvPulse();return}                      // tu voto: el reloj cambia para todos cuando lo decide el servidor
   S.speed=v;render(true);
+}
+// el admin fija la velocidad para todos (o la suelta, con null, y deja como voto suyo la que había)
+async function fijar(v){
+  if(v===null){miVel=FIJA.v;await srvPulse()}
+  try{const r=await srvPost('fijar',{v});if(!r.ok)say('dn','errGen')}catch(_){say('dn','errGen')}
+  srvPulse();
+}
+// botones de velocidad: lleno, la velocidad real de la partida; subrayado, tu voto si es otro. Al lado, quién la ha puesto
+function renderVel(){
+  const srv=SRV&&ME&&RELOJ,real=srv&&!seasonOver()?seg(Date.now()+OFF).v:S.speed,vm=srv?SALA.ajustes.velMax||19500:Infinity;
+  for(const b of $('spd').children){const v=SPEEDS[b.dataset.i],voto=srv&&!FIJA&&v===miVel&&v!==real;
+    b.classList.toggle('on',v===real);b.classList.toggle('voto',voto);b.setAttribute('aria-pressed',v===real);
+    b.title=voto?t('velTuya'):'';b.disabled=v>vm||!!FIJA&&!ME.admin}
+  $('velLin').hidden=!srv;if(!srv)return;
+  const f=$('velFija'),quien=(u,k)=>u===ME.id?t(k+'Tu'):t(k+'Por',esc(accName(u)));f.hidden=!ME.admin;f.textContent=t(FIJA?'velSoltar':'velFijar');f.title=t('velFijarT');
+  const L=FIJA?[quien(FIJA.u,'velFija')]:[VQ?.v===real&&(VQ.u?(VQ.u===ME.id?t('velPorTu'):t('velPor',esc(accName(VQ.u)))):t('velSale')),miVel===null?t('velNoVoto'):miVel!==real&&t('velVoto',esc(velLbl(miVel)))];
+  const h=L.filter(Boolean).join('. ');if($('velInfo').innerHTML!==h)$('velInfo').innerHTML=h;
+}
+// avisa de que otra persona ha cambiado la velocidad de la partida
+function velCambio(f0,q0){
+  const f=JSON.stringify(FIJA)!==JSON.stringify(f0),u=f?(FIJA||f0).u:VQ?.u;if(!f&&VQ?.t===q0?.t||u===ME.id)return false;
+  const v=f?FIJA?.v:VQ.v,a={n:accName(u),v:velLbl(v),p:!v},k=f?(FIJA?'actFija':'actSuelta'):u?'actReal':'actSale';
+  actSay(t(k,{...a,n:esc(a.n)}));if(!miVel)notify(t(k,a),'vel');return true;
 }
 async function srvGet(q){const r=await fetch('api.php?a='+q,API);if(r.status===401){location.reload();throw 0}if(!r.ok)throw 0;return r.json()}
 async function srvPost(a,o){
@@ -2122,7 +2163,7 @@ const seg=ms=>{let r=RELOJ[0];for(const x of RELOJ)if(x.t<=ms)r=x;return r};
 const tickAt=ms=>{const r=seg(ms);return r.k+Math.max(0,ms-r.t)/1000*r.v};
 function takePartida(p){
   if(p.gen!==GEN)return location.reload();                       // otra partida o una copia recuperada: se empieza de nuevo
-  RELOJ=p.reloj;KFIN=p.kFin??null;INMK=p.inmK??INMK;
+  FIJA=p.fija||null;VQ=p.vq||null;RELOJ=p.reloj;KFIN=p.kFin??null;INMK=p.inmK??INMK;
   for(const e of p.log)if(e.n>lastN){LOGQ.push(e);lastN=e.n}
 }
 async function sendEv(a,d,c){
@@ -2189,11 +2230,11 @@ function cfParam(){
 async function srvPulse(){
   if(!SRV||!ME||!S||!RELOJ)return;
   const mio=!alDia&&hasAcc(ME.id)?withAcc(ME.id,()=>`&e=${r2(equity())}&d=${S.date}`):'';
-  try{const t0=Date.now(),o=await srvGet(`pulso&vel=${miVel}&vis=${document.hidden?0:1}&m=${seenMsg()}&desde=${lastN}`+mio+cfParam()+huParam());
+  try{const t0=Date.now(),o=await srvGet(`pulso&vel=${miVel??''}&vis=${document.hidden?0:1}&m=${seenMsg()}&desde=${lastN}`+mio+cfParam()+huParam());
     OFF=o.ahora-(t0+Date.now())/2;SAFE=o.ahora;srvWarned=false;
     if(o.ver&&VER&&o.ver!==VER||o.volver>CARGA)return location.reload();   // versión nueva del juego, o dos navegadores calcularon distinto: se vuelve a la última foto buena
     fotoT=Math.max(fotoT,o.fotoT||0);if(o.fotoK!=null)fotoK=o.fotoK;
-    if(o.partida)takePartida(o.partida);
+    const f0=FIJA,q0=VQ;if(o.partida)takePartida(o.partida);
     const okAntes=VOTOS_OK,menAntes=MENC;
     const notas=JSON.stringify(o.notas||{}),repinta=notas!==JSON.stringify(NOTAS)||(o.aj&&JSON.stringify(o.aj)!==JSON.stringify(SALA.ajustes));
     ME=o.yo;online=o.conectados;lastMsg=o.msg;GENTE=o.gente||[];NOTAS=JSON.parse(notas);VOTOS=o.votos||0;VOTOS_OK=o.votosOk||0;MENC=o.men||0;
@@ -2202,11 +2243,11 @@ async function srvPulse(){
     if(VOTOS_OK>okAntes){say('up','voAprobada');notify(t('voAprobada'),'voto')}
     if(MENC>menAntes&&AJ('menciones'))notify(t('ntMen',SALA.nombre),'men');
     if(o.reac&&JSON.stringify(o.reac)!==JSON.stringify(REAC)){REAC=o.reac;render(true)}
-    presence(o.conectados);const amAntes=AMIGOS.r.length;AMIGOS=o.amigos||AMIGOS;if(AMIGOS.r.length>amAntes)notify(t('ntAmigo'),'amigo');PRIV?.pulse(o.priv||{});
+    const velYa=velCambio(f0,q0);presence(o.conectados,velYa);const amAntes=AMIGOS.r.length;AMIGOS=o.amigos||AMIGOS;if(AMIGOS.r.length>amAntes)notify(t('ntAmigo'),'amigo');PRIV?.pulse(o.priv||{});
     // tu cartera se crea la primera vez que entras con permiso para jugar u operar
     if(!altaPedida&&!hasAcc(ME.id)&&!LOGQ.some(e=>e.a==='alta'&&e.u===ME.id)&&(can('jugar')||can('operar'))){altaPedida=true;sendEv('alta',{},ME.id)}
   }catch(_){if(!srvWarned){srvWarned=true;say('wa','srvOff')}}
-  renderSrvBar();renderChat();renderJug();
+  renderSrvBar();renderVel();renderChat();renderJug();
 }
 const seenKey=()=>'corro.msg.'+ME.id, seenMsg=()=>{try{return +localStorage.getItem(seenKey())||0}catch(_){return 0}};
 function renderSrvBar(){
@@ -2221,8 +2262,7 @@ function renderSrvBar(){
     (vo&&AJ('votos')?` <span class="badge vo" aria-label="${esc(t('voAria',vo))}">✓${vo}</span>`:'')+
     (pvUnread()?` <span class="badge pv" aria-label="${esc(t('pvUnread',pvUnread()))}">${pvUnread()}</span>`:'');
   if(!$('sala').hidden)renderSalaTabs();
-  const vm=SALA.ajustes.velMax||19500;$('spd').querySelectorAll('[data-i]').forEach(b=>b.disabled=SPEEDS[+b.dataset.i]>vm);   // velocidad máxima de la partida
-  if(miVel>vm)miVel=vm;
+  miVel=miVel&&Math.min(miVel,SALA.ajustes.velMax||19500);       // velocidad máxima de la partida
   tabTitle();
 }
 
@@ -2258,11 +2298,11 @@ function actSay(h){
   while(b.children.length>3)b.firstChild.remove();setTimeout(()=>d.remove(),6000);
 }
 let onPrev=null;                                                  // quién estaba conectado en el pulso anterior (por id: el nick puede cambiar) y qué votaba
-function presence(L){
+function presence(L,velYa){
   const now=new Map((L||[]).map(x=>[x.id,x]));
   if(onPrev){
     for(const [id,{n,vel}] of now)if(!onPrev.has(id))actSay(t('actIn',esc(n)));
-      else if(onPrev.get(id).vel!==vel){actSay(t('actVel',{n:esc(n),v:esc(velLbl(vel))}));if(!miVel)notify(t('ntVel',{n,v:velLbl(vel)}),'vel')}
+      else if(!velYa&&vel!=null&&onPrev.get(id).vel!==vel){actSay(t('actVel',{n:esc(n),v:esc(velLbl(vel))}));if(!miVel)notify(t('ntVel',{n,v:velLbl(vel)}),'vel')}
     for(const [id,{n}] of onPrev)if(!now.has(id))actSay(t('actOut',esc(n)));
   }
   onPrev=now;
@@ -2351,7 +2391,7 @@ function jugHtml(){
     act=yo||am?'':AMIGOS.r.includes(g.id)?`<button data-am="${id}" data-op="aceptar">${t('amAcc')}</button>`:
       AMIGOS.e.includes(g.id)?`<span class="enviada">${t('amSent')}</span>`:`<button data-am="${id}" data-op="pedir">${t('amAdd')}</button>`;
     return `<div class="jg">${mono(g.id)}<div><button class="enlace" data-pf="${id}" aria-label="${esc(t('pfVer',g.n))}"><b>${esc(g.n)}</b></button>${yo?` <span class="mu">(${t('jugTu')})</span>`:''}${am?`<span class="tag">${t('amTag')}</span>`:''}`+
-      `<span class="est${c?' on':''}">${c?t('jugCon',esc(velLbl(v))):t('jugDes')}</span></div>${act}</div>`}).join('');
+      `<span class="est${c?' on':''}">${c?(v==null?t('jugSinV'):t('jugCon',esc(velLbl(v)))):t('jugDes')}</span></div>${act}</div>`}).join('');
 }
 function renderJug(){
   if(!SRV||!ME)return;const n=jugCuenta();$('jug').hidden=false;
@@ -2734,7 +2774,7 @@ function loop(ts){
     alDia=goal-S.k>3*Math.max(390,v);                            // muy atrás (al entrar): se pone al día sin efectos en pantalla
     applyDue();
     while(S.k<goal&&n<25000&&!seasonOver()){S.speed=v||1;tick();S.k++;n++;if(S.k===INMK&&!S.inm)inmNueva();if(S.day!==hDay)diaCerrado();applyDue();
-      if(!S.speed&&miVel&&!alDia){miVel=0;srvPulse()}}           // el juego pidió pausa (noticia, margen, aviso): votas pausa
+      if(!S.speed&&miVel&&!FIJA&&!alDia){miVel=0;srvPulse()}}           // el juego pidió pausa (noticia, margen, aviso): votas pausa
     S.speed=seasonOver()?0:v;if(seasonOver()&&!alDia)seasonEnd();
     if(!v&&S.k>=goal&&!LOGQ.length)enPausa();
     $('loading').hidden=!alDia;if(alDia)$('loading').textContent=t('srvCatch',dstr(S.date));
