@@ -79,7 +79,7 @@ function tick_en(array $reloj, int $ms): float
 }
 function partida_nueva(string $scn, string $seed, int $gen): array
 {
-    return ['gen' => $gen, 'scn' => $scn, 'seed' => $seed, 'creada' => time(), 'n' => 0, 'reloj' => [['t' => ms(), 'k' => 0, 'v' => 0]], 'log' => [], 'inmK' => 0];
+    return ['gen' => $gen, 'scn' => $scn, 'seed' => $seed, 'creada' => time(), 'n' => 0, 'reloj' => [['t' => ms(), 'k' => 0, 'v' => 0]], 'log' => [], 'inmK' => 0, 'inm3K' => 0];
 }
 // Si la sala se quedó vacía, el reloj se paró EN_LINEA s después del último pulso (nadie pudo calcular más allá).
 // Con gente, la velocidad es la que haya fijado el admin o, si no, la mediana de los votos de los conectados que pueden jugar;
@@ -91,6 +91,15 @@ function ajustar_reloj(array &$p, array $antes, array $ahora, array $sala, strin
     $fin = end($p['reloj']);
     // el mercado inmobiliario abre en un tick fijo, el mismo para todos (unos segundos por delante, como las órdenes)
     if (!isset($p['inmK'])) $p['inmK'] = (int)ceil(tick_en($p['reloj'], ms() + 3000)) + 1;
+    // la fase 3 de inmuebles (solares, eventos y ofertas) empieza cuando la pide la primera página que la conoce; las antiguas recargan antes
+    if (!isset($p['inm3K']) && ($_GET['f'] ?? '') === '3') $p['inm3K'] = (int)ceil(tick_en($p['reloj'], ms() + 3000)) + 1;
+    // qué familias de eventos ocurren: si el admin las cambia en Ajustes, va al registro como una orden, para que todos cambien en el mismo tick
+    $aj = ajustes($sala); $k = (int)ceil(tick_en($p['reloj'], ms() + RETRASO));
+    $fam = ['urb' => (int)$aj['inmUrb'], 'nor' => (int)$aj['inmNor'], 'cic' => (int)$aj['inmCic'], 'suc' => (int)$aj['inmSuc']];
+    if (isset($p['inm3K']) && $k >= $p['inm3K'] && $fam !== ($p['fam'] ?? ['urb' => 1, 'nor' => 1, 'cic' => 1, 'suc' => 1])) {
+        $p['fam'] = $fam;
+        $p['log'][] = ['n' => ++$p['n'], 'k' => $k, 'u' => '', 'nick' => '', 'c' => '*', 'a' => 'inmFam', 'd' => $fam];
+    }
     $ultimo = $antes ? max(array_column($antes, 't')) : 0;
     if ($fin['v'] > 0 && time() - $ultimo > EN_LINEA) {
         $t = ($ultimo + EN_LINEA) * 1000;
@@ -98,7 +107,6 @@ function ajustar_reloj(array &$p, array $antes, array $ahora, array $sala, strin
         $fin = $p['reloj'][0];
     }
     // temporada con fecha real: al pasar el día, se fija el tick final (el mismo para todos) y el reloj queda parado
-    $aj = ajustes($sala);
     if (!isset($p['kFin']) && $aj['temporada'] === 'fecha' && ($tf = strtotime($aj['tempFecha'] . ' +1 day')) && $tf > ($p['creada'] ?? 0) && ms() >= $tf * 1000)
         $p['kFin'] = (int)floor(tick_en($p['reloj'], min(ms(), $tf * 1000)));
     if (isset($p['kFin'])) { if ($fin['v'] > 0) $p['reloj'][] = ['t' => ms(), 'k' => tick_en($p['reloj'], ms()), 'v' => 0]; return; }
@@ -126,18 +134,27 @@ function foto_buena(string $dir, int $gen): ?array
 {
     $hv = leer("$dir/huellas.php"); $mal = $hv['mal'] ?? PHP_INT_MAX; $ok = null;
     foreach (leer("$dir/fotos.php") as $f)
-        if ($f['g'] === $gen && $f['d'] < $mal && array_values(array_unique($hv['d'][$f['d']] ?? [$f['h']])) === [$f['h']]) $ok = $f;
+        if ($f['g'] === $gen && $f['d'] < $mal && !chocan([...($hv['d'][$f['d']] ?? []), "{$f['n']}:{$f['h']}"])) $ok = $f;
     return $ok;
 }
-function huella(string $dir, string $sid, array $sala, string $uid, int $gen, int $d, string $h): void
+// cada huella lleva delante la última orden aplicada: en pausa, una orden cambia el estado sin que pase el tiempo,
+// así que solo se comparan las de navegadores que han aplicado las mismas
+function chocan(array $huellas): bool
 {
+    $v = [];
+    foreach ($huellas as $x) { $n = strstr($x, ':', true); if ($n === false) continue; if (($v[$n] ??= $x) !== $x) return true; }
+    return false;
+}
+function huella(string $dir, string $sid, array $sala, string $uid, int $gen, int $d, int $n, string $h): void
+{
+    $h = "$n:$h";
     $mal = editar("$dir/huellas.php", function (array &$hv) use ($uid, $gen, $d, $h) {
         if (($hv['g'] ?? 0) !== $gen) $hv = ['g' => $gen, 'd' => []];
         $hv['d'][$d][$uid] = $h;
         if (count($hv['d']) > 60) $hv['d'] = array_slice($hv['d'], -60, null, true);
         $dia = $hv['d'][$d];
-        if (count(array_unique($dia)) < 2) {                // coinciden: un día bueno después del desfase lo da por resuelto
-            if (count($dia) >= 2 && $d > ($hv['mal'] ?? PHP_INT_MAX)) unset($hv['mal']);
+        if (!chocan($dia)) {                                // coinciden: un día bueno después del desfase lo da por resuelto
+            if (count(array_unique($dia)) < count($dia) && $d > ($hv['mal'] ?? PHP_INT_MAX)) unset($hv['mal']);
             return null;
         }
         $nuevo = !isset($hv['avisado'][$d]);
@@ -178,6 +195,21 @@ function datos_apuesta(array $d, array $sala, string $uid): ?array
     if (!$con || count($con) > 10 || $dias < 1 || $dias > 250 || $v < 0 || $v > 1e6 || !in_array($d['modo'] ?? '', ['todo', 'prop'], true)) return null;
     return ['con' => $con, 'dias' => $dias, 'v' => $v, 'modo' => $d['modo']];
 }
+// inmuebles: comprar, poner a la venta (precio 0 quita el anuncio), vender ya con descuento, pedir alquiler (0 deja de buscar inquilino),
+// reformar, construir o rehabilitar, y ofertas entre jugadores (ofrecer por un inmueble; contestar, aceptar o rechazar una oferta por su id)
+// con hipoteca: h = 1, a = años (5 a 30) y v = 1 si el tipo es variable
+function datos_inm(string $ac, array $d): ?array
+{
+    $id = max(0, min(99999, (int)($d['id'] ?? 0))); $p = max(0, min(1e9, (int)($d['p'] ?? 0)));
+    return match ($ac) {
+        'inmCompra' => ['id' => $id, 'h' => (int)!empty($d['h']), 'a' => max(5, min(30, (int)($d['a'] ?? 25))), 'v' => (int)!empty($d['v'])],
+        'inmUrgente', 'inmAlDia', 'inmConstruir', 'inmAcepta', 'inmRechaza' => ['id' => $id],
+        'inmVenta', 'inmAlq', 'inmPrestamo', 'inmAmortizar' => ['id' => $id, 'p' => $p],
+        'inmOferta', 'inmContra' => $p > 0 ? ['id' => $id, 'p' => $p] : null,
+        'inmReforma' => ['id' => $id, 'n' => max(1, min(3, (int)($d['n'] ?? 1)))],
+        default => null,
+    };
+}
 function datos_orden(array $d): ?array
 {
     $o = ['side' => $d['side'] ?? '', 'sym' => is_string($d['sym'] ?? null) ? $d['sym'] : '', 'q' => (int)($d['q'] ?? 0), 'type' => $d['type'] ?? '',
@@ -215,7 +247,7 @@ case 'foto':
     $g = (int)($json['g'] ?? 0); $d = (int)($json['d'] ?? 0); $z = base64_decode($s($json['z'] ?? ''), true);
     $h = $s($json['h'] ?? '');
     if ($z === false || strlen($z) > 12e6 || !preg_match('/^[0-9a-f]{1,8}$/', $h) || $g !== (leer("$dir/partida.php")['gen'] ?? -1)) salir(400, ['error' => 'datos']);
-    huella($dir, $sid, $sala, $uid, $g, $d, $h);         // la foto cuenta como la huella de quien la sube: solo vale cuando otro navegador la confirma
+    huella($dir, $sid, $sala, $uid, $g, $d, (int)($json['n'] ?? 0), $h);         // la foto cuenta como la huella de quien la sube: solo vale cuando otro navegador la confirma
     @mkdir("$dir/fotos", 0755, true);
     file_put_contents("$dir/fotos/$g-$d.gz", $z);
     editar("$dir/fotos.php", function (array &$l) use ($g, $d, $json, $dir) {
@@ -242,7 +274,7 @@ case 'pulso':
     $mio = ($antes[$uid]['vel'] ?? null) !== $vel || ($antes[$uid]['ini'] ?? 0) === ($antes[$uid]['t'] ?? 0);
     $part = is_file("$dir/partida.php") ? editar("$dir/partida.php", function (array &$p) use ($antes, $pres, $sala, $desde, $mio, $uid) {
         ajustar_reloj($p, $antes, $pres, $sala, $mio ? $uid : '');
-        return ['gen' => $p['gen'], 'reloj' => $p['reloj'], 'fija' => $p['fija'] ?? null, 'vq' => $p['vq'] ?? null, 'kFin' => $p['kFin'] ?? null, 'inmK' => $p['inmK'], 'log' => array_values(array_filter($p['log'], fn($e) => $e['n'] > $desde))];
+        return ['gen' => $p['gen'], 'reloj' => $p['reloj'], 'fija' => $p['fija'] ?? null, 'vq' => $p['vq'] ?? null, 'kFin' => $p['kFin'] ?? null, 'inmK' => $p['inmK'], 'inm3K' => $p['inm3K'] ?? null, 'log' => array_values(array_filter($p['log'], fn($e) => $e['n'] > $desde))];
     }) : null;
     // diario: cada minuto como mucho, la fecha del juego y el patrimonio de mi cartera; con menos de 30 min entre pulsos es la misma sesión
     $e = $_GET['e'] ?? null; $d = $_GET['d'] ?? null;
@@ -262,7 +294,7 @@ case 'pulso':
     // huella del último día cerrado: si dos navegadores no coinciden, todos vuelven a la última foto buena y se avisa al Dev
     $hu = json_decode((string)($_GET['hu'] ?? ''), true);
     if (is_array($hu) && is_int($hu['g'] ?? null) && is_int($hu['d'] ?? null) && is_string($hu['h'] ?? null) && strlen($hu['h']) <= 16 && $hu['g'] === ($part['gen'] ?? -1))
-        huella($dir, $sid, $sala, $uid, $hu['g'], $hu['d'], $hu['h']);
+        huella($dir, $sid, $sala, $uid, $hu['g'], $hu['d'], (int)($hu['n'] ?? 0), $hu['h']);
     $hv = leer("$dir/huellas.php");
     $fotos = leer("$dir/fotos.php");
     $aj = ajustes($sala);
@@ -313,13 +345,7 @@ case 'evento':
             'lev' => in_array((int)($d['l'] ?? 0), [1, 2, 3, 5], true) ? ['l' => (int)$d['l']] : null,
             'apuesta' => datos_apuesta($d, $sala, $uid),
             'apuestaSi', 'apuestaNo' => ['id' => (int)($d['id'] ?? 0)],
-            // inmuebles: comprar, poner a la venta (precio 0 quita el anuncio), vender ya con descuento y pedir alquiler (0 deja de buscar inquilino)
-            // con hipoteca: h = 1, a = años (5 a 30) y v = 1 si el tipo es variable
-            'inmCompra' => ['id' => max(0, min(9999, (int)($d['id'] ?? 0))), 'h' => (int)!empty($d['h']), 'a' => max(5, min(30, (int)($d['a'] ?? 25))), 'v' => (int)!empty($d['v'])],
-            'inmUrgente', 'inmAlDia' => ['id' => max(0, min(9999, (int)($d['id'] ?? 0)))],
-            'inmVenta', 'inmAlq', 'inmPrestamo', 'inmAmortizar' => ['id' => max(0, min(9999, (int)($d['id'] ?? 0))), 'p' => max(0, min(1e9, (int)($d['p'] ?? 0)))],
-            'inmReforma' => ['id' => max(0, min(9999, (int)($d['id'] ?? 0))), 'n' => max(1, min(3, (int)($d['n'] ?? 1)))],
-            default => null,
+            default => datos_inm($ac, $d),
         };
         if (str_starts_with($ac, 'apuesta')) { exige(ajustes($sala)['apuestas']); $c = $uid; }   // siempre con la cartera personal
         if ($datos === null) salir(400, ['error' => 'datos']);
@@ -620,6 +646,11 @@ case 'proponer':
         $datos = ['l' => (float)($d['l'] ?? 0)];
         if ($datos['l'] < 1 || $datos['l'] > 10) salir(400, ['error' => 'datos']);
         $tipo = 'lev';
+    } elseif (($json['tipo'] ?? '') === 'inm') {
+        $ac = $s($d['a'] ?? ''); $x = datos_inm($ac, (array)($d['d'] ?? []));
+        if (!$x) salir(400, ['error' => 'datos']);
+        $datos = ['a' => $ac, 'd' => $x, 'v' => round((float)($d['v'] ?? 0), 2)];
+        $tipo = 'inm';
     } else {
         $datos = datos_orden($d);
         if (!$datos) salir(400, ['error' => 'datos']);

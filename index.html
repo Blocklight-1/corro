@@ -291,8 +291,8 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 #inmTabs{display:flex;gap:2px;border-bottom:1px solid #CFCABA;margin:6px 0 10px}#inmTabs button{border-radius:3px 3px 0 0;border-width:0 0 2px;border-color:transparent}
 #inmTabs button.on{color:var(--pizarra);border-bottom-color:var(--tapete)}
 #inm .inmCompra{border:1px solid #CFCABA;border-radius:4px;padding:10px 14px;margin:12px 0;background:#F3F0E6}#inm .inmCompra p{margin:6px 0}
-#inm .inmRes{max-width:480px}#inm .inmRes td.n{text-align:right}#inm .inmRes .tot td{font:700 19px var(--cond);border-top:2px solid var(--tapete)}#inm .tabla.largo{max-height:none}#inm button:disabled{opacity:.45;cursor:default}
-#inm td select{max-width:190px;font-size:13px}
+#inm .inmRes{max-width:480px}#inm .inmRes td.n{text-align:right}#inm .inmRes .tot td{font:700 19px var(--cond);border-top:2px solid var(--tapete)}#inm #inmBody .tabla.largo{max-height:none}.inmArr{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}.inmArr>.inmMapa{flex:3 1 340px}.inmArr>div{flex:2 1 260px}#inm button:disabled{opacity:.45;cursor:default}
+#inm td{white-space:normal}#inm td.n,#inm td button{white-space:nowrap}#inm td select{max-width:160px;font-size:13px}
 #inm td input{width:90px;padding:2px 6px;background:#fff;color:var(--pizarra);border:1px solid #B9B5A6;border-radius:3px}
 #salaTabs .fila{position:relative;display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid #CFCABA}
 #salaTabs button{border-radius:3px 3px 0 0;border-width:0 0 2px;border-color:transparent}
@@ -412,7 +412,7 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
     <details class="desp" id="jug" hidden><summary id="jugSum"></summary><div class="menu" id="jugList"></div></details>
     <button id="bRank" class="sutil" hidden></button>
     <button id="bSala" class="sutil" hidden></button>
-    <button id="bInm" class="sutil" data-t="inmBtn"></button>
+    <button id="bInm" class="sutil"></button>
     <a id="bMis" class="sutil boton" href="./" data-t="misBtn" hidden></a>
     <details class="desp" id="mas"><summary data-t="masBtn"></summary><div class="menu">
       <button id="bTour" class="sutil" data-t="tutBtn"></button>
@@ -698,7 +698,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  srvNoPerm:a=>`No tienes permiso para ${a}. Pídeselo al admin de la partida.`,srvNoPerm2:'Ya no tienes permiso para cambiar la partida: se ha cargado la del servidor',
  srvDown:'No se puede conectar con el servidor. Recarga la página dentro de un rato.',srvBad:'La partida guardada no se puede leer. Pide al Dev que la revise; no se ha tocado nada.',srvAs:a=>`juegas como ${a}`,srvPlaying:a=>`${a} está jugando: puedes mirar`,srvOnline:a=>`También aquí: ${a}`,
  inmVolver:'Volver a los anuncios',inmRevisa:'Revisa la compra antes de confirmar',inmConfirmar:a=>`Confirmar y pagar ${a}`,inmCambiar:'Cambiar',
- inmRes:{precio:'Precio',itp:'Impuesto de transmisiones (8 %)',iva:'IVA de obra nueva (10 %)',notaria:'Notaría y registro (1,5 %)',banco:'Lo que pone el banco',entrada:'Tu entrada',paga:'Pagas ahora',queda:'Efectivo que te queda',cuota:'Cuota al mes',plazo:'Años y tipo'},
+ inmRes:{precio:'Precio',itp:a=>`Impuesto de transmisiones (${a})`,iva:'IVA de obra nueva (10 %)',notaria:'Notaría y registro (1,5 %)',banco:'Lo que pone el banco',entrada:'Tu entrada',paga:'Pagas ahora',queda:'Efectivo que te queda',cuota:'Cuota al mes',plazo:'Años y tipo'},
  inmContado:a=>`Al contado: ${a.g} de impuestos, notaría y registro; pagas ${a.total}.`,inmComprarC:'Comprar al contado',
  inmConHip:a=>`Con hipoteca: el banco pone ${a.s} y tú ${a.e} con los gastos.`,inmPlazo:'Años',inmFijo:a=>`Fijo al ${a}`,inmVariable:a=>`Variable, hoy al ${a}`,
  inmCuota:a=>`Cuota: ${a.c} al mes. El banco te deja hasta ${a.max} de cuota al mes: el 35 % de tus ingresos (alquileres, el 70 % del que dará este inmueble y un 4 % anual de tu dinero).`,inmComprarH:'Comprar con hipoteca',
@@ -708,7 +708,26 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  inmObras:a=>`En obras hasta el ${a}.`,inmEstado:a=>`Estado: ${a} %`,inmReforma:'Reforma',inmNiveles:['Lavado de cara','Reforma media','Reforma integral'],inmReformar:'Reformar',
  inmObraNo:'Solo se puede reformar un inmueble vacío y sin otra obra.',inmImpago:a=>`No has podido pagar la cuota de la hipoteca (${a.m} de 3).`,
  inmEmbargo:'Tres cuotas sin pagar: el banco embarga el inmueble y lo subastará en dos meses si no te pones al día.',inmSubasta:a=>`El banco ha subastado tu inmueble por ${money(a.p)}.`,
- inmObraFin:a=>a.x?`Ha terminado la obra, con un sobrecoste de ${money(a.x)}.`:'Ha terminado la obra.',inmBtn:'Inmuebles',inmTabs:{mer:'En venta',mios:'Mis inmuebles'},inmTipos:{piso:'Piso',local:'Local',garaje:'Garaje',trastero:'Trastero'},
+ inmObraFin:a=>a.x?`Ha terminado la obra, con un sobrecoste de ${money(a.x)}.`:'Ha terminado la obra.',inmBtn:'Inmuebles',inmTabs:{mer:'En venta',mios:'Mis inmuebles',jug:'Entre jugadores'},inmTipos:{piso:'Piso',local:'Local',garaje:'Garaje',trastero:'Trastero',solar:'Solar',edificio:'Edificio viejo'},
+ inmCaben:a=>`caben ${a} pisos`,inmSalen:a=>`salen ${a} pisos`,inmConstruir:a=>`Construir ${a.n} pisos (${a.c})`,inmDividir:a=>`Rehabilitar y dividir en ${a.n} pisos (${a.c})`,
+ inmConstConf:a=>`¿Empezar la obra de ${a.n} pisos? Pagas ahora ${a.c}. Primero llega la licencia y después la obra, unos ${a.m} meses en total, que puede retrasarse y encarecerse. A precios de hoy, los pisos terminados valdrían ${a.v}. Mientras dure no puedes vender ni alquilar.`,
+ inmLicencia:a=>`Esperando la licencia hasta el ${a.l}. La obra acaba hacia el ${a.f}.`,inmLicOk:'Ha llegado la licencia: empieza la obra.',inmPisosFin:a=>`Obra terminada: ya tienes ${a.n} pisos${a.x?`, con un sobrecoste de ${money(a.x)}`:''}.`,
+ inmOkupado:a=>`Okupado hasta el ${a}`,inmOkNo:'Está okupado: hasta que acabe el desalojo no puedes venderlo, alquilarlo ni reformarlo.',inmOkFin:'Desalojo terminado: vuelves a tener el inmueble, con algún desperfecto.',
+ inmAveria:a=>`Avería en tu inmueble (${t('inmTipos')[a.t]}, ${BARRIOS[a.b][0]}): la reparación cuesta ${money(a.c)}`,inmDerrama:a=>`Derrama de la comunidad (${t('inmTipos')[a.t]}, ${BARRIOS[a.b][0]}): pagas ${money(a.c)}`,
+ inmOkupas:a=>`Han okupado tu inmueble (${t('inmTipos')[a.t]}, ${BARRIOS[a.b][0]}): el desalojo tardará unos meses`,inmInspeccion:a=>`Inspección: el alquiler de tu inmueble en ${BARRIOS[a.b][0]} es abusivo y pagas una multa de ${money(a.c)}`,
+ n_taxInm:a=>`Impuestos de ${a.y} por tus alquileres: pagas ${money(a.tax)}`,n_inmEv:a=>{const v=t('inmEvT')[a.k];return typeof v==='function'?v({...a,b:BARRIOS[a.b]?.[0]}):v},
+ inmEvT:{metro:a=>`El metro llegará a ${a.b}: sus precios empiezan a subir`,moda:a=>`${a.b} se pone de moda: cada vez hay más demanda`,degrada:a=>`${a.b} se degrada: cierran comercios y bajan los precios`,recal:a=>`Recalificación en ${a.b}: un solar pasa a ${a.m} m² edificables`,
+  tope:'Aprobado un tope al alquiler: las viviendas no pueden pasar del 90 % del precio de mercado',topeFin:'Se acaba el tope al alquiler de viviendas',itp:a=>`El impuesto por comprar vivienda usada pasa al ${pctA(a.v)}`,
+  ayuda:'Ayudas a la rehabilitación: el Estado paga el 30 % de reformas y rehabilitaciones',ayudaFin:'Se acaban las ayudas a la rehabilitación',burbuja:'Los pisos se disparan: los bancos prestan más que nunca y todo el mundo compra',pincha:'Pincha la burbuja inmobiliaria: los precios caen en toda la ciudad',suelo:'El precio de la vivienda toca suelo'},
+ inmHoy:a=>`Ahora mismo: impuesto de compra del ${a.itp}${a.tope?', tope al alquiler de viviendas':''}${a.ayuda?', ayudas del 30 % para reformar y rehabilitar':''}.`,
+ inmOfT:'Ofertas en marcha',inmOfH:['Inmueble','Compra','Vende','Precio',''],inmOfVacio:'No hay ofertas. Haz una por un inmueble de otro jugador, aquí abajo.',inmOtrosT:'Inmuebles de los demás',inmOtrosH:['Inmueble','Dueño','Vale','Estado','Tu oferta'],inmOtrosVacio:'Los demás jugadores todavía no tienen inmuebles.',
+ inmOfNota:'Una oferta no compromete dinero hasta que se acepta, y caduca a los dos meses de juego. Quien compra paga el precio, el impuesto, la notaría y el registro, al contado; quien vende cobra el precio menos lo que le deba al banco. Con la cartera común, nadie puede cerrar solo un trato consigo mismo.',
+ inmPrivado:'Dueño privado',inmOfrecer:'Ofrecer',inmAceptar:'Aceptar',inmRechazar:'Rechazar',inmRetirar:'Retirar',inmContra:'Contraofertar',inmOfTurno:'Esperando respuesta',inmOfPh:'Tu precio',
+ inmOfConfC:a=>`¿Comprar por ${a.p}? Con el impuesto, la notaría y el registro pagas ${a.t}.`,inmOfConfV:a=>`¿Vender por ${a.p}?${a.d?` De ahí se cancelan los ${a.d} que debes al banco.`:''}`,
+ inmOfRec:a=>`${accName(a.n)} te ofrece ${money(a.p)} por un inmueble: contesta en Inmuebles > Entre jugadores`,inmOfContra:a=>`${accName(a.n)} contraoferta ${money(a.p)}: contesta en Inmuebles > Entre jugadores`,inmOfNoQ:a=>`${accName(a.n)} ha rechazado o retirado la oferta`,inmOfHecha:a=>`Trato cerrado: has comprado el inmueble por ${money(a.p)} con los gastos`,
+ inmOfNo:'Esa oferta ya no está en pie.',inmOfEspera:'Ahora le toca contestar a la otra persona.',inmOfTu:'Ese precio lo has puesto tú desde la otra cartera: tiene que aceptarlo otra persona.',inmOfSin:'Quien compra no tiene ahora dinero suficiente.',inmOfDeuda:'Con ese precio y tu efectivo no llega para cancelar la deuda con el banco.',inmOfMuchas:'Tienes demasiadas ofertas en marcha: retira alguna.',inmOfAria:a=>a===1?'1 oferta espera tu respuesta':`${a} ofertas esperan tu respuesta`,
+ voInm:a=>`${t('voInmA')[a.a]}: ${a.n}, ${a.v}`,voInmA:{inmCompra:'Comprar',inmOferta:'Ofrecer por',inmContra:'Contraofertar por',inmAcepta:'Aceptar la oferta por',inmConstruir:'Empezar la obra de',inmReforma:'Reformar',inmUrgente:'Vender ya'},
+ inmEvAj:'Eventos inmobiliarios',teleT:'Teletipo de inmuebles',teleP:'Qué noticias de inmuebles quieres ver tú. Lo que ocurre en la partida lo decide el admin.',teleN:{urb:'Urbanismo',nor:'Normativa',cic:'Ciclo y burbuja',suc:'Sucesos de mis inmuebles'},
  inmH:['Barrio','Tipo','m²','Estado','Precio','€/m²','Alquiler','Rentab.',''],inmComprar:'Comprar',inmTodos:'Todos los barrios',inmNuevo:'obra nueva',
  inmVacio:'No hay anuncios en este barrio ahora mismo.',
  inmMiosVacio:'Todavía no tienes inmuebles. Mira los que están en venta.',inmMiosH:['Inmueble','Valor','Alquiler','Venta','Banco','Obras y venta rápida'],
@@ -716,7 +735,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  inmPedir:'Pedir',inmAnunciar:'Anunciar',inmQuitar:'Quitar',inmUrg:'Vender ya (−20 %)',inmUrgConf:a=>`¿Vender ya por ${a}? Es un 20 % menos de lo que vale.`,
  inmOk:'Hecho.',inmNo:'Ese inmueble ya no está disponible.',inmSinDinero:a=>`No tienes efectivo suficiente: hacen falta ${a}.`,inmVendido:a=>`Has vendido un inmueble por ${money(a.p)}.`,
  inmCerrado:'El mercado inmobiliario abre en unos segundos.',inmAlqPh:'€ al mes',inmVentaPh:'Precio',inmTotal:a=>`Tus inmuebles valen ${a}.`,
- inmNota:'Precios de mercado. Al comprar pagas un 8 % de impuesto (10 % de IVA en obra nueva) y un 1,5 % de notaría y registro, y puedes pedir hipoteca (hasta el 80 % en vivienda, 65 % en lo demás). Cada mes cobras el alquiler y pagas el IBI, la comunidad y la cuota; con tres cuotas sin pagar, el banco subasta el inmueble al 70 %. Al vender con anuncio pagas un 3 % de gastos, y la ganancia tributa como la de las acciones; los alquileres, un 21 % al cerrar el año.',
+ inmNota:'Precios de mercado. Al comprar pagas el impuesto (10 % de IVA en obra nueva) y un 1,5 % de notaría y registro, y puedes pedir hipoteca (hasta el 80 % en vivienda, 65 % en lo demás). Cada mes cobras el alquiler y pagas el IBI, la comunidad y la cuota; con tres cuotas sin pagar, el banco subasta el inmueble al 70 %. Al vender con anuncio pagas un 3 % de gastos, y la ganancia tributa como la de las acciones; los alquileres, un 21 % al cerrar el año.',
  inmMapaAria:'Plano de la ciudad: cada barrio con su precio del metro cuadrado. Pulsa uno para ver sus anuncios.',salaBtn:'Sala',unread:a=>`${a} mensajes sin leer`,tab:{nov:'Novedades',msg:'Mensajes',jug:'Jugadores',apuestas:'Apuestas',votos:'Votaciones',diario:'Diario',res:'Resultados',retos:'Retos',pers:'Personas',registro:'Registro',ajustes:'Ajustes',copias:'Copias',perfil:'Perfil',priv:'Mensajes privados',avisos:'Avisos',clave:'Contraseña y sesiones'},
  grp:{com:'Comunidad',comp:'Competición',adm:'Administración',cuenta:'Mi cuenta'},grpAria:'Apartados de la Sala',grpNuevo:'hay novedades',
  msgPh:'Escribe un mensaje para los demás',msgSend:'Enviar',msgEmpty:'Todavía no hay mensajes.',
@@ -772,9 +791,10 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  regH:['Cuándo','Quién','Qué'],regEmpty:'Todavía no hay nada apuntado.',regNote:'Se guardan las últimas 300 acciones. Lo que hace el Dev se apunta siempre.',
  regA:{alta:'Da de alta a',permisos:'Cambia los permisos de',veto:'Veta a',readmision:'Readmite a',restablecer:'Pone contraseña nueva a',restaurar:'Recupera la copia',velFija:'Fija la velocidad en ticks por segundo:',velSuelta:'Suelta la velocidad',
   reinicio:'Empieza otra partida',union:'Pone código de unión con permisos:',unionNo:'Quita el código de unión',unido:'Se une con el código',ajustes:'Cambia los ajustes:',admin:'Hace admin a',descarga:'Descarga la partida',abandona:'Abandona la partida'},
- ajN:{resumen:'Resumen al entrar',votos:'Votación de operaciones grandes',avisos:'Avisos de precio',notas:'Notas en los valores',carteras:'Carteras individuales',
+ ajN:{inmUrb:'Urbanismo',inmNor:'Normativa',inmCic:'Ciclo y burbuja',inmSuc:'Sucesos del inmueble',resumen:'Resumen al entrar',votos:'Votación de operaciones grandes',avisos:'Avisos de precio',notas:'Notas en los valores',carteras:'Carteras individuales',
   retos:'Retos',registro:'Registro de acciones',pestana:'Aviso en la pestaña',menciones:'Menciones con @',chatLento:'Modo lento del chat',chat:'Chat siempre visible',actividad:'Actividad en directo',sistema:'Avisos del sistema',apuestas:'Apuestas',chatSeg:'segundos del modo lento',velEmpate:'empate en la velocidad',votoModo:'cómo se aprueban las propuestas',temporada:'temporadas',tempAnios:'años de la temporada',tempFecha:'fecha de fin',votoMin:'importe mínimo',votoLev:'apalancamiento',listaRetos:'lista de retos'},
- ajD:{resumen:'Al entrar, cada persona ve lo que han hecho los demás desde su última visita.',
+ ajD:{inmUrb:'Metro nuevo, recalificaciones y barrios que se ponen de moda o se degradan.',inmNor:'Topes al alquiler, cambios del impuesto de compra y ayudas para rehabilitar.',inmCic:'Burbujas que hinchan los precios de toda la ciudad y después pinchan.',inmSuc:'Averías, derramas, okupas e inspecciones en los inmuebles de los jugadores.',
+  resumen:'Al entrar, cada persona ve lo que han hecho los demás desde su última visita.',
   votos:'Las operaciones grandes de la cartera común necesitan el visto bueno de otra persona con permiso para operar.',
   avisos:'Cualquiera puede pedir un aviso cuando un valor llegue a un precio. Salta en las noticias.',
   notas:'Una nota visible para todos en cada valor, por ejemplo «no vender antes de resultados».',
@@ -938,7 +958,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  srvNoPerm:a=>`You aren’t allowed to ${a}. Ask the game’s admin.`,srvNoPerm2:'You’re no longer allowed to change the game: the server’s game has been loaded',
  srvDown:'Can’t reach the server. Reload the page in a while.',srvBad:'The saved game can’t be read. Ask the Dev to check it; nothing has been changed.',srvAs:a=>`playing as ${a}`,srvPlaying:a=>`${a} is playing: you can watch`,srvOnline:a=>`Also here: ${a}`,
  inmVolver:'Back to the listings',inmRevisa:'Check the purchase before you confirm',inmConfirmar:a=>`Confirm and pay ${a}`,inmCambiar:'Change',
- inmRes:{precio:'Price',itp:'Transfer tax (8%)',iva:'VAT on new builds (10%)',notaria:'Notary and registry (1.5%)',banco:'The bank lends',entrada:'Your down payment',paga:'You pay now',queda:'Cash you have left',cuota:'Monthly payment',plazo:'Years and rate'},
+ inmRes:{precio:'Price',itp:a=>`Transfer tax (${a})`,iva:'VAT on new builds (10%)',notaria:'Notary and registry (1.5%)',banco:'The bank lends',entrada:'Your down payment',paga:'You pay now',queda:'Cash you have left',cuota:'Monthly payment',plazo:'Years and rate'},
  inmContado:a=>`Cash: ${a.g} of taxes, notary and registry; you pay ${a.total}.`,inmComprarC:'Buy with cash',
  inmConHip:a=>`With a mortgage: the bank lends ${a.s} and you put ${a.e} including costs.`,inmPlazo:'Years',inmFijo:a=>`Fixed at ${a}`,inmVariable:a=>`Variable, today ${a}`,
  inmCuota:a=>`Payment: ${a.c} a month. The bank allows up to ${a.max} a month: 35% of your income (rents, 70% of this property’s rent and 4% a year of your money).`,inmComprarH:'Buy with a mortgage',
@@ -948,7 +968,26 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  inmObras:a=>`Under works until ${a}.`,inmEstado:a=>`Condition: ${a}%`,inmReforma:'Renovation',inmNiveles:['Light refresh','Medium renovation','Full renovation'],inmReformar:'Renovate',
  inmObraNo:'You can only renovate an empty property with no other works going on.',inmImpago:a=>`You couldn’t pay the mortgage this month (${a.m} of 3).`,
  inmEmbargo:'Three payments missed: the bank seizes the property and will auction it in two months unless you catch up.',inmSubasta:a=>`The bank auctioned your property for ${money(a.p)}.`,
- inmObraFin:a=>a.x?`The works are finished, ${money(a.x)} over budget.`:'The works are finished.',inmBtn:'Property',inmTabs:{mer:'For sale',mios:'My property'},inmTipos:{piso:'Flat',local:'Shop',garaje:'Parking space',trastero:'Storage room'},
+ inmObraFin:a=>a.x?`The works are finished, ${money(a.x)} over budget.`:'The works are finished.',inmBtn:'Property',inmTabs:{mer:'For sale',mios:'My property',jug:'Between players'},inmTipos:{piso:'Flat',local:'Shop',garaje:'Parking space',trastero:'Storage room',solar:'Building plot',edificio:'Old building'},
+ inmCaben:a=>`fits ${a} flats`,inmSalen:a=>`makes ${a} flats`,inmConstruir:a=>`Build ${a.n} flats (${a.c})`,inmDividir:a=>`Restore and split into ${a.n} flats (${a.c})`,
+ inmConstConf:a=>`Start building ${a.n} flats? You pay ${a.c} now. The permit comes first and then the works, about ${a.m} months in all, which may run late and over budget. At today’s prices, the finished flats would be worth ${a.v}. Until they finish you can’t sell or rent it.`,
+ inmLicencia:a=>`Waiting for the permit until ${a.l}. Works end around ${a.f}.`,inmLicOk:'The permit has arrived: works begin.',inmPisosFin:a=>`Works finished: you now have ${a.n} flats${a.x?`, ${money(a.x)} over budget`:''}.`,
+ inmOkupado:a=>`Squatted until ${a}`,inmOkNo:'It is squatted: until the eviction ends you can’t sell, rent or renovate it.',inmOkFin:'Eviction finished: you have your property back, with some damage.',
+ inmAveria:a=>`Breakdown in your property (${t('inmTipos')[a.t]}, ${BARRIOS[a.b][0]}): the repair costs ${money(a.c)}`,inmDerrama:a=>`Special building levy (${t('inmTipos')[a.t]}, ${BARRIOS[a.b][0]}): you pay ${money(a.c)}`,
+ inmOkupas:a=>`Squatters in your property (${t('inmTipos')[a.t]}, ${BARRIOS[a.b][0]}): the eviction will take a few months`,inmInspeccion:a=>`Inspection: the rent of your property in ${BARRIOS[a.b][0]} is abusive and you pay a ${money(a.c)} fine`,
+ n_taxInm:a=>`${a.y} tax on your rents: you pay ${money(a.tax)}`,n_inmEv:a=>{const v=t('inmEvT')[a.k];return typeof v==='function'?v({...a,b:BARRIOS[a.b]?.[0]}):v},
+ inmEvT:{metro:a=>`The metro is coming to ${a.b}: prices there start to rise`,moda:a=>`${a.b} is becoming fashionable: demand keeps growing`,degrada:a=>`${a.b} is in decline: shops close and prices fall`,recal:a=>`Rezoning in ${a.b}: a plot goes up to ${a.m} buildable m²`,
+  tope:'Rent cap approved: homes can’t go over 90% of the market rent',topeFin:'The rent cap on homes ends',itp:a=>`The tax on buying used property goes to ${pctA(a.v)}`,
+  ayuda:'Renovation grants: the state pays 30% of renovations and restorations',ayudaFin:'The renovation grants end',burbuja:'Home prices are soaring: banks lend more than ever and everyone is buying',pincha:'The property bubble bursts: prices fall across the city',suelo:'Home prices hit bottom'},
+ inmHoy:a=>`Right now: purchase tax at ${a.itp}${a.tope?', rent cap on homes':''}${a.ayuda?', 30% grants to renovate and restore':''}.`,
+ inmOfT:'Open offers',inmOfH:['Property','Buyer','Seller','Price',''],inmOfVacio:'No offers. Make one for another player’s property below.',inmOtrosT:'Other players’ property',inmOtrosH:['Property','Owner','Worth','Condition','Your offer'],inmOtrosVacio:'The other players don’t own any property yet.',
+ inmOfNota:'An offer doesn’t tie up any money until it is accepted, and it expires after two game months. The buyer pays the price, the tax, the notary and the registry, in cash; the seller gets the price minus whatever they owe the bank. With the shared portfolio, nobody can close a deal with themselves.',
+ inmPrivado:'Private owner',inmOfrecer:'Offer',inmAceptar:'Accept',inmRechazar:'Decline',inmRetirar:'Withdraw',inmContra:'Counteroffer',inmOfTurno:'Waiting for an answer',inmOfPh:'Your price',
+ inmOfConfC:a=>`Buy for ${a.p}? With tax, notary and registry you pay ${a.t}.`,inmOfConfV:a=>`Sell for ${a.p}?${a.d?` The ${a.d} you owe the bank comes out of it.`:''}`,
+ inmOfRec:a=>`${accName(a.n)} offers you ${money(a.p)} for a property: answer in Property > Between players`,inmOfContra:a=>`${accName(a.n)} counteroffers ${money(a.p)}: answer in Property > Between players`,inmOfNoQ:a=>`${accName(a.n)} declined or withdrew the offer`,inmOfHecha:a=>`Deal closed: you bought the property for ${money(a.p)} including costs`,
+ inmOfNo:'That offer is no longer standing.',inmOfEspera:'It’s the other person’s turn to answer.',inmOfTu:'You set that price yourself from the other portfolio: someone else has to accept it.',inmOfSin:'The buyer doesn’t have enough money right now.',inmOfDeuda:'That price plus your cash isn’t enough to clear the debt with the bank.',inmOfMuchas:'You have too many open offers: withdraw one.',inmOfAria:a=>a===1?'1 offer is waiting for your answer':`${a} offers are waiting for your answer`,
+ voInm:a=>`${t('voInmA')[a.a]}: ${a.n}, ${a.v}`,voInmA:{inmCompra:'Buy',inmOferta:'Offer for',inmContra:'Counteroffer for',inmAcepta:'Accept the offer for',inmConstruir:'Start the works on',inmReforma:'Renovate',inmUrgente:'Sell now'},
+ inmEvAj:'Property events',teleT:'Property newswire',teleP:'Which property news you want to see. What happens in the game is up to the admin.',teleN:{urb:'Urban planning',nor:'Regulation',cic:'Cycle and bubble',suc:'Events in my property'},
  inmH:['District','Type','m²','Condition','Price','€/m²','Rent','Yield',''],inmComprar:'Buy',inmTodos:'All districts',inmNuevo:'new build',
  inmVacio:'No listings in this district right now.',
  inmMiosVacio:'You don’t own any property yet. Have a look at what’s for sale.',inmMiosH:['Property','Value','Rent','Sale','Bank','Works and quick sale'],
@@ -956,7 +995,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  inmPedir:'Ask',inmAnunciar:'List',inmQuitar:'Remove',inmUrg:'Sell now (−20%)',inmUrgConf:a=>`Sell now for ${a}? That’s 20% less than it’s worth.`,
  inmOk:'Done.',inmNo:'That property is no longer available.',inmSinDinero:a=>`Not enough cash: you need ${a}.`,inmVendido:a=>`You sold a property for ${money(a.p)}.`,
  inmCerrado:'The property market opens in a few seconds.',inmAlqPh:'€ a month',inmVentaPh:'Price',inmTotal:a=>`Your property is worth ${a}.`,
- inmNota:'Market prices. When you buy you pay 8% tax (10% VAT on new builds) and 1.5% for notary and registry, and you can take a mortgage (up to 80% on homes, 65% on the rest). Every month you collect the rent and pay property tax, building fees and the mortgage; after three missed payments the bank auctions the property at 70%. Selling with a listing costs 3%, and the gain is taxed like shares; rents pay 21% at year end.',
+ inmNota:'Market prices. When you buy you pay the tax (10% VAT on new builds) and 1.5% for notary and registry, and you can take a mortgage (up to 80% on homes, 65% on the rest). Every month you collect the rent and pay property tax, building fees and the mortgage; after three missed payments the bank auctions the property at 70%. Selling with a listing costs 3%, and the gain is taxed like shares; rents pay 21% at year end.',
  inmMapaAria:'City map: each district with its price per square metre. Select one to see its listings.',salaBtn:'Room',unread:a=>`${a} unread messages`,tab:{nov:'What’s new',msg:'Messages',jug:'Players',apuestas:'Bets',votos:'Votes',diario:'Log',res:'Results',retos:'Challenges',pers:'People',registro:'Activity',ajustes:'Settings',copias:'Backups',perfil:'Profile',priv:'Private messages',avisos:'Notifications',clave:'Password and sessions'},
  grp:{com:'Community',comp:'Competition',adm:'Admin',cuenta:'My account'},grpAria:'Room sections',grpNuevo:'something new',
  msgPh:'Write a message for the others',msgSend:'Send',msgEmpty:'No messages yet.',
@@ -1012,9 +1051,10 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  regH:['When','Who','What'],regEmpty:'Nothing recorded yet.',regNote:'The last 300 actions are kept. Dev actions are always recorded.',
  regA:{alta:'Adds',permisos:'Changes the permissions of',veto:'Bans',readmision:'Readmits',restablecer:'Sets a new password for',restaurar:'Restores backup',velFija:'Locks the speed, in ticks per second:',velSuelta:'Unlocks the speed',
   reinicio:'Starts another game',union:'Sets a join code with permissions:',unionNo:'Removes the join code',unido:'Joins with the code',ajustes:'Changes settings:',admin:'Makes admin',descarga:'Downloads the game',abandona:'Leaves the game'},
- ajN:{resumen:'Summary on entry',votos:'Votes on large trades',avisos:'Price alerts',notas:'Notes on stocks',carteras:'Individual portfolios',
+ ajN:{inmUrb:'Urban planning',inmNor:'Regulation',inmCic:'Cycle and bubble',inmSuc:'Property incidents',resumen:'Summary on entry',votos:'Votes on large trades',avisos:'Price alerts',notas:'Notes on stocks',carteras:'Individual portfolios',
   retos:'Challenges',registro:'Action log',pestana:'Browser tab notice',menciones:'@mentions',chatLento:'Chat slow mode',chat:'Always-visible chat',actividad:'Live activity',sistema:'System notifications',apuestas:'Bets',chatSeg:'slow mode seconds',velEmpate:'speed tie',votoModo:'how proposals pass',temporada:'seasons',tempAnios:'season years',tempFecha:'end date',votoMin:'minimum amount',votoLev:'leverage',listaRetos:'challenge list'},
- ajD:{resumen:'On entry, each person sees what the others have done since their last visit.',
+ ajD:{inmUrb:'New metro lines, rezoning, and districts that become fashionable or decline.',inmNor:'Rent caps, changes to the purchase tax and renovation grants.',inmCic:'Bubbles that inflate prices across the city and then burst.',inmSuc:'Breakdowns, building levies, squatters and inspections in the players’ property.',
+  resumen:'On entry, each person sees what the others have done since their last visit.',
   votos:'Large trades in the shared portfolio need the approval of someone else who can trade.',
   avisos:'Anyone can ask for an alert when a stock reaches a price. It shows up in the news.',
   notas:'A note everyone can see on each stock, such as “don’t sell before earnings”.',
@@ -1152,12 +1192,14 @@ function newGame(scn='normal',seed=newSeed()){
   startDay();
   for(let i=0;i<260*TPD;i++)tick();   // ~1 año de histórico generado con el mismo motor
   S.silent=false; S.d0=S.day; S.queue=[]; S.tilt={m:0,s:{}};
-  if(!SRV)inmNueva();                                                        // en la compartida abre en el tick que fija el servidor
+  if(!SRV){inmNueva();inm3()}                                                // en la compartida abre en el tick que fija el servidor
   S.eqH=[{t:S.date,e:S.start,i:r2(S.idx.c)}];
   news('welcome',null,'wa');
   save();
 }
 
+// familias de noticias de inmuebles que no quieres ver en tu teletipo (cada jugador las suyas; las que ocurren las decide el admin)
+let TELE=(()=>{try{return JSON.parse(localStorage.getItem('corro.tele'))||[]}catch(_){return []}})();
 // las noticias se guardan como clave + datos, y se traducen al mostrarlas
 let breaking=null;
 function news(k,a=null,c='',big=false){
@@ -1429,7 +1471,7 @@ function yearEnd(y){
   else if(due<-.005){S.cash-=due;S.taxPaid+=due;news('taxRefund',{y,v:-due},'up');}   // se devuelve la retención sobrante
   S.carry=S.carryL.reduce((a,c)=>a+c.v,0);
   const ti=Math.round(Math.max(0,S.yr.inm||0)*.21*100)/100;               // alquileres: 21 % del rendimiento neto
-  if(ti>.005){S.cash-=ti;S.taxPaid+=ti}
+  if(ti>.005){S.cash-=ti;S.taxPaid+=ti;news('taxInm',{y,tax:ti},'dn')}
   S.yr={real:0,fees:0,int:0,div:0,wht:0,inm:0};
   const b=[...S.eqH].reverse().find(e=>new Date(e.t).getFullYear()<y)||S.eqH[0];   // resumen del año frente al índice
   if(b){const r=equity()/b.e-1,i=S.idx.c/b.i-1;news('yearSum',{y,r,i},cls(r-i),true);if(S.autoPause&&!accOther)S.speed=0;
@@ -1505,14 +1547,20 @@ const BARRIOS=[['Casco Viejo',4200,.042,.06,.02,[150,70,120,90]],['Ensanche',380
   ['Campus',2600,.062,.06,.025,[420,40,110,110]],['Puerto',3000,.055,.08,.02,[20,165,125,110]],['San Lázaro',1900,.068,.06,.015,[275,165,140,110]],
   ['Las Huertas',1500,.07,.05,.01,[20,40,125,120]],['Mirador',2300,.058,.09,.045,[420,155,110,120]],['Polígono Norte',1100,.08,.07,.01,[150,240,120,42]]];
 // tipo: m² mínimo y máximo, factor de precio, puntos extra de rentabilidad
-const INMT={piso:[45,140,1,0],local:[40,220,.9,.015],garaje:[12,12,.5,-.005],trastero:[5,5,.45,-.01]};
+const INMT={piso:[45,140,1,0],local:[40,220,.9,.015],garaje:[12,12,.5,-.005],trastero:[5,5,.45,-.01],solar:[140,420,1,0],edificio:[240,600,.8,-.01]};
 const accId=()=>S.accOn??'yo', inmAcc=(o,f)=>o===accId()?f():withAcc(o,f);   // sin partida compartida solo hay una cartera, «yo»
 function irng(){const I=S.inm;I.rs=I.rs+0x6D2B79F5|0;let x=Math.imul(I.rs^I.rs>>>15,1|I.rs);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}
 const irn=()=>Math.sqrt(-2*Math.log(1-irng()))*Math.cos(6.283185307*irng());
-const inmVal=it=>Math.round(S.inm.b[it.b].i*it.m2*INMT[it.t][2]*(.75+.5*it.e)/100)*100;
-const inmRenta=it=>Math.round(inmVal(it)*(BARRIOS[it.b][2]+INMT[it.t][3])/12/10)*10;   // alquiler mensual de mercado
+// un solar vale lo que deja construir en él: el precio de la vivienda nueva menos la obra y el margen (en los barrios baratos, casi nada)
+const OBRA={solar:1650,edificio:900}, inmSuelo=it=>{const i=S.inm.b[it.b].i;return Math.round(it.m2*Math.max(.1*i,1.025*i-OBRA.solar)/100)*100};
+const inmVal=it=>it.t==='solar'?inmSuelo(it):Math.round(S.inm.b[it.b].i*it.m2*INMT[it.t][2]*(.75+.5*it.e)/100)*100;
+const inmPisos=it=>Math.max(2,Math.round(it.m2/70)), inmEntero=it=>it.t==='solar'||it.t==='edificio';   // viviendas que salen al construir o dividir
+const inmAyuda=()=>S.inm.ayuda?.7:1;                                     // las ayudas públicas pagan el 30 % de reformas y rehabilitaciones
+const inmObraCoste=it=>Math.round(it.m2*OBRA[it.t]*(it.t==='edificio'?inmAyuda():1)), inmRefCoste=(it,n)=>Math.round(REF[n-1][0]*it.m2*inmAyuda());
+const inmRenta=it=>it.t==='solar'?0:Math.round(inmVal(it)*(BARRIOS[it.b][2]+INMT[it.t][3])/12/10)*10;   // alquiler mensual de mercado
 const inmDeuda=it=>it.h?it.h.s+(it.h.a||0):0;
-const inmPatr=()=>{let v=0;if(S.inm){const a=accId();for(const it of S.inm.it)if(it.o===a)v+=inmVal(it)-inmDeuda(it)}return v};   // valor menos lo que se debe al banco
+const inmVale=it=>inmVal(it)+(it.ob?.k?it.rf:0);                         // en construcción, la obra ya pagada cuenta: no es dinero perdido
+const inmPatr=()=>{let v=0;if(S.inm){const a=accId();for(const it of S.inm.it)if(it.o===a)v+=inmVale(it)-inmDeuda(it)}return v};   // valor menos lo que se debe al banco
 // hipoteca (sistema francés): tipo fijo al firmar o variable (tipo oficial + 1 punto), revisado cada mes
 const REF=[[120,10,.1],[400,40,.3],[850,90,.6]];                          // reforma: € por m², días de obra y cuánto mejora el estado
 const hipTipo=h=>h.v?(S.rate+1)/100:h.i;
@@ -1530,26 +1578,35 @@ function inmNueva(){
   BARRIOS.forEach((_,b)=>{for(let i=0;i<24;i++)S.inm.it.push(inmItem(b,i<15?'piso':i<19?'local':i<22?'garaje':'trastero'))});
   inmAnuncios();
 }
+// fase 3: solares y edificios, ofertas entre jugadores y eventos. En la partida compartida empieza en el tick que fija el servidor (INM3K),
+// para no cambiar lo que ya ha pasado en las partidas en marcha
+function inm3(){
+  const I=S.inm;Object.assign(I,{f3:1,fam:{urb:1,nor:1,cic:1,suc:1},of:[],ofN:0,itp:.08,tope:0,ayuda:0,cic:null});
+  for(let i=0;i<24;i++){const it=inmItem(i%9,i<13?'solar':'edificio');it.e=i<13?.5:Math.round((.1+.35*irng())*100)/100;if(i%3===0)it.v=Math.round(inmVal(it)*(.92+.2*irng())/100)*100;I.it.push(it)}
+}
 // la ciudad mantiene unos 30 anuncios: se retiran algunos y salen otros, a precios cerca del de mercado
 function inmAnuncios(){
   const L=S.inm.it.filter(x=>x.o===null);
   for(const it of L)if(it.v&&irng()<.01)it.v=null;
   let n=L.filter(x=>x.v).length;
-  for(let tries=0;n<30&&tries<200;tries++){const it=L[Math.floor(irng()*L.length)];if(!it.v){it.v=Math.round(inmVal(it)*(.92+.2*irng())/100)*100;n++}}
+  for(let tries=0;n<(S.inm.f3?40:30)&&tries<200;tries++){const it=L[Math.floor(irng()*L.length)];if(!it.v){it.v=Math.round(inmVal(it)*(.92+.2*irng())/100)*100;n++}}
 }
 // un día de la ciudad: precios por barrio, compradores simulados, inquilinos y, al cambiar de mes, rentas y gastos
 function inmDia(){
   const I=S.inm;I.h.push(S.idx.c);if(I.h.length>130)I.h.shift();
   const bolsa=I.h.length>=130?I.h[65]/I.h[0]-1:0, mes=new Date(S.date).getMonth();
-  I.b.forEach((b,k)=>{const B=BARRIOS[k];b.i*=Math.exp((B[4]+.15*bolsa-.02*(S.rate-3))/DPY+B[3]/Math.sqrt(DPY)*irn())});
+  I.b.forEach((b,k)=>{const B=BARRIOS[k];b.i*=Math.exp((B[4]+.15*bolsa-.02*(S.rate-3))/DPY+B[3]/Math.sqrt(DPY)*irn()+(I.cic?.d||0)+(b.ev?.d||0))});
   for(const it of I.it){
     if(it.o===null){if(it.v&&irng()<.015*(inmVal(it)/it.v)**4)it.v=null;continue}   // otro comprador se lo lleva
     const o=it.o;
     if(it.v&&irng()<.02*(inmVal(it)/it.v)**6){const p=it.v;inmAcc(o,()=>inmCobra(it,p*.97));inmLog(o,'inmVendido',{p});inmLibre(it);continue}
-    if(it.h?.sub&&S.day>=it.h.sub){const p=Math.round(inmVal(it)*.7);inmAcc(o,()=>inmCobra(it,p));inmLog(o,'inmSubasta',{p});inmLibre(it);continue}   // subasta: la deuda que quede sigue siendo tuya
+    if(it.h?.sub&&S.day>=it.h.sub){const p=Math.round(inmVal(it)*.7);inmAcc(o,()=>inmCobra(it,p));inmLog(o,'inmSubasta',{p},'dn');inmLibre(it);continue}   // subasta: la deuda que quede sigue siendo tuya
+    if(it.ob?.lic===S.day)inmLog(o,'inmLicOk');
+    if(it.ob?.k&&S.day>=it.ob.fin){inmReparte(it);continue}
     if(it.ob&&S.day>=it.ob.fin){it.e=Math.min(1,it.e+REF[it.ob.n-1][2]);const x=it.ob.x;inmAcc(o,()=>{S.cash-=x});it.rf=(it.rf||0)+x;it.ob=null;inmLog(o,'inmObraFin',{x})}
-    if(it.r&&!it.q&&!it.ob&&irng()<.04*(inmRenta(it)/it.r)**4)it.q={r:it.r,hasta:S.day+DPY};
-    if(it.q&&S.day>=it.q.hasta){if(it.r)it.q={r:Math.round(it.q.r*(1+S.infl/100)),hasta:S.day+DPY};else{it.q=null;it.e=Math.max(.1,Math.round((it.e-.06*irng())*100)/100)}}   // renovación con la inflación, o se va y deja algún desperfecto
+    if(it.ok&&S.day>=it.ok){it.ok=0;it.e=Math.max(.1,Math.round((it.e-.05)*100)/100);inmLog(o,'inmOkFin')}
+    if(it.r&&!it.q&&!it.ob&&!it.ok&&irng()<.04*(inmRenta(it)/it.r)**4)it.q={r:inmTope(it),hasta:S.day+DPY};
+    if(it.q&&S.day>=it.q.hasta){if(it.r)it.q={r:Math.round(it.q.r*(1+(I.tope&&it.t==='piso'?0:S.infl)/100)),hasta:S.day+DPY};else{it.q=null;it.e=Math.max(.1,Math.round((it.e-.06*irng())*100)/100)}}   // renovación con la inflación, o se va y deja algún desperfecto
   }
   if(irng()<.008){const it=inmItem(Math.floor(irng()*9),'piso',true);it.v=Math.round(inmVal(it)*1.05/100)*100;I.it.push(it)}   // obra nueva
   inmAnuncios();
@@ -1559,18 +1616,62 @@ function inmDia(){
         S.cash+=(ok?it.q.r:0)-g;let int=0;                              // renta (salvo impago) menos IBI y comunidad
         const h=it.h;if(h){const c=hipCuota(h);int=h.s*hipTipo(h)/12;
           if(S.cash>=c){S.cash-=c;h.s=Math.max(0,h.s-(c-int));h.n--;}
-          else{h.a=Math.round(((h.a||0)+c)*100)/100;h.m=(h.m||0)+1;inmLog(o,h.m>=3?'inmEmbargo':'inmImpago',{m:h.m});if(h.m>=3&&!h.sub)h.sub=S.day+42}
+          else{if(I.f3){h.s-=c-int;h.n--}                                 // el capital de la cuota pasa a los atrasos: se debe una vez, no dos
+            h.a=Math.round(((h.a||0)+c)*100)/100;h.m=(h.m||0)+1;inmLog(o,h.m>=3?'inmEmbargo':'inmImpago',{m:h.m},'dn');if(h.m>=3&&!h.sub)h.sub=S.day+42}
           if(h.s<1&&!h.a)it.h=null}
         if(it.q)S.yr.inm=(S.yr.inm||0)+((ok?it.q.r:0)-g-int)*(it.t==='piso'?.4:1);   // rendimiento del alquiler (vivienda: reducción del 60 %)
+        if(I.f3&&I.fam.suc)inmSuceso(it,o);
       })}}
+  if(I.f3)inmEventos();
 }
-// lo que cuesta comprar con los gastos: ITP 8 % (IVA 10 % en obra nueva) y 1,5 % de notaría y registro
-const inmCoste=it=>Math.round(it.v*(1+(it.nuevo?.10:.08)+.015));
+const inmTope=it=>S.inm.tope&&it.t==='piso'?Math.min(it.r,Math.round(inmRenta(it)*.9)):it.r;   // con tope, el alquiler de una vivienda no pasa del 90 % del de mercado
+// obra acabada: el solar o el edificio se convierte en varios pisos, que se reparten el coste y la hipoteca
+function inmReparte(it){
+  const o=it.o,{n,x}=it.ob;inmAcc(o,()=>{S.cash-=x});it.rf=(it.rf||0)+x;
+  const h=it.h&&{...it.h,s:it.h.s/n,a:Math.round((it.h.a||0)/n*100)/100};
+  Object.assign(it,{e:it.t==='solar'?1:.95,t:'piso',m2:Math.round(it.m2/n),ob:null,c:(it.c||0)/n,rf:it.rf/n,h});
+  for(let i=1;i<n;i++)S.inm.it.push({...it,id:S.inm.it.length,h:h&&{...h}});
+  inmLog(o,'inmPisosFin',{n,x});
+}
+// una vez al mes, a cada inmueble con dueño le puede pasar algo
+function inmSuceso(it,o){
+  const z=irng();if(z>=.025||it.t==='solar')return;
+  const di=(k,c=0)=>{S.cash-=c;if(it.q)S.yr.inm=(S.yr.inm||0)-c;inmLog(o,k,{c,b:it.b,t:it.t},'dn','suc')};
+  if(z<.011)di('inmAveria',Math.round(100+900*irng()));
+  else if(z<.016)di('inmDerrama',Math.round(inmVal(it)*(.005+.015*irng())));
+  else if(z<.02){if(!it.q&&!it.ob&&(it.t==='piso'||it.t==='local')){it.ok=S.day+40+Math.floor(irng()*80);it.v=null;di('inmOkupas')}}
+  else if(it.q&&it.q.r>1.15*inmRenta(it))di('inmInspeccion',Math.round(it.q.r*2));
+}
+// lo que le pasa a la ciudad: urbanismo, normativa, y ciclo y burbuja. El admin decide qué familias ocurren (I.fam)
+function inmEventos(){
+  const I=S.inm,F=I.fam,di=(f,k,c,a)=>news('inmEv',{f,k,...a},c);
+  I.of=I.of.filter(x=>S.day<x.fin);
+  for(const b of I.b)if(b.ev&&S.day>=b.ev.fin)b.ev=null;
+  if(I.tope&&S.day>=I.tope){I.tope=0;di('nor','topeFin','up')}
+  if(I.ayuda&&S.day>=I.ayuda){I.ayuda=0;di('nor','ayudaFin','wa')}
+  const baja=()=>{const n=120+Math.floor(irng()*130);I.cic={k:'baja',d:-(.22+.2*irng())/n,fin:S.day+n};di('cic','pincha','dn')};
+  if(I.cic&&S.day>=I.cic.fin){if(I.cic.k==='sube'&&F.cic)baja();else{if(I.cic.k==='baja')di('cic','suelo','up');I.cic=null}}
+  else if(!I.cic&&F.cic&&irng()<({crisis08:.4,bubble:1}[S.scn]||.25)/DPY){
+    if(S.scn==='crisis08')baja();else{const n=250+Math.floor(irng()*250);I.cic={k:'sube',d:(.18+.22*irng())/n,fin:S.day+n};di('cic','burbuja','up')}}
+  if(F.urb&&irng()<2/DPY){const z=irng(),b=Math.floor(irng()*9),r=irng();
+    if(z<.85){const k=z<.3?'metro':z<.6?'moda':'degrada',v=k==='metro'?.06+.08*r:k==='moda'?.05+.07*r:-.05-.07*r;I.b[b].ev={d:v/120,fin:S.day+120};di('urb',k,v>0?'up':'dn',{b})}
+    else{const L=I.it.filter(x=>x.t==='solar'&&!x.ob);if(L.length){const it=L[Math.floor(r*L.length)];it.m2=Math.round(it.m2*1.3);if(it.o===null&&it.v)it.v=inmVal(it);di('urb','recal','up',{b:it.b,m:it.m2})}}}
+  if(F.nor&&irng()<.75/DPY){const z=irng(),r=irng();
+    if(z<.35){if(!I.tope){I.tope=S.day+250+Math.floor(r*250);di('nor','tope','wa')}}
+    else if(z<.7){const L=[.06,.07,.08,.09,.1].filter(x=>x!==I.itp),v=L[Math.floor(r*L.length)];di('nor','itp',v>I.itp?'dn':'up',{v});I.itp=v}
+    else if(!I.ayuda){I.ayuda=S.day+125+Math.floor(r*125);di('nor','ayuda','up')}}
+}
+// lo que cuesta comprar con los gastos: ITP, que empieza en el 8 % (IVA del 10 % en obra nueva), y 1,5 % de notaría y registro
+const inmItp=it=>it.nuevo?.10:S.inm.itp??.08, inmCoste=(it,p=it.v)=>Math.round(p*(1+inmItp(it)+.015));
 // hipoteca nueva: hasta el 80 % en vivienda y el 65 % en lo demás, a 5-30 años; fija a tipo oficial + 1,5 o variable a + 1
 function inmHip(it,anios,vari){return {s:Math.round(it.v*(it.t==='piso'?.8:.65)),n:anios*12,i:(S.rate+1.5)/100,v:!!vari,m:0,a:0,sub:0}}
-const inmLog=(o,k,a)=>{if(o===accId()&&!alDia&&!S.silent&&(!SRV||o===ME.id||o==='*'))say('up',k,a)};
+// aviso para el dueño: en el teletipo y, si es tu cartera o la común, también junto a la orden (f: familia del evento, para poder ocultarla)
+const inmLog=(o,k,a,c='up',f)=>{inmAcc(o,()=>news('inm',{k,a,f,o},c));if(o===accId()&&!alDia&&!S.silent&&(!SRV||o===ME.id||o==='*'))say(c,k,a)};
 // órdenes de la cartera activa (o la que diga el registro en la partida compartida)
-function inmAct(a,d){
+// u: quién da la orden (solo en la partida compartida)
+function inmAct(a,d,u){
+  if(a==='inmFam'){if(S.inm)S.inm.fam=d;return null}
+  if(a==='inmContra'||a==='inmAcepta'||a==='inmRechaza')return inmResponde(a,d,u);
   const it=S.inm?.it[d.id];if(!it)return {k:'inmNo'};const yo=accId();
   if(a==='inmCompra'){
     if(it.o!==null||!it.v)return {k:'inmNo'};
@@ -1579,7 +1680,20 @@ function inmAct(a,d){
     if(S.cash<total)return {k:'inmSinDinero',a:money(total)};
     S.cash-=total;Object.assign(it,{o:yo,c:it.v,rf:0,v:null,nuevo:false,r:0,q:null,h:H,ob:null});return null;
   }
+  if(a==='inmOferta'){                                                 // oferta a otro jugador: no se paga nada hasta que la acepta
+    const I=S.inm;if(!I.f3||it.o===null||it.o===yo||it.ob?.k)return {k:'inmNo'};
+    if(S.cash<inmCoste(it,d.p))return {k:'inmSinDinero',a:money(inmCoste(it,d.p))};
+    I.of=I.of.filter(x=>x.it!==it.id||x.de!==yo);if(I.of.filter(x=>x.de===yo).length>=10)return {k:'inmOfMuchas'};
+    I.of.push({id:++I.ofN,it:it.id,de:yo,a:it.o,p:d.p,tu:'a',u,fin:S.day+42});inmLog(it.o,'inmOfRec',{n:yo,p:d.p});return null;
+  }
   if(it.o!==yo)return {k:'inmNo'};
+  if(it.ok&&['inmVenta','inmAlq','inmUrgente','inmReforma','inmConstruir'].includes(a))return {k:'inmOkNo'};
+  if(it.ob?.k&&['inmVenta','inmAlq','inmUrgente','inmReforma','inmConstruir'].includes(a)||inmEntero(it)&&a==='inmReforma'||it.t==='solar'&&a==='inmAlq')return {k:'inmObraNo'};
+  if(a==='inmConstruir'){                                              // licencia y obra; se paga al empezar y puede retrasarse y encarecerse
+    if(!S.inm.f3||!inmEntero(it)||it.q||it.ob)return {k:'inmObraNo'};const c=inmObraCoste(it),sol=it.t==='solar';if(S.cash<c)return {k:'inmSinDinero',a:money(c)};
+    S.cash-=c;const lic=S.day+(sol?40:20)+Math.floor(irng()*(sol?40:20)),dur=(sol?180:90)*(1+(irng()<.35?irng()*.4:0));
+    Object.assign(it,{rf:(it.rf||0)+c,v:null,r:0,ob:{k:1,n:inmPisos(it),lic,fin:lic+Math.round(dur),x:irng()<.35?Math.round(c*irng()*.2):0}});return null;
+  }
   if(a==='inmPrestamo'){                                               // préstamo con el inmueble de garantía: hasta la mitad de su valor
     const p=Math.min(d.p,Math.round(inmVal(it)*.5-inmDeuda(it)));if(p<=0)return {k:'inmSinGarantia'};
     const H=it.h?{...it.h,s:it.h.s+p}:{s:p,n:120,i:(S.rate+2.5)/100,v:false,m:0,a:0,sub:0},g=inmIngresos();
@@ -1589,7 +1703,7 @@ function inmAct(a,d){
   if(a==='inmAmortizar'){if(!it.h)return {k:'inmNo'};const p=Math.min(d.p,it.h.s,S.cash);S.cash-=p;it.h.s-=p;if(it.h.s<1&&!it.h.a)it.h=null;return null}
   if(a==='inmAlDia'){const h=it.h;if(!h?.a)return {k:'inmNo'};if(S.cash<h.a)return {k:'inmSinDinero',a:money(h.a)};S.cash-=h.a;Object.assign(h,{a:0,m:0,sub:0});return null}
   if(a==='inmReforma'){
-    if(it.q||it.ob)return {k:'inmObraNo'};const R=REF[d.n-1],c=R[0]*it.m2;if(S.cash<c)return {k:'inmSinDinero',a:money(c)};
+    if(it.q||it.ob)return {k:'inmObraNo'};const R=REF[d.n-1],c=inmRefCoste(it,d.n);if(S.cash<c)return {k:'inmSinDinero',a:money(c)};
     S.cash-=c;it.rf=(it.rf||0)+c;                                      // puede retrasarse y encarecerse (lo que se pasa se paga al acabar)
     it.ob={n:d.n,fin:S.day+Math.round(R[1]*(1+(irng()<.3?irng()*.5:0))),x:irng()<.3?Math.round(c*irng()*.25):0};return null;
   }
@@ -1597,6 +1711,22 @@ function inmAct(a,d){
   if(a==='inmAlq'){it.r=d.p;return null}
   if(a==='inmUrgente'){inmCobra(it,Math.round(inmVal(it)*.8));inmLibre(it);return null}
   return {k:'inmNo'};
+}
+// contestar a una oferta: tu dice a quién le toca («a», el dueño; «de», el comprador) y u quién puso el último precio
+function inmResponde(a,d,u){
+  const I=S.inm,o=I?.of?.find(x=>x.id===d.id),yo=accId();if(!o||o.a!==yo&&o.de!==yo)return {k:'inmOfNo'};
+  const it=I.it[o.it],otro=o.a===yo?o.de:o.a,fuera=()=>{I.of=I.of.filter(x=>x!==o)};
+  if(it.o!==o.a||it.ob?.k){fuera();return {k:'inmOfNo'}}
+  if(a==='inmRechaza'){fuera();inmLog(otro,'inmOfNoQ',{n:yo},'wa');return null}
+  if(o[o.tu]!==yo)return {k:'inmOfEspera'};
+  if(a==='inmContra'){Object.assign(o,{p:d.p,tu:o.tu==='a'?'de':'a',u,fin:S.day+42});inmLog(otro,'inmOfContra',{n:yo,p:d.p});return null}
+  if(o.u===u)return {k:'inmOfTu'};                                     // nadie cierra solo un trato entre su cartera y la común
+  const paga=inmCoste(it,o.p),caja=c=>inmAcc(c,()=>S.cash);
+  if(caja(o.de)<paga)return o.de===yo?{k:'inmSinDinero',a:money(paga)}:{k:'inmOfSin'};
+  if(caja(o.a)+o.p<inmDeuda(it))return {k:'inmOfDeuda'};
+  inmAcc(o.a,()=>inmCobra(it,o.p));inmAcc(o.de,()=>{S.cash-=paga});
+  Object.assign(it,{o:o.de,c:o.p,rf:0,v:null,h:null});I.of=I.of.filter(x=>x.it!==o.it);
+  inmLog(o.a,'inmVendido',{p:o.p});inmLog(o.de,'inmOfHecha',{p:paga});return null;
 }
 function marginCheck(){
   const g=grossExp(); if(!g||equity()>=MARGIN.closeOut*g/S.lev)return;
@@ -1736,6 +1866,7 @@ const VIEWS=['i','d6','d2','acc'];
 function applyLang(){
   document.title=t('title'); document.documentElement.lang=LANG;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  renderInmBtn();
   document.querySelectorAll('[data-tt]').forEach(e=>e.title=t(e.dataset.tt));
   document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
   document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
@@ -1801,6 +1932,7 @@ function spark(o){
   return `<svg width="72" height="20" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${a[a.length-1]>=a[0]?'#7CC99B':'#E8846F'}" stroke-width="1.4"/></svg>`;
 }
 function newsText(n){
+  if(n.k==='inm')return (SRV&&n.a.o!==S.accOn?esc(accName(n.a.o))+': ':'')+t(n.a.k,n.a.a);
   if(n.w)return esc(accName(n.w))+': '+newsText({...n,w:null});
   if(!n.k)return (n.t||'').replace(/^[^\p{L}\p{N}¿¡]+/u,'');                      // noticias de partidas antiguas
   const a=n.a;
@@ -1896,8 +2028,10 @@ function render(force){
   $('ords').innerHTML=S.orders.map(o=>`<div class="o"><span>${o.side==='buy'?`<span class="up">${t('oBuy')}</span>`:`<span class="dn">${t('oSell')}</span>`} ${o.q} ${o.sym} ${ol(o)}${o.tif==='day'?`, ${t('oDay')}`:''}</span><button data-c="${o.id}">${t('cancel')}</button></div>`).join('')||`<span class="mu" style="font-size:13px">${t('ordsEmpty')}</span>`;
   const ev=upcoming(), ds=d=>new Date(d).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
   $('cal').innerHTML=ev.map(e=>`<div class="ev"><span class="t">${e.dd===0?t('calToday'):ds(e.date)}${e.hm?' '+e.hm:''}</span><span>${t('cal_'+e.k,e.a)}</span></div>`).join('')||`<span class="mu" style="font-size:13px">${t('calEmpty')}</span>`;
-  const nh=S.news.map(n=>`<div class="${n.c||''}"><span class="t">${n.d||dstr(n.ms)+' '+tstr(n.mi)}</span><span>${newsText(n)}</span>${SRV?rxHtml(n):''}</div>`).join('');
+  const nh=S.news.filter(n=>!TELE.includes(n.a?.f)&&(n.k!=='inm'||!SRV||[S.accOn,ME.id,'*'].includes(n.a.o))).map(n=>`<div class="${n.c||''}"><span class="t">${n.d||dstr(n.ms)+' '+tstr(n.mi)}</span><span>${newsText(n)}</span>${SRV?rxHtml(n):''}</div>`).join('');
   if(nh!==newsCache)$('news').innerHTML=newsCache=nh;              // solo si cambia: así se pueden pulsar las reacciones
+  // con Inmuebles abierta, los datos se ponen al día sin cerrar la lista que tengas desplegada
+  if(!$('inm').hidden&&S.day!==inmDiaV&&(force||now-inmT>1000)&&document.activeElement?.tagName!=='SELECT'){inmDiaV=S.day;inmT=now;inmRender()}
   if(force||S.minute===0)renderStats();
   drawChart();
 }
@@ -2141,9 +2275,9 @@ async function propose(tipo,datos){
   try{const r=await srvPost('proponer',{tipo,datos});r.ok?say('wa','voSent'):say('dn','errGen')}catch(_){say('dn','errGen')}
 }
 const ordLbl=d=>d.type==='mkt'?t('mkt'):d.type==='lim'?`${t('oLim')} ${fmt(d.px)}`:d.type==='stop'?`${t('oStop')} ${fmt(d.px)}`:d.type==='moo'?t('oMoo'):t('oMoc');
-const voteTxt=x=>x.tipo==='lev'?t('voLev',x.d.l):t('voOrd',{w:t(x.d.side==='buy'?'oBuy':'oSell'),q:x.d.q,sym:esc(x.d.sym),ty:ordLbl(x.d),v:money(x.d.v)});
+const voteTxt=x=>x.tipo==='lev'?t('voLev',x.d.l):x.tipo==='inm'?t('voInm',{a:x.d.a,n:S.inm&&inmDe(x.d.a,x.d.d)?inmNom(inmDe(x.d.a,x.d.d)):'—',v:money(x.d.v)}):t('voOrd',{w:t(x.d.side==='buy'?'oBuy':'oSell'),q:x.d.q,sym:esc(x.d.sym),ty:ordLbl(x.d),v:money(x.d.v)});
 async function execProposal(x){
-  if(!(x.tipo==='lev'?setLev(x.d.l,true):placeOrder(x.d,true)))return salaSay('wa','voFail');
+  if(!(x.tipo==='lev'?setLev(x.d.l,true):x.tipo==='inm'?inmOrden(x.d.a,x.d.d,true):placeOrder(x.d,true)))return salaSay('wa','voFail');
   try{await srvPost('cumplida',{id:x.id})}catch(_){}
   salaSay('up','voDone');renderSala(true);
 }
@@ -2220,7 +2354,7 @@ const seg=ms=>{let r=RELOJ[0];for(const x of RELOJ)if(x.t<=ms)r=x;return r};
 const tickAt=ms=>{const r=seg(ms);return r.k+Math.max(0,ms-r.t)/1000*r.v};
 function takePartida(p){
   if(p.gen!==GEN)return location.reload();                       // otra partida o una copia recuperada: se empieza de nuevo
-  FIJA=p.fija||null;VQ=p.vq||null;RELOJ=p.reloj;KFIN=p.kFin??null;INMK=p.inmK??INMK;
+  FIJA=p.fija||null;VQ=p.vq||null;RELOJ=p.reloj;KFIN=p.kFin??null;INMK=p.inmK??INMK;INM3K=p.inm3K??INM3K;
   for(const e of p.log)if(e.n>lastN){LOGQ.push(e);lastN=e.n}
 }
 async function sendEv(a,d,c){
@@ -2232,7 +2366,7 @@ function applyEv(e){
   NICK[e.u]=e.nick;appN=e.n;
   if(e.a.startsWith('apuesta')){const r=betEv(e);if(e.u===ME.id&&!alDia)say(r?'dn':'up',r||'apOk');return}
   if(e.a==='alta'){if(!hasAcc(e.u)){S.cuentas[e.u]=newAcc();if(e.u===ME.id)accShow()}return}
-  if(e.a.startsWith('inm')){const r=withAcc(e.c,()=>inmAct(e.a,e.d));if(e.u===ME.id&&!alDia){r?say('dn',r.k,r.a):say('up','inmOk');$('inmMsg').innerHTML=$('msg').innerHTML}if(!$('inm').hidden)inmRender();return}
+  if(e.a.startsWith('inm')){const r=withAcc(e.c,()=>inmAct(e.a,e.d,e.u));if(e.u===ME.id&&!alDia){r?say('dn',r.k,r.a):say('up','inmOk');$('inmMsg').innerHTML=$('msg').innerHTML}if(!$('inm').hidden)inmRender();return}
   const r=withAcc(e.c,()=>{actor=e.nick;try{
     if(e.a==='orden')return doOrder(e.d);
     if(e.a==='lev')return doLev(e.d.l);
@@ -2252,13 +2386,13 @@ function applyDue(){
 }
 // economía viva: al cerrar cada día, una huella del estado (precios, carteras y azar) para comprobar que todos calculan lo mismo,
 // y, cada minuto, una foto comprimida del estado para que quien entre empiece desde ahí
-let pausaK=-1,fotoK=-1,INMK=-1,VER=0,CARGA=0,hDay=-1,HU=null,huSent=null,appN=0,fotoT=0,fotoVa=false;
+let pausaK=-1,fotoK=-1,INMK=-1,INM3K=-1,VER=0,CARGA=0,hDay=-1,HU=null,huSent=null,appN=0,fotoT=0,fotoVa=false;
 function fnv(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(16)}
 // la huella y la foto se identifican por el tick: al cerrar cada día y también al quedarse el mercado en pausa,
 // que es cuando más se entra en una partida (sin foto, quien entra recalcula la partida entera)
 function huella(){
   const acc=[S.accOn,...Object.keys(S.cuentas||{})].sort().map(n=>withAcc(n,()=>[n,S.cash,Object.entries(S.pos).map(([k,q])=>[k,q.q,q.avg]),S.orders.length]));
-  return {g:GEN,d:S.k,h:fnv(JSON.stringify([RS,S.k,S.stocks.map(lastOf),acc,S.inm&&[S.inm.rs,S.inm.b.map(b=>b.i),S.inm.it.map(x=>[x.o,x.v,x.r,x.q,x.h])]]))};
+  return {g:GEN,d:S.k,n:appN,h:fnv(JSON.stringify([RS,S.k,S.stocks.map(lastOf),acc,S.inm&&[S.inm.rs,S.inm.b.map(b=>b.i),S.inm.it.map(x=>[x.o,x.v,x.r,x.q,x.h]),...S.inm.f3?[S.inm.of,S.inm.fam,S.inm.itp,S.inm.tope,S.inm.ayuda,S.inm.cic,S.inm.it.map(x=>[x.t,x.m2,x.e,x.ob,x.ok])]:[]]]))};
 }
 function diaCerrado(){
   hDay=S.day;if(S.silent)return;HU=huella();
@@ -2287,7 +2421,7 @@ function cfParam(){
 async function srvPulse(){
   if(!SRV||!ME||!S||!RELOJ)return;
   const mio=!alDia&&hasAcc(ME.id)?withAcc(ME.id,()=>`&e=${r2(equity())}&d=${S.date}`):'';
-  try{const t0=Date.now(),o=await srvGet(`pulso&vel=${miVel??''}&vis=${document.hidden?0:1}&m=${seenMsg()}&desde=${lastN}`+mio+cfParam()+huParam());
+  try{const t0=Date.now(),o=await srvGet(`pulso&f=3&vel=${miVel??''}&vis=${document.hidden?0:1}&m=${seenMsg()}&desde=${lastN}`+mio+cfParam()+huParam());
     OFF=o.ahora-(t0+Date.now())/2;SAFE=o.ahora;srvWarned=false;
     if(o.ver&&VER&&o.ver!==VER||o.volver>CARGA)return location.reload();   // versión nueva del juego, o dos navegadores calcularon distinto: se vuelve a la última foto buena
     fotoT=Math.max(fotoT,o.fotoT||0);if(o.fotoK!=null)fotoK=o.fotoK;
@@ -2307,12 +2441,13 @@ async function srvPulse(){
   renderSrvBar();renderVel();renderChat();renderJug();
 }
 const seenKey=()=>'corro.msg.'+ME.id, seenMsg=()=>{try{return +localStorage.getItem(seenKey())||0}catch(_){return 0}};
+function renderInmBtn(){const n=SRV&&S?inmTocan():0;pon($('bInm'),t('inmBtn')+(n?` <span class="badge" aria-label="${esc(t('inmOfAria',n))}">${n}</span>`:''))}
 function renderSrvBar(){
   if(!SRV||!ME)return;
   $('srvBar').hidden=false;
   pon($('srvBar'),`<b title="${esc(t('srvAs',ME.nombre))}">${esc(SALA.nombre)}</b> `+
     `<button class="sutil" id="bCart" aria-label="${esc(t('cartAria'))}">${esc(t('cartLbl',S.accOn==='*'?t('accComun'):t('cartTuya')))}</button>`);
-  $('bMis').hidden=false;const rk=rankTxt();$('bRank').hidden=!rk;$('bRank').textContent=rk;
+  renderInmBtn();$('bMis').hidden=false;const rk=rankTxt();$('bRank').hidden=!rk;$('bRank').textContent=rk;
   const unread=Math.max(0,lastMsg-seenMsg()), vo=VOTOS+VOTOS_OK;
   $('bSala').hidden=false;pon($('bSala'),esc(t('salaBtn'))+(unread?` <span class="badge" aria-label="${esc(t('unread',unread))}">${unread}</span>`:'')+
     (MENC&&AJ('menciones')?` <span class="badge men" aria-label="${esc(t('menAria',MENC))}">@${MENC}</span>`:'')+
@@ -2559,8 +2694,13 @@ function betHtml(){
 
 // ---- ventana «Inmuebles»: plano de la ciudad, anuncios y mis inmuebles ----
 let inmTab='mer',inmBar=-1,inmSel=null,inmConf=null,inmPl=25,inmVar=0;   // inmSel: el que estás comprando; inmConf: 0 al contado y 1 con hipoteca, a falta de confirmar
-function inmOrden(a,d){
-  if(SRV){if(!can('operar'))return;sendEv(a,d,S.accOn);return}
+// una operación grande de la cartera común pasa antes por la votación (voted: ya tiene el visto bueno)
+const inmNom=it=>`${t('inmTipos')[it.t]} ${it.m2} m², ${BARRIOS[it.b][0]}`,inmDe=(a,d)=>S.inm.it[a==='inmContra'||a==='inmAcepta'?S.inm.of.find(o=>o.id===d.id)?.it:d.id];
+function inmImporte(a,d){const it=inmDe(a,d);return !it?0:a==='inmCompra'?inmCoste(it):a==='inmOferta'||a==='inmContra'?d.p:a==='inmAcepta'?S.inm.of.find(o=>o.id===d.id).p:a==='inmConstruir'&&inmEntero(it)?inmObraCoste(it):a==='inmReforma'?inmRefCoste(it,d.n):a==='inmUrgente'?inmVal(it)*.8:0}
+function inmOrden(a,d,voted){
+  if(SRV){if(!can('operar'))return false;
+    const v=inmImporte(a,d);if(!voted&&voteNeeded()&&v>SALA.ajustes.votoMin){propose('inm',{a,d,v:r2(v)}).then(()=>{$('inmMsg').innerHTML=$('msg').innerHTML});return true}
+    sendEv(a,d,voted?'*':S.accOn);return true}
   const r=inmAct(a,d);r?say('dn',r.k,r.a):say('up','inmOk');$('inmMsg').innerHTML=$('msg').innerHTML;inmRender();render(true);
 }
 function inmMapa(){
@@ -2572,44 +2712,57 @@ function inmMapa(){
       `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${col(I.b[k].i)}" stroke="${inmBar===k?'#0A1A15':'#B9B5A6'}" stroke-width="${inmBar===k?2.5:1}"/>`+
       `<text x="${x+8}" y="${y+20}">${esc(B[0])}</text><text class="p" x="${x+8}" y="${y+36}">${Math.round(I.b[k].i).toLocaleString(LOC())} €/m²</text></g>`}).join('')+`</svg>`;
 }
-let inmVista='',inmSube=0;
+let inmVista='',inmSube=0,inmDiaV=-1,inmT=0;
 // cada vista empieza arriba; al repintar la misma, o al volver a los anuncios, todo se queda donde estaba
 function inmRender(){
   const B=$('inmBody'),v=inmTab+(inmSel??'')+(inmConf??''),f=v===inmVista?foto(B,true):null;if(inmVista==='mer')inmSube=B.scrollTop;
   inmPinta();f?f():B.scrollTop=v==='mer'?inmSube:0;inmVista=v;
 }
 function inmPinta(){
-  $('inmTabs').innerHTML=Object.entries(t('inmTabs')).map(([k,v])=>`<button class="txt${k===inmTab?' on':''}" data-it="${k}" role="tab" aria-selected="${k===inmTab}">${v}</button>`).join('');
+  const tocan=inmTocan();$('inmTabs').innerHTML=Object.entries(t('inmTabs')).filter(([k])=>k!=='jug'||SRV).map(([k,v])=>`<button class="txt${k===inmTab?' on':''}" data-it="${k}" role="tab" aria-selected="${k===inmTab}">${v}${k==='jug'&&tocan?` <span class="badge">${tocan}</span>`:''}</button>`).join('');
   const B=$('inmBody'),I=S.inm;if(!I){B.innerHTML=`<p class="mu2">${t('inmCerrado')}</p>`;return}
-  const nom=it=>`${t('inmTipos')[it.t]} ${it.m2} m², ${esc(BARRIOS[it.b][0])}`,yo=accId();
+  const yo=accId(),fecha=d=>dstr(S.date+(d-S.day)*86400000*7/5),extra=it=>it.t==='solar'?` <span class="mu">${t('inmCaben',inmPisos(it))}</span>`:it.t==='edificio'?` <span class="mu">${t('inmSalen',inmPisos(it))}</span>`:'';
   if(inmTab==='mer'&&inmSel!==null){
     B.innerHTML=inmCompraHtml();
   }else if(inmTab==='mer'){
     const L=I.it.filter(x=>x.o===null&&x.v&&(inmBar<0||x.b===inmBar)).sort((a,b)=>a.v-b.v);
-    B.innerHTML=inmMapa()+`<p class="mu2">${inmBar<0?'':`<button class="txt" data-bar="-1">${t('inmTodos')}</button> `}${t('inmNota')}</p>`+
-      table(t('inmH'),L.map(it=>`<tr><td>${esc(BARRIOS[it.b][0])}</td><td>${t('inmTipos')[it.t]}${it.nuevo?` <span class="mu">${t('inmNuevo')}</span>`:''}</td><td>${it.m2}</td>`+
-        `<td>${Math.round(it.e*100)} %</td><td class="n">${money(it.v)}</td><td>${Math.round(it.v/it.m2).toLocaleString(LOC())}</td><td>${money(inmRenta(it))}</td>`+
-        `<td>${pct(inmRenta(it)*12/it.v)}</td><td>${!SRV||can('operar')?`<button data-ic="${it.id}">${t('inmComprar')}</button>`:''}</td></tr>`),t('inmVacio'));
+    B.innerHTML=`<div class="inmArr">${inmMapa()}<div><p class="mu2">${inmBar<0?'':`<button class="txt" data-bar="-1">${t('inmTodos')}</button> `}${t('inmNota')}</p>`+(I.f3?`<p class="mu2"><b>${t('inmHoy',{itp:pctA(I.itp),tope:I.tope,ayuda:I.ayuda})}</b></p>`:'')+'</div></div>'+
+      table(t('inmH'),L.map(it=>`<tr><td>${esc(BARRIOS[it.b][0])}</td><td>${t('inmTipos')[it.t]}${it.nuevo?` <span class="mu">${t('inmNuevo')}</span>`:''}${extra(it)}</td><td>${it.m2}</td>`+
+        `<td>${it.t==='solar'?'—':Math.round(it.e*100)+' %'}</td><td class="n">${money(it.v)}</td><td>${Math.round(it.v/it.m2).toLocaleString(LOC())}</td><td>${it.t==='solar'?'—':money(inmRenta(it))}</td>`+
+        `<td>${it.t==='solar'?'—':pct(inmRenta(it)*12/it.v)}</td><td>${!SRV||can('operar')?`<button data-ic="${it.id}">${t('inmComprar')}</button>`:''}</td></tr>`),t('inmVacio'));
+  }else if(inmTab==='jug'){
+    B.innerHTML=I.f3?inmJugHtml(yo):`<p class="mu2">${t('inmCerrado')}</p>`;
   }else{
     const L=I.it.filter(x=>x.o===yo);
-    B.innerHTML=`<p>${t('inmTotal',money(inmPatr()))}</p>`+table(t('inmMiosH'),L.map(it=>`<tr><td>${nom(it)}</td><td class="n">${money(inmVal(it))}</td>`+
-      `<td>${it.q?t('inmAlquilado',money(it.q.r)):it.r?t('inmBusca',money(it.r)):t('inmLibre')}<br><input type="number" min="0" step="10" data-ia="${it.id}" placeholder="${t('inmAlqPh')}" aria-label="${t('inmAlqPh')}" value="${it.r||''}"> <button data-iap="${it.id}">${t('inmPedir')}</button></td>`+
-      `<td>${it.v?t('inmEnVenta',money(it.v)):t('inmNoVenta')}<br><input type="number" min="0" step="1000" data-iv="${it.id}" placeholder="${t('inmVentaPh')}" aria-label="${t('inmVentaPh')}" value="${it.v||inmVal(it)}"> <button data-ivp="${it.id}">${t('inmAnunciar')}</button>${it.v?` <button data-ivq="${it.id}">${t('inmQuitar')}</button>`:''}</td>`+
+    B.innerHTML=`<p>${t('inmTotal',money(inmPatr()))}</p>`+table(t('inmMiosH'),L.map(it=>`<tr><td>${esc(inmNom(it))}${extra(it)}</td><td class="n">${money(inmVale(it))}</td>`+(it.ok||it.ob?.k?`<td colspan="2">${it.ok?t('inmOkupado',fecha(it.ok)):it.ob.lic>S.day?t('inmLicencia',{l:fecha(it.ob.lic),f:fecha(it.ob.fin)}):t('inmObras',fecha(it.ob.fin))}</td>`:`<td>${it.t==='solar'?'—':(it.q?t('inmAlquilado',money(it.q.r)):it.r?t('inmBusca',money(it.r)):t('inmLibre'))+`<br><input type="number" min="0" step="10" data-ia="${it.id}" placeholder="${t('inmAlqPh')}" aria-label="${t('inmAlqPh')}" value="${it.r||''}"> <button data-iap="${it.id}">${t('inmPedir')}</button>`}</td>`+
+      `<td>${it.v?t('inmEnVenta',money(it.v)):t('inmNoVenta')}<br><input type="number" min="0" step="1000" data-iv="${it.id}" placeholder="${t('inmVentaPh')}" aria-label="${t('inmVentaPh')}" value="${it.v||inmVal(it)}"> <button data-ivp="${it.id}">${t('inmAnunciar')}</button>${it.v?` <button data-ivq="${it.id}">${t('inmQuitar')}</button>`:''}</td>`)+
       `<td>${it.h?t('inmDebes',{s:money(it.h.s),c:money(hipCuota(it.h)),i:pct(hipTipo(it.h)).replace(/^\+/,''),v:t(it.h.v?'inmVarC':'inmFijoC'),n:it.h.n})+(it.h.a?`<br><span class="dn">${t('inmAtraso',{a:money(it.h.a),m:it.h.m})}${it.h.sub?' '+t('inmSubastaEl',dstr(S.date+(it.h.sub-S.day)*86400000*7/5)):''}</span> <button data-ial="${it.id}">${t('inmAlDiaB')}</button>`:'')+
         `<br><input type="number" min="0" step="1000" data-iam="${it.id}" aria-label="${t('inmAmortizar')}" placeholder="€"> <button data-iamp="${it.id}">${t('inmAmortizar')}</button>`:t('inmSinDeuda')}`+
         `<br><input type="number" min="0" step="1000" data-ipr="${it.id}" aria-label="${t('inmPrestamo')}" placeholder="€"> <button data-iprp="${it.id}">${t('inmPrestamo')}</button></td>`+
-      `<td>${it.ob?t('inmObras',dstr(S.date+(it.ob.fin-S.day)*86400000*7/5)):`${t('inmEstado',Math.round(it.e*100))}<br><select data-irf="${it.id}" aria-label="${t('inmReforma')}">${REF.map((R,i)=>`<option value="${i+1}">${t('inmNiveles')[i]} (${money(R[0]*it.m2)})</option>`).join('')}</select> <button data-irfp="${it.id}">${t('inmReformar')}</button>`}`+
-      `<br><button data-iu="${it.id}">${t('inmUrg')}</button></td></tr>`),t('inmMiosVacio'));
+      `<td>${it.ok||it.ob?.k?'—':inmEntero(it)?`<button data-ico3="${it.id}"${it.q?' disabled':''}>${t(it.t==='solar'?'inmConstruir':'inmDividir',{n:inmPisos(it),c:money(inmObraCoste(it),0)})}</button>`:it.ob?t('inmObras',dstr(S.date+(it.ob.fin-S.day)*86400000*7/5)):`${t('inmEstado',Math.round(it.e*100))}<br><select data-irf="${it.id}" aria-label="${t('inmReforma')}">${REF.map((R,i)=>`<option value="${i+1}">${t('inmNiveles')[i]} (${money(inmRefCoste(it,i+1),0)})</option>`).join('')}</select> <button data-irfp="${it.id}">${t('inmReformar')}</button>`}`+
+      (it.ok||it.ob?.k?'':`<br><button data-iu="${it.id}">${t('inmUrg')}</button>`)+`</td></tr>`),t('inmMiosVacio'));
   }
+}
+// ofertas que esperan mi respuesta, con mi cartera o con la que esté viendo
+const inmTocan=()=>(S?.inm?.of||[]).filter(o=>o[o.tu]===accId()).length;
+function inmJugHtml(yo){
+  const I=S.inm,op=can('operar'),quien=c=>c!=='*'&&c!==ME.id&&!perfVe(c,'cartera')?t('inmPrivado'):accName(c);
+  return `<h4>${t('inmOfT')}</h4>`+table(t('inmOfH'),I.of.filter(o=>o.a===yo||o.de===yo).map(o=>{const toca=o[o.tu]===yo;
+      return `<tr><td>${esc(inmNom(I.it[o.it]))}</td><td>${esc(accName(o.de))}</td><td>${esc(accName(o.a))}</td><td class="n">${money(o.p)}</td><td>`+(!op?'':toca?
+        `<button class="prim" data-ofa="${o.id}">${t('inmAceptar')}</button> <button data-ofr="${o.id}">${t('inmRechazar')}</button><br><input type="number" min="1" step="1000" data-ofp="${o.id}" value="${o.p}" aria-label="${t('inmOfPh')}"> <button data-ofc="${o.id}">${t('inmContra')}</button>`:
+        `${t('inmOfTurno')} <button data-ofr="${o.id}">${t('inmRetirar')}</button>`)+'</td></tr>'}),t('inmOfVacio'))+
+    `<h4>${t('inmOtrosT')}</h4>`+table(t('inmOtrosH'),I.it.filter(x=>x.o!==null&&x.o!==yo).map(it=>`<tr><td>${esc(inmNom(it))}</td><td>${esc(quien(it.o))}</td><td class="n">${money(inmVal(it))}</td>`+
+      `<td>${it.v?t('inmEnVenta',money(it.v)):it.q?t('inmAlquilado',money(it.q.r)):it.ob?t('inmObras',dstr(S.date+(it.ob.fin-S.day)*86400000*7/5)):it.t==='solar'?'—':t('inmEstado',Math.round(it.e*100))}</td>`+
+      `<td>${op&&!it.ob?.k?`<input type="number" min="1" step="1000" data-ofn="${it.id}" value="${it.v||inmVal(it)}" aria-label="${t('inmOfPh')}"> <button data-ofo="${it.id}">${t('inmOfrecer')}</button>`:''}</td></tr>`),t('inmOtrosVacio'))+`<p class="mu2">${t('inmOfNota')}</p>`;
 }
 function inmCompraHtml(){
   const it=S.inm.it[inmSel],volver=`<p><button class="txt" data-ivo="1">${t('inmVolver')}</button></p>`;if(!it||it.o!==null||!it.v)return volver+`<p>${t('inmNo')}</p>`;
   const gas=inmCoste(it)-it.v,H=inmHip(it,inmPl,inmVar),g=inmIngresos(it),pc=x=>pct(x).replace(/^\+/,'');
   if(inmConf!==null){                                                // segundo paso: el resumen, antes de gastar nada
-    const h=inmConf?H:null,paga=it.v+gas-(h?h.s:0),imp=Math.round(it.v*(it.nuevo?.10:.08)),max=.35*g.r-g.c,
+    const h=inmConf?H:null,paga=it.v+gas-(h?h.s:0),imp=Math.round(it.v*inmItp(it)),max=.35*g.r-g.c,
       mal=S.cash<paga?t('inmSinDinero',money(paga)):h&&hipCuota(h)>max?t('inmIngresos',money(Math.max(0,max))):'',f=(k,v,c='')=>`<tr class="${c}"><td>${k}</td><td class="n">${v}</td></tr>`,R=t('inmRes');
     return `<div class="inmCompra"><h4>${t('inmRevisa')}</h4><p>${t('inmTipos')[it.t]} ${it.m2} m², ${esc(BARRIOS[it.b][0])}</p><table class="inmRes"><tbody>`+
-      f(R.precio,money(it.v))+f(it.nuevo?R.iva:R.itp,money(imp))+f(R.notaria,money(gas-imp))+(h?f(R.banco,'−'+money(h.s))+f(R.entrada,money(it.v-h.s)):'')+
+      f(R.precio,money(it.v))+f(it.nuevo?R.iva:R.itp(pc(inmItp(it))),money(imp))+f(R.notaria,money(gas-imp))+(h?f(R.banco,'−'+money(h.s))+f(R.entrada,money(it.v-h.s)):'')+
       f(R.paga,money(paga),'tot')+f(R.queda,money(S.cash-paga))+(h?f(R.cuota,money(hipCuota(h)))+f(R.plazo,`${inmPl}, ${t(h.v?'inmVariable':'inmFijo',pc(hipTipo(h)))}`):'')+'</tbody></table>'+
       (mal?`<p class="dn">${mal}</p>`:'')+`<div class="fila2"><button class="prim" data-ico="1"${mal?' disabled':''}>${t('inmConfirmar',money(paga))}</button><button class="txt" data-ivo="0">${t('inmCambiar')}</button></div></div>`;
   }
@@ -2625,9 +2778,15 @@ $('inm').addEventListener('change',e=>{if(e.target.id==='inmPl'){inmPl=+e.target
 $('inm').addEventListener('keydown',e=>{if(e.key==='Escape'){$('inm').hidden=true;$('bInm').focus()}else if(e.key==='Tab')trap($('inm'),e);
   else if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.bar){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('inm').addEventListener('click',e=>{if(e.target===$('inm')){$('inm').hidden=true;return}
-  const b=e.target.closest('[data-bar],[data-it],[data-ic],[data-icc],[data-ico],[data-ivo],[data-ial],[data-iamp],[data-iprp],[data-irfp],[data-iap],[data-ivp],[data-ivq],[data-iu]');if(!b)return;const d=b.dataset,v=s=>{const i=$('inm').querySelector(s),x=+i.value||0;if(i.tagName==='INPUT')i.value=i.defaultValue;return x};
+  const b=e.target.closest('[data-bar],[data-it],[data-ic],[data-icc],[data-ico],[data-ivo],[data-ico3],[data-ofa],[data-ofr],[data-ofc],[data-ofo],[data-ial],[data-iamp],[data-iprp],[data-irfp],[data-iap],[data-ivp],[data-ivq],[data-iu]');if(!b)return;const d=b.dataset,v=s=>{const i=$('inm').querySelector(s),x=+i.value||0;if(i.tagName==='INPUT')i.value=i.defaultValue;return x};
   if(d.bar!==undefined){inmBar=+d.bar===inmBar?-1:+d.bar;return inmRender()}
-  if(d.it){inmTab=d.it;inmSel=inmConf=null;return inmRender()}
+  if(d.it){inmTab=d.it;inmSel=inmConf=null;if(d.it==='jug')perfLoad().then(inmRender);return inmRender()}
+  if(d.ico3){const it=S.inm.it[+d.ico3],s=it.t==='solar';if(confirm(t('inmConstConf',{n:inmPisos(it),c:money(inmObraCoste(it),0),m:s?11:6,v:money(inmPisos(it)*inmVal({...it,t:'piso',e:s?1:.95,m2:Math.round(it.m2/inmPisos(it))}),0)})))inmOrden('inmConstruir',{id:it.id});return}
+  if(d.ofo)return inmOrden('inmOferta',{id:+d.ofo,p:Math.round(v(`[data-ofn="${d.ofo}"]`))});
+  if(d.ofc)return inmOrden('inmContra',{id:+d.ofc,p:Math.round(v(`[data-ofp="${d.ofc}"]`))});
+  if(d.ofr)return inmOrden('inmRechaza',{id:+d.ofr});
+  if(d.ofa){const o=S.inm.of.find(x=>x.id===+d.ofa),it=o&&S.inm.it[o.it];
+    if(o&&confirm(o.de===accId()?t('inmOfConfC',{p:money(o.p),t:money(inmCoste(it,o.p))}):t('inmOfConfV',{p:money(o.p),d:it.h?money(inmDeuda(it)):''})))inmOrden('inmAcepta',{id:o.id});return}
   if(d.ic){inmSel=+d.ic;inmConf=null;inmRender();return $('inmBody').querySelector('button').focus()}
   if(d.icc){inmConf=+d.icc;inmRender();return $('inmBody').querySelector('[data-ivo]').focus()}
   if(d.ivo){if(+d.ivo)inmSel=null;inmConf=null;return inmRender()}
@@ -2754,7 +2913,7 @@ async function renderSala(keepMsg){
         `<div class="fila2"><select id="ajTipo" aria-label="${esc(t('ajTipo'))}">${['objetivo','suelo','diversificar','indice'].map(k=>`<option value="${k}">${t('retoTipo')[k]}</option>`).join('')}</select>`+
         `<input type="number" id="ajV" min="0" step="any" style="flex:0 0 120px;min-width:0"><button class="txt" id="ajAdd">${t('ajAdd')}</button></div><p class="mu2" id="ajHint"></p>`+
         sec('info',['resumen','notas','avisos','registro'])+
-        `<h4>${t('ajSec').viva}</h4><div class="fila2"><label class="chk2">${t('ajVelMax')} <select id="ajVMx">${SPEEDS.slice(1).map((v,i)=>`<option value="${v}"${(A.velMax||19500)===v?' selected':''}>${t('speeds')[i+1]}</option>`).join('')}</select></label></div><p class="mu2">${t('ajVelMaxN')}</p>`+
+        `<h4>${t('ajSec').viva}</h4><div class="fila2"><label class="chk2">${t('ajVelMax')} <select id="ajVMx">${SPEEDS.slice(1).map((v,i)=>`<option value="${v}"${(A.velMax||19500)===v?' selected':''}>${t('speeds')[i+1]}</option>`).join('')}</select></label></div><p class="mu2">${t('ajVelMaxN')}</p><h5>${t('inmEvAj')}</h5>`+['inmUrb','inmNor','inmCic','inmSuc'].map(sw).join('')+
         `<div class="fila2"><button class="prim" id="ajSave">${t('ajSave')}</button><button class="txt" id="ajUndo">${t('ajUndo')}</button></div>`;
       const hint=()=>{const k=$('ajTipo').value;$('ajHint').textContent=t('retoHint')[k];$('ajV').placeholder=$('ajV').ariaLabel=t('retoUnit')[k]};hint();
       $('ajTipo').onchange=hint;
@@ -2822,7 +2981,8 @@ async function renderSala(keepMsg){
     }else if(salaTab==='priv'){
       B.innerHTML='<div id="pv"></div>';PRIV?.render();
     }else if(salaTab==='avisos'){
-      B.innerHTML=`<h4>${t('ntT')}</h4><p class="mu2">${t('ntP')}</p>`+ntHtml();
+      B.innerHTML=`<h4>${t('ntT')}</h4><p class="mu2">${t('ntP')}</p>`+ntHtml()+`<h4>${t('teleT')}</h4><p class="mu2">${t('teleP')}</p>`+Object.entries(t('teleN')).map(([k,v])=>`<label class="aj"><input type="checkbox" data-tele="${k}"${TELE.includes(k)?'':' checked'}><span><b>${v}</b></span></label>`).join('');
+      B.querySelectorAll('[data-tele]').forEach(i=>i.onchange=()=>{TELE=TELE.filter(k=>k!==i.dataset.tele);if(!i.checked)TELE.push(i.dataset.tele);try{localStorage.setItem('corro.tele',JSON.stringify(TELE))}catch(_){}render(true)});
       if($('ntBtn'))$('ntBtn').onclick=ntClick;
     }else{
       B.innerHTML=`<h4>${t('cuT')}</h4><form id="cuForm" class="fila2">${ojo('cuA',t('cuActual'),'current-password')}${ojo('cuN',t('cuNueva'),'new-password')}<button class="prim">${t('cuBtn')}</button></form>`+
@@ -2854,7 +3014,7 @@ function loop(ts){
     const ahora=Date.now()+OFF,goal=Math.floor(Math.min(tickAt(ahora),tickAt(SAFE+RETRASO))),v=seg(ahora).v;
     alDia=goal-S.k>3*Math.max(390,v);                            // muy atrás (al entrar): se pone al día sin efectos en pantalla
     applyDue();
-    while(S.k<goal&&n<25000&&!seasonOver()){S.speed=v||1;tick();S.k++;n++;if(S.k===INMK&&!S.inm)inmNueva();if(S.day!==hDay)diaCerrado();applyDue();
+    while(S.k<goal&&n<25000&&!seasonOver()){S.speed=v||1;tick();S.k++;n++;if(S.k===INMK&&!S.inm)inmNueva();if(S.k===INM3K&&S.inm&&!S.inm.f3)inm3();if(S.day!==hDay)diaCerrado();applyDue();
       if(!S.speed&&miVel&&!FIJA&&!alDia){miVel=0;srvPulse()}}           // el juego pidió pausa (noticia, margen, aviso): votas pausa
     S.speed=seasonOver()?0:v;if(seasonOver()&&!alDia)seasonEnd();
     if(!v&&S.k>=goal&&!LOGQ.length)enPausa();
@@ -2883,7 +3043,7 @@ function migrate(){                                                         // p
   S.carryL??=(S.carry?[{y:new Date(S.date).getFullYear()-1,v:S.carry}]:[]);
   for(const s of S.stocks)if(s.tko&&s.tko.h===undefined){s.tko.h=1-Math.pow(.85,1/Math.max(1,s.tko.d-S.day));delete s.tko.fail;}
   RS=S.rs??hashSeed(S.seed);
-  if(!SRV&&!S.inm)inmNueva();                                               // partidas guardadas de antes de los inmuebles
+  if(!SRV&&!S.inm)inmNueva();if(!SRV&&!S.inm.f3)inm3();                                               // partidas guardadas de antes de los inmuebles
   for(const k in S.pos){const p=S.pos[k];if(p.avg===undefined){p.avg=p.cost/p.q;delete p.cost}}
   for(const o of S.orders)o.tif??='gtc';
   for(const s of S.stocks){s.pend??=0;if(s.sint===undefined){s.sint=s.sint0=s.spb>=45?.12:.03}if(s.daily.length>HIST)s.daily.splice(0,s.daily.length-HIST)}
@@ -2935,7 +3095,7 @@ let seen=false;try{seen=!!localStorage.getItem('corro.tour')}catch(_){}
 (async()=>{
   if(SRV){
     // en el servidor: la partida es su semilla, su reloj y sus órdenes; se calcula desde el principio y se pone al día
-    let o=null;try{o=await srvGet('estado');srvInfo(o);VISTO=o.visto||0;PANV={...o.pan};panPinta()}catch(_){}
+    let o=null;try{o=await srvGet('estado&f=3');srvInfo(o);VISTO=o.visto||0;PANV={...o.pan};panPinta()}catch(_){}
     if(!ME){$('loading').textContent=t('srvDown');$('loading').hidden=false;return}
     if(!o.partida){                                               // sala sin partida: la empieza quien pueda, con su temática
       if(!can('jugar')&&!can('operar')){$('loading').textContent=t('srvNoGame');$('loading').hidden=false;return}
@@ -2950,7 +3110,7 @@ let seen=false;try{seen=!!localStorage.getItem('corro.tour')}catch(_){}
     $('bLoad').hidden=true;                                        // cargar un archivo no encaja: la partida es de todos
     applyLang();
     startGame(o.partida.scn,o.partida.seed,()=>{
-      if(!snap){S.k=0;S.cuentas={};S.accOn='*';if(INMK===0)inmNueva()}migrate();loadAl();accShow();
+      if(!snap){S.k=0;S.cuentas={};S.accOn='*';if(INMK===0)inmNueva();if(INM3K===0)inm3()}migrate();loadAl();accShow();
       renderSrvBar();privInit();srvPulse();setInterval(srvPulse,1000);
       $('srvBar').addEventListener('click',e=>{if(e.target.id!=='bCart')return;accWant=S.accOn==='*'?'yo':'*';
         try{localStorage.setItem('corro.cartera',accWant)}catch(_){}accShow();renderSrvBar()});

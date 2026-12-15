@@ -1,16 +1,11 @@
 # Ideas para más adelante
 
-## Para la próxima sesión (pedido el 15-12-2026)
+## Para la próxima sesión
 
-1. **Inmuebles, fase 3**: solares y edificios (construir y rehabilitar), venta entre jugadores con negociación, eventos inmobiliarios (urbanismo, normativa, ciclo y burbuja, sucesos) con sus ajustes para el admin y para cada jugador, y votación de la cartera común para las compras grandes.
-2. **Revisar movimientos erráticos al hacer clic**: que los paneles y ventanas no salten, se desplacen ni cambien de tamaño de forma rara al pulsar botones, pestañas o filas. *Por aclarar con el usuario: en qué pantallas lo ha visto y qué se mueve.*
-3. **Chats con proporciones correctas** (todos: chat de la partida, panel de chat siempre visible y mensajes privados, en la Sala y en el perfil): que se vean bien y no falte nada. Ejemplo visto en ordenador, en Sala > Mi cuenta > Mensajes privados: la conversación queda cortada por abajo y no se ve el campo para escribir ni el botón de enviar; la lista de conversaciones y el chat no aprovechan el alto de la ventana.
-4. **La velocidad no obedece**: la partida va en Ultra aunque el admin tiene 1× en su vista. Revisar cómo se decide la velocidad (mediana de los votos de los conectados; con empate en número par, «velocidad con empate» viene por defecto en «avanza la más rápida»), si el voto del admin llega al servidor y si algún jugador que ya no está sigue contando como conectado. Valorar que el admin pueda fijar la velocidad o que la velocidad máxima de Ajustes la limite.
-5. **La velocidad que manda se tiene que ver en todas partes**: si alguien cambia la velocidad (por ejemplo, un amigo pone pausa), todos deben verlo. Ahora cada uno sigue viendo marcado su propio voto (10×) aunque la partida esté en pausa. Marcar la velocidad real de la partida y distinguirla de tu voto, y avisar de quién la ha cambiado.
-6. **El chat de la Sala tiene que actualizarse solo**: el panel de chat junto al juego recibe los mensajes en directo, pero en Sala > Comunidad > Mensajes no aparecen los nuevos hasta cerrar y volver a abrir.
-7. **Paneles del juego a medida**: en la pantalla principal del juego (el «broker»), que cada jugador pueda hacer los paneles más pequeños o más grandes y ajustar su tamaño libremente, y que se guarde para su usuario. *Por aclarar con el usuario: qué paneles exactamente (pizarra, gráfico, órdenes, noticias, calendario…).*
-8. **Confirmar la compra de inmuebles**: los botones «Comprar al contado» y «Comprar con hipoteca» compran al momento. Añadir un paso de confirmación con el resumen (precio, gastos, entrada, cuota) para no comprar por accidente algo tan caro.
-9. **Pendiente de la fase 2 de inmuebles**: ver funcionar en el juego los pagos mensuales de la hipoteca, los impagos, la subasta, el final de las reformas y el impuesto de fin de año (no se pudo dejar pasar el tiempo en la prueba).
+Los nueve puntos pedidos el 15-12-2026 están hechos (falta subirlos al hosting y verlos con jugadores reales). Al subir:
+
+- En las partidas que ya existen, el admin tiene que mirar Sala > Ajustes > «Velocidad con empate»: si los ajustes se guardaron alguna vez, sigue puesta «avanza la más rápida». Solo las partidas sin ajustes guardados pasan solas a «manda la más lenta».
+- La fase 3 de inmuebles empieza en cada partida cuando entra la primera persona con la versión nueva, en un instante que fija el servidor. Lo anterior no cambia.
 
 Cosas que se han propuesto pero aún no están hechas. Salvo lo que se indica como decidido, son solo ideas.
 
@@ -25,9 +20,11 @@ Cosas que se han propuesto pero aún no están hechas. Salvo lo que se indica co
 
 **Hecho (fase 2, 15-12-2026)**: hipotecas a tipo fijo o variable con el límite del 35 % de los ingresos, préstamo con garantía, amortización, impagos con embargo y subasta al 70 %, reformas en tres niveles, desperfectos al irse el inquilino e impuestos del alquiler y de la plusvalía.
 
-**Falta**: fase 3, solares y edificios, venta entre jugadores con negociación, eventos inmobiliarios con sus ajustes y la votación de la cartera común para las compras grandes.
+**Hecho (fase 3, 15-12-2026)**: solares y edificios viejos con licencia y obra, que acaban en varios pisos; ofertas y contraofertas entre jugadores; cuatro familias de eventos (el admin decide cuáles ocurren y cada jugador cuáles ve en su teletipo); votación de las operaciones grandes de la cartera común; y confirmación de la compra con resumen.
 
-Decidido en la entrevista del 13-12-2026. Todavía no hay nada programado.
+**Sin hacer**: las compras entre jugadores son solo al contado (después se puede pedir un préstamo con el inmueble de garantía) y los solares no se filtran aparte en el catálogo.
+
+Decidido en la entrevista del 13-12-2026.
 
 ### Mercado y precios
 
