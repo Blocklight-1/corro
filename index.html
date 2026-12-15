@@ -68,7 +68,7 @@ header{display:grid;grid-template-columns:auto auto 1fr auto;align-items:end;gap
 #bNew,.sutil{background:transparent;color:var(--gris)}
 
 /* ---------- cuerpo ---------- */
-main{flex:1;display:grid;grid-template-columns:380px 1fr minmax(320px,370px);grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
+main{flex:1;display:grid;grid-template-columns:clamp(250px,var(--p-c1,380px),40vw) 0 minmax(0,1fr) 0 clamp(260px,var(--p-c3,clamp(320px,24vw,370px)),40vw);grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
 main>*{min-height:0}
 .zona{padding:16px 20px;overflow:auto;min-height:0}
 h2{font:600 19px/1.1 var(--cond);margin:0 0 10px;letter-spacing:.01em}
@@ -79,10 +79,12 @@ th{color:var(--gris);font-weight:400;font-size:12px}
 td:first-child,th:first-child{text-align:left;padding-left:0}
 
 /* la pizarra: el único elemento con voz propia */
-#pizarra{background:var(--pizarra);padding:16px 0 16px 0}
+#pizarra{background:var(--pizarra);padding:16px 0 16px 0;container-type:inline-size}
+@container (max-width:359px){#wl td:nth-child(4),#pizarra th:nth-child(4){display:none}#wl .sec{max-width:110px}}
+@container (max-width:309px){#wl td{padding:8px 4px}#wl td:first-child{padding-left:14px}.cot{font-size:18px}.var{font-size:14px}}   /* estrecha: sin la gráfica de 30 sesiones */
 #pizarra h2{padding:0 20px}
 #wl tr{cursor:pointer;border-top:1px solid #142d25}
-#wl td{padding:8px 8px}
+#wl td{padding:8px 6px}
 #wl td:first-child{padding-left:20px;border-left:3px solid transparent}
 #wl tr:hover{background:#0f2620}
 #wl tr.sel{background:#132f27}
@@ -96,7 +98,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 .marca-sub.corto{background:var(--baja)}
 
 #centro{display:flex;flex-direction:column;gap:0;padding:0;min-width:0;overflow-y:auto}
-#chartBox{flex:1;display:flex;flex-direction:column;min-height:320px;padding:16px 20px 8px}
+#chartBox{display:flex;flex-direction:column;padding:16px 20px 8px}
 .titulo{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 #cName{font:700 30px/1 var(--cond)}
 #cName span{font:400 15px var(--texto);color:var(--gris);margin-left:10px}
@@ -140,9 +142,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 /* cada panel de la columna derecha tiene su propio scroll: la columna nunca crece */
 #lado section{flex:none}
 #lado #chatSec{display:flex;flex-direction:column}#lado #chatSec:has(#chatBody:not([hidden])){flex:1.5 0 190px;min-height:0}#lado section:last-child{flex:1 0 110px;min-height:0}
-#pfSec{max-height:31%;overflow:auto}
-#lado section:has(#ords){max-height:15%;overflow:auto}
-#calSec{max-height:27%;overflow:auto}
+#pfSec,#calSec{overflow:auto}
 #pf td{font-size:13px}
 #pf td[colspan]{white-space:normal;padding-top:4px}
 #pf td:first-child{font:700 16px var(--cond)}
@@ -158,7 +158,23 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 #news div.up,#news div.dn,#news div.wa{color:var(--tiza)}
 #news .t{color:var(--gris);font-size:11px}
 
+/* paneles a medida: los tiradores cambian estas variables (--p-…); sin ellas, los tamaños de siempre */
+.tira{position:relative;z-index:4;touch-action:none;flex:none}
+.tira.v{width:11px;margin:0 -5px;cursor:col-resize}.tira.h{height:11px;margin:-6px 0 -5px;cursor:row-resize}
+.tira::after{content:"";position:absolute;inset:0;margin:auto;border-radius:2px;background:var(--gris);opacity:.45;transition:opacity .15s}
+.tira.v::after{width:3px;height:34px}.tira.h::after{height:3px;width:34px}
+.tira:hover::after,.tira.mueve::after,.tira:focus-visible::after{opacity:1;background:var(--laton)}.tira.v:is(:hover,.mueve)::after{height:100%}.tira.h:is(:hover,.mueve)::after{width:100%}
+.tira.e{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize}.nota .tira.e::after{inset:auto 5px 5px auto;width:10px;height:10px;border-radius:0;background:linear-gradient(135deg,transparent 50%,#5E7168 50%)}
+#chatSec[hidden]+.tira,section:has(>[hidden])+.tira{display:none}
+@media (min-width:1101px){
+  #chartBox{flex:1 0 var(--p-graf,0px);min-height:var(--p-graf,320px);max-height:var(--p-graf,none)}
+  #lado #pfSec{flex-basis:var(--p-pf,auto);max-height:var(--p-pf,31%)}#lado:has(#chatSec:not([hidden])) #pfSec{max-height:var(--p-pf,26%)}
+  #lado #ordSec{flex-basis:var(--p-ords,auto);max-height:var(--p-ords,15%);overflow:auto}
+  #lado #calSec:not(:has(>[hidden])){flex-basis:var(--p-cal,auto);max-height:var(--p-cal,27%)}#lado:has(#chatSec:not([hidden])) #calSec:not(:has(>[hidden])){max-height:var(--p-cal,17%)}
+  #lado #chatSec:has(#chatBody:not([hidden])){flex-basis:var(--p-chat,190px);max-height:var(--p-chat,none)}
+}
 @media (max-width:1100px){
+  .tira,#bPan{display:none!important}
   html,body{height:auto}
   header{grid-template-columns:repeat(3,auto);row-gap:14px}
   .cuenta{grid-column:1/-1;flex-wrap:wrap}
@@ -167,7 +183,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
   .bajo{grid-template-columns:1fr}.bajo>.zona+.zona{border-left:0;border-top:1px solid var(--raya)}
   #lado{border-left:0;overflow:visible}
   main{overflow:visible}#centro{overflow:visible}
-  #pfSec{max-height:460px}#lado section:has(#ords){max-height:260px}#calSec{max-height:none}
+  #pfSec{max-height:460px}#ordSec{max-height:260px;overflow:auto}#calSec{max-height:none}
   #lado section:last-child,#lado #chatSec:has(#chatBody:not([hidden])){flex:none}#chatList{max-height:300px}#news{max-height:420px;overflow:auto}
   #chartBox{min-height:420px}
 }
@@ -257,7 +273,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 :is(#sala,#inm) select{background:#fff;color:var(--pizarra);border-color:#B9B5A6}
 .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--laton);color:var(--pizarra);font:600 12px/18px var(--cond);text-align:center}
 /* alto fijo: al cambiar de pestaña o abrir una fila la ventana no salta; solo se desplaza lo de dentro */
-:is(#sala,#inm) .nota{width:min(880px,100%);height:min(780px,100%);display:flex;flex-direction:column;padding:20px 22px}
+:is(#sala,#inm) .nota{position:relative;width:min(880px,100%);height:min(780px,100%);display:flex;flex-direction:column;padding:20px 22px}
 :is(#sala,#inm) .nota>*{flex:none}:is(#sala,#inm) .nota>:is(#salaBody,#inmBody){flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable}
 /* chats: los mensajes ocupan el alto que haya y el campo para escribir queda siempre a la vista */
 #salaBody:has(>#msgList,>#pv){display:flex;flex-direction:column;overflow:hidden}#salaBody>#msgList{flex:1;min-height:0;max-height:none}#salaBody>#pv{flex:1;min-height:0;height:auto;padding:0}#salaBody>#pv>h4{display:none}
@@ -267,6 +283,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 #salaTabs{margin:14px 0 10px}
 /* inmuebles: plano de la ciudad con los barrios coloreados por precio del m² */
 #inm .nota{width:min(980px,100%)}
+@media (min-width:1101px){#sala .nota{width:min(var(--p-salaW,880px),100%);height:min(var(--p-salaH,780px),100%)}#inm .nota{width:min(var(--p-inmW,980px),100%);height:min(var(--p-inmH,780px),100%)}}
 #inm h3{font:700 28px/1.05 var(--cond);margin:0 0 8px}
 .inmMapa{display:block;width:100%;max-width:560px;height:auto;margin:6px 0}
 .inmMapa g{cursor:pointer}.inmMapa g:focus-visible rect{stroke:#8A6A1E;stroke-width:3}
@@ -313,7 +330,6 @@ body.claro .seg button.on,body.claro .badge{color:#F8F5EC}
 /* chat siempre visible y actividad de los demás */
 #lado #chatSec[hidden],#chatBody[hidden]{display:none}
 #chatBody{display:flex;flex-direction:column;min-height:0;flex:1}
-#lado:has(#chatSec:not([hidden])) #pfSec{max-height:26%}#lado:has(#chatSec:not([hidden])) #calSec{max-height:17%}
 /* títulos que pliegan su panel: chat, calendario y «¿Se comporta como un valor real?» */
 .pleg{display:flex;align-items:baseline;gap:6px;width:100%;padding:0;background:transparent;border:0;font:inherit;color:inherit;text-align:left}
 .pleg::after{content:"▾";margin-left:auto;color:var(--gris);font-size:14px}.pleg[aria-expanded=false]::after{content:"▸"}
@@ -407,12 +423,14 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
       <button id="bNew" class="sutil" data-t="newGame"></button>
       <div class="seg" id="langs" role="group" data-ta="langAria"><button data-l="es" lang="es">ES</button><button data-l="en" lang="en">EN</button></div>
       <button id="bTema" class="sutil"></button>
+      <button id="bPan" class="sutil" data-t="panRes"></button>
       <span id="hSeed"></span>
     </div></details>
   </div>
 </div>
 <main>
   <div class="zona" id="pizarra"><h2 data-t="board"></h2><table><thead><tr><th style="padding-left:20px" data-t="thSym"></th><th data-t="thPx"></th><th data-t="thDay"></th><th data-t="th30"></th></tr></thead><tbody id="wl"></tbody></table></div>
+  <div class="tira v" role="separator" tabindex="0" aria-orientation="vertical" data-ta="tiraAria" data-tt="tiraT" data-x="c1" data-de="#pizarra"></div>
   <div id="centro">
     <div id="chartBox">
       <div class="titulo">
@@ -425,6 +443,7 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
       <div id="breaking" role="status" hidden></div>
       <canvas id="chart" data-ta="chartAria"></canvas>
     </div>
+    <div class="tira h" role="separator" tabindex="0" aria-orientation="horizontal" data-ta="tiraAria" data-tt="tiraT" data-y="graf" data-de="#chartBox"></div>
     <div class="bajo">
       <div class="zona" id="ticket"><h2 data-t="order"></h2>
         <div class="horq"><div><label data-t="bid"></label><span id="tBid" class="dn"></span></div><div><label data-t="ask"></label><span id="tAsk" class="up"></span></div></div>
@@ -446,15 +465,20 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
       <div class="zona" id="realism"><h2><button class="pleg" id="realBtn" aria-controls="stats"><span data-t="realTitle"></span><span class="mu" data-t="realSub"></span></button></h2><div id="stats"></div></div>
     </div>
   </div>
+  <div class="tira v" role="separator" tabindex="0" aria-orientation="vertical" data-ta="tiraAria" data-tt="tiraT" data-x="c3" data-de="#lado" data-f="-1"></div>
   <aside id="lado">
     <section id="pfSec"><h2 data-t="pf"></h2><table><thead><tr><th data-t="thSym"></th><th data-t="thQty"></th><th data-t="thAvg"></th><th data-t="thVal"></th><th data-t="thRes"></th></tr></thead><tbody id="pf"></tbody></table>
       <div id="pfSum"></div></section>
-    <section><h2 data-t="ords"></h2><div id="ords"></div></section>
+    <div class="tira h" role="separator" tabindex="0" aria-orientation="horizontal" data-ta="tiraAria" data-tt="tiraT" data-y="pf" data-de="#pfSec"></div>
+    <section id="ordSec"><h2 data-t="ords"></h2><div id="ords"></div></section>
+    <div class="tira h" role="separator" tabindex="0" aria-orientation="horizontal" data-ta="tiraAria" data-tt="tiraT" data-y="ords" data-de="#ordSec"></div>
     <section id="calSec"><h2><button class="pleg" id="calBtn" aria-controls="cal"><span data-t="cal"></span></button></h2><div id="cal"></div></section>
+    <div class="tira h" role="separator" tabindex="0" aria-orientation="horizontal" data-ta="tiraAria" data-tt="tiraT" data-y="cal" data-de="#calSec"></div>
     <section id="chatSec" hidden><h2><button class="pleg" id="chatBtn" aria-controls="chatBody"><span data-t="chatT"></span><span id="chatBadge"></span></button></h2>
       <div id="chatBody"><div id="chatList"></div>
         <form id="chatForm" class="fila"><input id="chatTxt" maxlength="500" autocomplete="off"><button data-t="msgSend"></button></form>
         <p id="chatNote" class="mu"></p><p id="chatSay" role="status"></p></div></section>
+    <div class="tira h" role="separator" tabindex="0" aria-orientation="horizontal" data-ta="tiraAria" data-tt="tiraT" data-y="chat" data-de="#chatSec"></div>
     <section><h2 data-t="newsT"></h2><div id="news" aria-live="polite"></div></section>
   </aside>
 </main>
@@ -498,6 +522,7 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
     <div id="inmBody"></div>
     <p id="inmMsg" role="status"></p>
     <div class="tourBtns"><span></span><button class="prim" id="inmClose" data-t="close"></button></div>
+    <div class="tira e" role="separator" tabindex="0" aria-orientation="horizontal" data-ta="tiraAria" data-tt="tiraT" data-x="inmW" data-y="inmH" data-de="#inm .nota" data-f="2"></div>
   </div>
 </div>
 <div id="sala" class="modal" hidden>
@@ -508,6 +533,7 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
     <div id="salaBody"></div>
     <p id="salaMsg" role="status"></p>
     <div class="tourBtns"><span></span><button class="prim" id="salaClose" data-t="close"></button></div>
+    <div class="tira e" role="separator" tabindex="0" aria-orientation="horizontal" data-ta="tiraAria" data-tt="tiraT" data-x="salaW" data-y="salaH" data-de="#sala .nota" data-f="2"></div>
   </div>
 </div>
 <script type="module">
@@ -718,7 +744,7 @@ es:{title:'Corro, simulador de bolsa',brandSub:'Simulador de bolsa',eq:'Patrimon
  alT:'Avisar si',alOpAria:'Condición del aviso',alUp:'sube a',alDn:'baja a',alPxAria:'Precio del aviso',alAdd:'Avisar',alOk:'Aviso guardado',alYa:'El precio ya está ahí: elige otro nivel',
  alItem:a=>`Aviso si ${a.op==='up'?'sube a':'baja a'} ${fmt(a.px)}${a.u?` · ${esc(a.u)}`:''}`,
  n_alert:a=>`Aviso${a.u?` de ${esc(a.u)}`:''}: ${a.sym} ${a.op==='up'?'ha subido a':'ha bajado a'} ${fmt(a.px)}`,
- accComun:'Cartera común',cartTuya:'la tuya',cartLbl:a=>`Cartera: ${a} ⇄`,cartAria:'Cambiar entre tu cartera y la común',velPausa:'pausa',velFijar:'Fijar velocidad',velSoltar:'Soltar velocidad',velFijarT:'Mientras esté fijada, los votos de los demás no cuentan',
+ accComun:'Cartera común',cartTuya:'la tuya',cartLbl:a=>`Cartera: ${a} ⇄`,cartAria:'Cambiar entre tu cartera y la común',velPausa:'pausa',tiraAria:'Cambiar el tamaño de este panel con las flechas',tiraT:'Arrastra para cambiar el tamaño. Doble clic: tamaño original',panRes:'Paneles a su tamaño original',velFijar:'Fijar velocidad',velSoltar:'Soltar velocidad',velFijarT:'Mientras esté fijada, los votos de los demás no cuentan',
  velTuya:'tu voto',velFijaPor:a=>`Fijada por <b>${a}</b>`,velFijaTu:'La has fijado tú',velPor:a=>`La ha puesto <b>${a}</b>`,velPorTu:'La has puesto tú',velSale:'Ha cambiado al irse alguien',
  velVoto:a=>`Tu voto es ${a}`,velNoVoto:'Aún no has votado',velFijaNo:'El admin ha fijado la velocidad: los votos no cuentan hasta que la suelte.',
  actIn:a=>`${a} entra en la partida`,actOut:a=>`${a} sale de la partida`,actVel:a=>`${a.n} vota ${a.v}`,actReal:a=>`${a.n} pone la partida ${a.p?'en pausa':'a '+a.v}`,actSale:a=>`La partida pasa a ${a.v} porque se ha ido alguien`,
@@ -958,7 +984,7 @@ en:{title:'Corro, stock market simulator',brandSub:'Stock market simulator',eq:'
  alT:'Alert if it',alOpAria:'Alert condition',alUp:'rises to',alDn:'falls to',alPxAria:'Alert price',alAdd:'Alert me',alOk:'Alert saved',alYa:'The price is already there: pick another level',
  alItem:a=>`Alert if it ${a.op==='up'?'rises to':'falls to'} ${fmt(a.px)}${a.u?` · ${esc(a.u)}`:''}`,
  n_alert:a=>`Alert${a.u?` from ${esc(a.u)}`:''}: ${a.sym} has ${a.op==='up'?'risen to':'fallen to'} ${fmt(a.px)}`,
- accComun:'Shared portfolio',cartTuya:'yours',cartLbl:a=>`Portfolio: ${a} ⇄`,cartAria:'Switch between your portfolio and the shared one',velPausa:'pause',velFijar:'Lock speed',velSoltar:'Unlock speed',velFijarT:'While it is locked, the other players’ votes don’t count',
+ accComun:'Shared portfolio',cartTuya:'yours',cartLbl:a=>`Portfolio: ${a} ⇄`,cartAria:'Switch between your portfolio and the shared one',velPausa:'pause',tiraAria:'Resize this panel with the arrow keys',tiraT:'Drag to resize. Double-click: original size',panRes:'Reset panel sizes',velFijar:'Lock speed',velSoltar:'Unlock speed',velFijarT:'While it is locked, the other players’ votes don’t count',
  velTuya:'your vote',velFijaPor:a=>`Locked by <b>${a}</b>`,velFijaTu:'You locked it',velPor:a=>`Set by <b>${a}</b>`,velPorTu:'You set it',velSale:'It changed when someone left',
  velVoto:a=>`Your vote is ${a}`,velNoVoto:'You haven’t voted yet',velFijaNo:'The admin has locked the speed: votes don’t count until they unlock it.',
  actIn:a=>`${a} joins the game`,actOut:a=>`${a} leaves the game`,actVel:a=>`${a.n} votes ${a.v}`,actReal:a=>`${a.n} ${a.p?'pauses the game':'sets the game to '+a.v}`,actSale:a=>`The game goes to ${a.v} because someone left`,
@@ -1766,7 +1792,7 @@ $('ngGo').onclick=()=>{const scn=document.querySelector('#ngScn input:checked')?
 $('ng').addEventListener('keydown',e=>{if(e.key==='Escape')$('ngCancel').click();});
 const cvs=$('chart');cvs.onmousemove=e=>{hover={x:e.offsetX};drawChart()};cvs.onmouseleave=()=>{hover=null;$('cHover').textContent='';drawChart()};
 addEventListener('keydown',e=>{if(!S||tourI>=0||!$('ng').hidden||!$('hist').hidden)return;if(e.code==='Space'&&!['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();setSpeed((SRV&&!FIJA?miVel:S.speed)?0:1)}});
-addEventListener('resize',()=>{drawChart();if(tourI>=0)tourPlace()});
+addEventListener('resize',()=>{if(tourI>=0)tourPlace()});
 
 function spark(o){
   const a=o.daily.slice(-29).map(d=>d.c).concat(lastOf(o)); if(a.length<2)return '';
@@ -2866,6 +2892,28 @@ function migrate(){                                                         // p
   S.eqH??=[{t:S.date,e:r2(equity()),i:r2(S.idx.c)}];
   etf().spb=Math.max(etf().spb,3);
 }
+// paneles a medida: cada tirador cambia el ancho (data-x) o el alto (data-y) del panel data-de. En la partida compartida se guarda
+// en tu cuenta, así que te sigue a otro ordenador; si no, en este navegador
+const PMIN={c1:250,c3:260,graf:270,salaW:480,inmW:480,salaH:360,inmH:360};let PANV={},panT=0;
+function panPinta(){const r=document.documentElement.style;for(const e of document.querySelectorAll('.tira'))for(const k of [e.dataset.x,e.dataset.y])if(k)PANV[k]?r.setProperty('--p-'+k,PANV[k]+'px'):r.removeProperty('--p-'+k)}
+function panGuarda(){clearTimeout(panT);panT=setTimeout(()=>{if(SRV)srvPost('paneles',PANV).catch(()=>{});else try{localStorage.setItem('corro.paneles',JSON.stringify(PANV))}catch(_){}},400)}
+function panMueve(e,w,h){                                         // se apunta el tamaño que de verdad ha quedado, con los topes ya aplicados
+  const {x,y,de}=e.dataset,q=()=>document.querySelector(de).getBoundingClientRect();
+  if(x)PANV[x]=Math.max(PMIN[x],Math.round(w));if(y)PANV[y]=Math.max(PMIN[y]||70,Math.round(h));panPinta();
+  const r=q();if(x)PANV[x]=Math.round(r.width);if(y)PANV[y]=Math.round(r.height);
+}
+for(const e of document.querySelectorAll('.tira')){
+  const f=+e.dataset.f||1,q=()=>document.querySelector(e.dataset.de).getBoundingClientRect();
+  e.onpointerdown=d=>{if(d.button)return;d.preventDefault();e.focus({focusVisible:false});e.setPointerCapture(d.pointerId);const r=q();e.classList.add('mueve');
+    e.onpointermove=m=>panMueve(e,r.width+f*(m.clientX-d.clientX),r.height+f*(m.clientY-d.clientY));
+    e.onlostpointercapture=()=>{e.onpointermove=null;e.classList.remove('mueve');panGuarda()}};
+  e.ondblclick=()=>{delete PANV[e.dataset.x];delete PANV[e.dataset.y];panPinta();panGuarda()};
+  e.onclick=c=>c.stopPropagation();
+  e.onkeydown=k=>{const [a,b]={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k.key]||[];if(a===undefined)return;k.preventDefault();const r=q();panMueve(e,r.width+a*f*16,r.height+b*f*16);panGuarda()};
+}
+$('bPan').onclick=()=>{PANV={};panPinta();panGuarda()};
+new ResizeObserver(()=>{if(S)drawChart()}).observe($('chart'));
+if(!SRV)try{PANV=JSON.parse(localStorage.getItem('corro.paneles'))||{};panPinta()}catch(_){}
 // tema claro u oscuro, recordado en este navegador
 const tema=c=>{document.body.classList.toggle('claro',c);$('bTema').textContent=t(c?'temaOsc':'temaClaro');try{localStorage.setItem('corro.tema',c?'claro':'')}catch(_){}};
 $('bTema').onclick=()=>tema(!document.body.classList.contains('claro'));
@@ -2887,7 +2935,7 @@ let seen=false;try{seen=!!localStorage.getItem('corro.tour')}catch(_){}
 (async()=>{
   if(SRV){
     // en el servidor: la partida es su semilla, su reloj y sus órdenes; se calcula desde el principio y se pone al día
-    let o=null;try{o=await srvGet('estado');srvInfo(o);VISTO=o.visto||0}catch(_){}
+    let o=null;try{o=await srvGet('estado');srvInfo(o);VISTO=o.visto||0;PANV={...o.pan};panPinta()}catch(_){}
     if(!ME){$('loading').textContent=t('srvDown');$('loading').hidden=false;return}
     if(!o.partida){                                               // sala sin partida: la empieza quien pueda, con su temática
       if(!can('jugar')&&!can('operar')){$('loading').textContent=t('srvNoGame');$('loading').hidden=false;return}

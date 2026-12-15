@@ -4,6 +4,7 @@
 //   GET  ?a=estado                 partida (semilla, reloj y órdenes), sala y quién soy
 //   GET  ?a=pulso&vel=N&desde=N&cf=JSON    "sigo aquí", mi voto de velocidad (vacío si aún no he votado) y el patrimonio de cada cartera; devuelve el reloj, las órdenes nuevas, quién está y lo demás
 //   POST ?a=evento                 una orden de una cartera (la mía o la común); el servidor fija en qué tick se aplica
+//   POST ?a=paneles                tamaño de mis paneles (es de la cuenta: vale para todas sus partidas)
 //   POST ?a=fijar                  el admin fija la velocidad de la partida (v) o la suelta (sin v)
 //   POST ?a=nueva                  empieza otra partida (semilla y escenario)
 //   GET  ?a=diario | ?a=mensajes | ?a=personas | ?a=copias
@@ -193,7 +194,14 @@ case 'estado':
     $pres = leer("$dir/presencia.php");
     $p = is_file("$dir/partida.php") ? editar("$dir/partida.php", function (array &$p) use ($pres, $sala) { ajustar_reloj($p, $pres, $pres, $sala); return $p; }) : null;
     salir(200, ['partida' => $p, 'ahora' => ms(), 'sala' => sala_publica($sala), 'yo' => yo_publico($sala, $uid), 'gente' => gente($sala),
-                'visto' => (int)($pres[$uid]['vis'] ?? 0), 'foto' => $p ? foto_buena($dir, $p['gen']) : null, 'ver' => version()]);
+                'visto' => (int)($pres[$uid]['vis'] ?? 0), 'foto' => $p ? foto_buena($dir, $p['gen']) : null, 'ver' => version(), 'pan' => leer(F_PANELES)[$uid] ?? null]);
+
+case 'paneles':
+    exige($post);
+    $v = [];
+    foreach (PANELES as $k) if (is_numeric($json[$k] ?? null)) $v[$k] = max(60, min(4000, (int)$json[$k]));
+    editar(F_PANELES, function (array &$d) use ($uid, $v) { if ($v) $d[$uid] = $v; else unset($d[$uid]); });
+    salir(200, ['ok' => 1]);
 
 // foto comprimida del estado (la sube un navegador cada minuto, al cerrar un día): solo vale si su huella es la de ese navegador
 case 'foto':

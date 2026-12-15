@@ -9,6 +9,7 @@
 // datos/privado/indice.php        conversaciones privadas de cada cuenta: último mensaje, estado de la solicitud y quién la abrió
 // datos/privado/<a>-<b>.php       mensajes privados entre dos cuentas, cifrados en el navegador
 // datos/perfiles.php              perfil de cada cuenta: color, frase, valor favorito, estilo, ciudad y quién ve cada apartado
+// datos/paneles.php               tamaño que cada cuenta ha dado a los paneles del juego
 // datos/historial.php             resultado confirmado de cada cuenta en cada partida (de ahí salen logros y clasificación)
 // datos/logros.php                 nivel de cada logro de cuenta y cuándo se alcanzó
 // datos/invitaciones.php           códigos de un solo uso para registrarse (los crea el Dev)
@@ -30,6 +31,8 @@ declare(strict_types=1);
 ini_set('display_errors', '0');        // los errores van al registro del servidor, nunca a la página (enseñarían rutas)
 
 const DIR_DATOS = __DIR__;
+const F_PANELES = __DIR__ . '/paneles.php';
+const PANELES = ['c1', 'c3', 'graf', 'pf', 'ords', 'cal', 'chat', 'salaW', 'salaH', 'inmW', 'inmH'];   // columnas, gráfico, paneles de la derecha y ventanas
 const DIR_SALAS = __DIR__ . '/salas';
 const COOKIE = 'corro_sesion';
 const DURACION = 365 * 86400;          // la sesión dura un año en cada navegador
