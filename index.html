@@ -103,7 +103,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 .precio{display:flex;align-items:baseline;gap:12px;margin-top:6px}
 #cPx{font:600 44px/1 var(--cond)}
 #cChg{font:500 22px/1 var(--cond)}
-#cInfo{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--gris);font-size:13px;margin-top:8px}
+#cInfo{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--gris);font-size:13px;margin-top:8px;min-height:42px;align-content:flex-start}   /* sitio para dos líneas: al cambiar de valor el gráfico no se mueve */
 #cInfo b{color:var(--tiza);font-weight:500}
 #cHover{height:20px;font-size:13px;color:var(--gris);margin-top:6px}
 #chart{flex:1;width:100%;max-width:100%;min-width:0;min-height:0;display:block}
@@ -119,14 +119,14 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 .acciones button{font:700 18px var(--cond);padding:9px;border:0;color:var(--pizarra)}
 #oBuy{background:var(--sube)}#oSell{background:var(--baja)}
 #oBuy:hover,#oSell:hover{filter:brightness(1.08)}
-#cNote{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px;color:var(--tiza);margin-top:6px}
+#cNote{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px;color:var(--tiza);margin-top:6px;min-height:24px}
 #cNote b{color:var(--laton);font-weight:600}#cNote .mu{color:var(--gris)}
 #cNote button{padding:1px 8px;font-size:12px}#cNote form{margin:0;flex:1}#cNote input{flex:1;min-width:180px}
 .marca-sub.nota{background:var(--tiza)}
 #alBox{margin-top:10px}#alBox .fila{margin:0;align-items:center}#alBox .mu{font-size:13px}
 #alList .o{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;font-size:13px}
 #alList button{padding:2px 8px;font-size:12px}
-#oEst{font-size:13px;color:var(--gris);margin-top:10px;max-width:60ch}
+#oEst{font-size:13px;color:var(--gris);margin-top:10px;max-width:60ch;min-height:76px}
 #oEst b{color:var(--laton);font-weight:600}
 #msg{min-height:20px;margin-top:8px;font-size:13px}
 #stats{overflow-x:auto}
@@ -200,7 +200,8 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 
 /* ---------- noticias, calendario, partida nueva ---------- */
 .duo{display:flex;gap:26px;align-items:end}
-#breaking{display:flex;gap:12px;align-items:baseline;padding:9px 20px;background:rgba(200,162,74,.13);border-left:3px solid var(--laton);font-size:15px}
+/* va encima del gráfico, sin empujar nada: antes bajaba los botones de comprar justo al ir a pulsarlos */
+#chartBox{position:relative}#breaking{position:absolute;left:20px;right:20px;bottom:14px;z-index:2;display:flex;gap:12px;align-items:baseline;padding:9px 20px;background:#2A3222;border-left:3px solid var(--laton);font-size:15px}
 #breaking[hidden]{display:none}
 #breaking b{font:700 17px var(--cond);color:var(--laton);white-space:nowrap}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gris);cursor:pointer}
@@ -273,7 +274,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 #inmTabs{display:flex;gap:2px;border-bottom:1px solid #CFCABA;margin:6px 0 10px}#inmTabs button{border-radius:3px 3px 0 0;border-width:0 0 2px;border-color:transparent}
 #inmTabs button.on{color:var(--pizarra);border-bottom-color:var(--tapete)}
 #inm .inmCompra{border:1px solid #CFCABA;border-radius:4px;padding:10px 14px;margin:12px 0;background:#F3F0E6}#inm .inmCompra p{margin:6px 0}
-#inm .inmRes{max-width:480px}#inm .inmRes td.n{text-align:right}#inm .inmRes .tot td{font:700 19px var(--cond);border-top:2px solid var(--tapete)}#inm button:disabled{opacity:.45;cursor:default}
+#inm .inmRes{max-width:480px}#inm .inmRes td.n{text-align:right}#inm .inmRes .tot td{font:700 19px var(--cond);border-top:2px solid var(--tapete)}#inm .tabla.largo{max-height:none}#inm button:disabled{opacity:.45;cursor:default}
 #inm td select{max-width:190px;font-size:13px}
 #inm td input{width:90px;padding:2px 6px;background:#fff;color:var(--pizarra);border:1px solid #B9B5A6;border-radius:3px}
 #salaTabs .fila{position:relative;display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid #CFCABA}
@@ -413,7 +414,6 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
 <main>
   <div class="zona" id="pizarra"><h2 data-t="board"></h2><table><thead><tr><th style="padding-left:20px" data-t="thSym"></th><th data-t="thPx"></th><th data-t="thDay"></th><th data-t="th30"></th></tr></thead><tbody id="wl"></tbody></table></div>
   <div id="centro">
-    <div id="breaking" role="status" hidden></div>
     <div id="chartBox">
       <div class="titulo">
         <div><div id="cName"></div><div class="precio"><span id="cPx"></span><span id="cChg"></span></div></div>
@@ -422,6 +422,7 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
       <div id="cInfo"></div>
       <div id="cNote" hidden></div>
       <div id="cHover"></div>
+      <div id="breaking" role="status" hidden></div>
       <canvas id="chart" data-ta="chartAria"></canvas>
     </div>
     <div class="bajo">
@@ -1803,8 +1804,24 @@ function upcoming(){
 }
 const badge=s=>s.halt?'halt':s.tko?'tko':s.dist?'dist':s.rum?'rum':s.ipo!==undefined&&S.day-s.ipo<5?'ipo':'';
 let lastUI=0;
+// con el mercado en marcha la pantalla se repinta diez veces por segundo: mientras pulsas no se cambia nada, o el clic se perdería
+let pulsa=false;
+addEventListener('pointerdown',()=>{pulsa=true},true);for(const e of ['pointerup','pointercancel','blur'])addEventListener(e,()=>setTimeout(()=>{pulsa=false}),true);
+const pon=(el,h)=>el.h!==h&&(el.innerHTML=el.h=h,true);          // solo toca la página si ha cambiado algo
+// para repintar sin saltos: guarda el desplazamiento, el foco y (con textos) lo que haya a medio escribir, y devuelve la función que lo deja igual
+function foto(B,textos){
+  const D=[B,...B.querySelectorAll('.tabla')].map(x=>[x.scrollTop,x.scrollLeft]),f=document.activeElement,
+    sel=x=>x.id?'#'+CSS.escape(x.id):[...x.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join(''),
+    ini=x=>x.tagName==='SELECT'?([...x.options].find(o=>o.defaultSelected)||x.options[0])?.value:x.defaultValue,
+    V=!textos?[]:[...B.querySelectorAll('input:not([type=checkbox]):not([type=radio]),select')].filter(x=>x.value!==ini(x)&&sel(x)).map(x=>[sel(x),x.value]),k=f&&f!==B&&B.contains(f)&&sel(f),cur=k&&f.selectionStart;
+  return ()=>{
+    for(const [s,v] of V){const x=B.querySelector(s);if(x)x.value=v}
+    [B,...B.querySelectorAll('.tabla')].forEach((x,i)=>{if(D[i])[x.scrollTop,x.scrollLeft]=D[i]});
+    const x=k&&B.querySelector(k);if(x&&document.activeElement!==x){x.focus({preventScroll:true});if(cur!=null)try{x.setSelectionRange(cur,cur)}catch(_){}}
+  };
+}
 function render(force){
-  const now=performance.now(); if(!force&&now-lastUI<100){drawChart();return} lastUI=now;
+  const now=performance.now(); if(!force&&(pulsa||now-lastUI<100)){drawChart();return} lastUI=now;
   const I=S.idx.c, ic=I/S.idx.pc-1, o=getObj(sel)||S.idx, last=lastOf(o), ch=last/o.pc-1;
   $('hDate').innerHTML=`${tstr(Math.min(S.minute,TPD-1))}<span>${new Date(S.date).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>`;
   $('hStat').innerHTML=S.halt?`<span class="wa">${t('statHalt',S.halt)}</span>`:S.speed?`<span class="up">${t('statOpen')}</span>`:`<span class="mu">${t('statPause')}</span>`;
@@ -1823,8 +1840,9 @@ function render(force){
   if(bk)$('breaking').innerHTML=`<b>${t('breaking')}</b><span>${newsText(breaking.n)}</span>`;
   // pizarra: índice, fondo indexado y valores
   const row=(s,name,dotc)=>{const p=lastOf(s),c=p/s.pc-1,b=s===S.idx?'':badge(s);return `<tr data-s="${s.sym}" class="${s.sym===sel?'sel':''}" tabindex="0"><td><span class="sim">${s.sym}</span>${b?`<span class="marca-sub">${t('badge')[b]}</span>`:''}${SRV&&AJ('notas')&&NOTAS[s.sym]?`<span class="marca-sub nota" title="${esc(NOTAS[s.sym].x)}">${t('noteMark')}</span>`:''}<span class="sec"><i style="background:${dotc}"></i>${name}</span></td><td class="cot">${fmt(p,p<10?3:2)}</td><td class="var ${cls(c)}">${pct(c)}</td><td>${spark(s)}</td></tr>`};
-  const E=etf();
+  const E=etf(),fila=document.activeElement?.closest?.('#wl tr')?.dataset.s;
   $('wl').innerHTML=row(S.idx,t('idxRow'),'#E9E6DA')+(E?row(E,t('etfName'),'#E9E6DA'):'')+S.stocks.filter(s=>!s.etf).map(s=>row(s,secName(s.sec),SECT[s.sec].col)).join('');
+  if(fila)$('wl').querySelector(`[data-s="${fila}"]`)?.focus({preventScroll:true});
   // cabecera del gráfico
   if(view==='acc'){
     const a=accSeries(), e0=a[0].e, i0=a[0].i, ir=S.idx.c/i0-1, er=eq/e0-1;
@@ -2059,7 +2077,7 @@ $('alList').onclick=e=>{const id=e.target.dataset.al;if(id){S.alerts=S.alerts.fi
 
 // notas en los valores: se guardan aparte de la partida, así que se pueden escribir aunque otro tenga el turno
 function renderNote(o){
-  const el=$('cNote'),on=SRV&&AJ('notas')&&o!==S.idx&&view!=='acc';el.hidden=!on;if(!on||noteEdit)return;
+  const el=$('cNote'),on=SRV&&AJ('notas')&&o!==S.idx&&view!=='acc';el.hidden=!SRV;el.style.visibility=on?'':'hidden';if(!on||noteEdit)return;   // guarda su sitio aunque no toque
   const n=NOTAS[o.sym],h=(n?`<span><b>${t('noteT')}</b> ${esc(n.x)} <span class="mu">· ${esc(n.n)}, ${when(n.t)}</span></span>`:'')+
     `<button class="txt" id="noteEd">${t(n?'noteEdit':'noteAdd')}</button>`;
   if(h!==noteHtml)el.innerHTML=noteHtml=h;
@@ -2266,14 +2284,14 @@ const seenKey=()=>'corro.msg.'+ME.id, seenMsg=()=>{try{return +localStorage.getI
 function renderSrvBar(){
   if(!SRV||!ME)return;
   $('srvBar').hidden=false;
-  $('srvBar').innerHTML=`<b title="${esc(t('srvAs',ME.nombre))}">${esc(SALA.nombre)}</b> `+
-    `<button class="sutil" id="bCart" aria-label="${esc(t('cartAria'))}">${esc(t('cartLbl',S.accOn==='*'?t('accComun'):t('cartTuya')))}</button>`;
+  pon($('srvBar'),`<b title="${esc(t('srvAs',ME.nombre))}">${esc(SALA.nombre)}</b> `+
+    `<button class="sutil" id="bCart" aria-label="${esc(t('cartAria'))}">${esc(t('cartLbl',S.accOn==='*'?t('accComun'):t('cartTuya')))}</button>`);
   $('bMis').hidden=false;const rk=rankTxt();$('bRank').hidden=!rk;$('bRank').textContent=rk;
   const unread=Math.max(0,lastMsg-seenMsg()), vo=VOTOS+VOTOS_OK;
-  $('bSala').hidden=false;$('bSala').innerHTML=esc(t('salaBtn'))+(unread?` <span class="badge" aria-label="${esc(t('unread',unread))}">${unread}</span>`:'')+
+  $('bSala').hidden=false;pon($('bSala'),esc(t('salaBtn'))+(unread?` <span class="badge" aria-label="${esc(t('unread',unread))}">${unread}</span>`:'')+
     (MENC&&AJ('menciones')?` <span class="badge men" aria-label="${esc(t('menAria',MENC))}">@${MENC}</span>`:'')+
     (vo&&AJ('votos')?` <span class="badge vo" aria-label="${esc(t('voAria',vo))}">✓${vo}</span>`:'')+
-    (pvUnread()?` <span class="badge pv" aria-label="${esc(t('pvUnread',pvUnread()))}">${pvUnread()}</span>`:'');
+    (pvUnread()?` <span class="badge pv" aria-label="${esc(t('pvUnread',pvUnread()))}">${pvUnread()}</span>`:''));
   if(!$('sala').hidden)renderSalaTabs();
   miVel=miVel&&Math.min(miVel,SALA.ajustes.velMax||19500);       // velocidad máxima de la partida
   tabTitle();
@@ -2528,7 +2546,13 @@ function inmMapa(){
       `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${col(I.b[k].i)}" stroke="${inmBar===k?'#0A1A15':'#B9B5A6'}" stroke-width="${inmBar===k?2.5:1}"/>`+
       `<text x="${x+8}" y="${y+20}">${esc(B[0])}</text><text class="p" x="${x+8}" y="${y+36}">${Math.round(I.b[k].i).toLocaleString(LOC())} €/m²</text></g>`}).join('')+`</svg>`;
 }
+let inmVista='',inmSube=0;
+// cada vista empieza arriba; al repintar la misma, o al volver a los anuncios, todo se queda donde estaba
 function inmRender(){
+  const B=$('inmBody'),v=inmTab+(inmSel??'')+(inmConf??''),f=v===inmVista?foto(B,true):null;if(inmVista==='mer')inmSube=B.scrollTop;
+  inmPinta();f?f():B.scrollTop=v==='mer'?inmSube:0;inmVista=v;
+}
+function inmPinta(){
   $('inmTabs').innerHTML=Object.entries(t('inmTabs')).map(([k,v])=>`<button class="txt${k===inmTab?' on':''}" data-it="${k}" role="tab" aria-selected="${k===inmTab}">${v}</button>`).join('');
   const B=$('inmBody'),I=S.inm;if(!I){B.innerHTML=`<p class="mu2">${t('inmCerrado')}</p>`;return}
   const nom=it=>`${t('inmTipos')[it.t]} ${it.m2} m², ${esc(BARRIOS[it.b][0])}`,yo=accId();
@@ -2575,7 +2599,7 @@ $('inm').addEventListener('change',e=>{if(e.target.id==='inmPl'){inmPl=+e.target
 $('inm').addEventListener('keydown',e=>{if(e.key==='Escape'){$('inm').hidden=true;$('bInm').focus()}else if(e.key==='Tab')trap($('inm'),e);
   else if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.bar){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('inm').addEventListener('click',e=>{if(e.target===$('inm')){$('inm').hidden=true;return}
-  const b=e.target.closest('[data-bar],[data-it],[data-ic],[data-icc],[data-ico],[data-ivo],[data-ial],[data-iamp],[data-iprp],[data-irfp],[data-iap],[data-ivp],[data-ivq],[data-iu]');if(!b)return;const d=b.dataset,v=s=>+$('inm').querySelector(s).value||0;
+  const b=e.target.closest('[data-bar],[data-it],[data-ic],[data-icc],[data-ico],[data-ivo],[data-ial],[data-iamp],[data-iprp],[data-irfp],[data-iap],[data-ivp],[data-ivq],[data-iu]');if(!b)return;const d=b.dataset,v=s=>{const i=$('inm').querySelector(s),x=+i.value||0;if(i.tagName==='INPUT')i.value=i.defaultValue;return x};
   if(d.bar!==undefined){inmBar=+d.bar===inmBar?-1:+d.bar;return inmRender()}
   if(d.it){inmTab=d.it;inmSel=inmConf=null;return inmRender()}
   if(d.ic){inmSel=+d.ic;inmConf=null;inmRender();return $('inmBody').querySelector('button').focus()}
@@ -2606,9 +2630,10 @@ const salaCnt=k=>k==='msg'?Math.max(0,lastMsg-seenMsg()):k==='votos'?(AJ('votos'
 function renderSalaTabs(){
   const V=tabs(),G=GRUPOS.map(([g,L])=>[g,L.filter(k=>V.includes(k))]).filter(([,L])=>L.length),gOn=grupoDe(salaTab),L=G.find(([g])=>g===gOn)?.[1]||[];
   const bd=k=>{const n=salaCnt(k);return (n?` <span class="badge${k==='votos'?' vo':k==='priv'?' pv':''}">${n}</span>`:'')+(k==='msg'&&MENC&&AJ('menciones')?` <span class="badge men">@${MENC}</span>`:'')};
-  $('salaTabs').innerHTML=`<div class="fila salaG" role="tablist" aria-label="${esc(t('grpAria'))}">`+G.map(([g,S2])=>{const nuevo=S2.some(k=>salaCnt(k)||k==='msg'&&MENC&&AJ('menciones'));
+  const nuevo=pon($('salaTabs'),`<div class="fila salaG" role="tablist" aria-label="${esc(t('grpAria'))}">`+G.map(([g,S2])=>{const nuevo=S2.some(k=>salaCnt(k)||k==='msg'&&MENC&&AJ('menciones'));
       return `<button class="txt${g===gOn?' on':''}" data-g="${g}" role="tab" aria-selected="${g===gOn}">${t('grp')[g]}${nuevo&&g!==gOn?` <span class="punto" aria-label="${esc(t('grpNuevo'))}">•</span>`:''}</button>`}).join('')+'</div>'+
-    (L.length>1?`<div class="fila salaS" role="tablist" aria-label="${esc(t('grp')[gOn])}">`+L.map(k=>`<button class="txt${k===salaTab?' on':''}" data-k="${k}" role="tab" aria-selected="${k===salaTab}">${t('tab')[k]}${bd(k)}</button>`).join('')+'</div>':'');
+    (L.length>1?`<div class="fila salaS" role="tablist" aria-label="${esc(t('grp')[gOn])}">`+L.map(k=>`<button class="txt${k===salaTab?' on':''}" data-k="${k}" role="tab" aria-selected="${k===salaTab}">${t('tab')[k]}${bd(k)}</button>`).join('')+'</div>':''));
+  if(!nuevo)return;
   // en el móvil las filas se deslizan de lado: que se vea la pestaña elegida
   for(const r of $('salaTabs').querySelectorAll('.fila')){const b=r.querySelector('.on');if(b&&r.scrollWidth>r.clientWidth)r.scrollLeft=b.offsetLeft-24}
 }
@@ -2625,7 +2650,7 @@ async function renderSala(keepMsg){
   salaVer(tabs().includes(salaTab)?salaTab:'msg');
   renderSalaTabs();
   if(!keepMsg)salaSay();
-  const B=$('salaBody'),tok=renderSala.tok={},load=async q=>{const o=await srvGet(q);if(renderSala.tok!==tok)throw 0;return o};
+  const B=$('salaBody'),vista=salaTab+(perfVer||''),vuelve=B.dataset.v===vista?foto(B):null,tok=renderSala.tok={},load=async q=>{const o=await srvGet(q);if(renderSala.tok!==tok)throw 0;return o};
   try{
     if(salaTab==='msg'){
       MSGS=await load('mensajes');chatN=-1;
@@ -2781,6 +2806,7 @@ async function renderSala(keepMsg){
       const irA=u=>{location.href=u};
       $('cuOut').onclick=()=>irA('?salir');$('cuOtra').onclick=()=>irA('./');
     }
+    if(renderSala.tok!==tok)return;B.dataset.v=vista;vuelve?vuelve():B.scrollTop=0;
   }catch(_){if(renderSala.tok===tok)salaSay('dn','errGen')}
 }
 if(SRV){
