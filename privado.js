@@ -41,20 +41,21 @@ const CSS = `
 .pvBox .ojo{position:relative;display:flex;flex:1;min-width:150px}.pvBox .ojo input{padding-right:40px}
 .pvBox .ojoBtn{position:absolute;right:2px;top:2px;bottom:2px;width:36px;padding:0;background:transparent;border:0;color:#5E7168;display:grid;place-items:center}
 .pvBox .ojoBtn[aria-pressed="false"] .tacha{display:none}
-.pvMain{display:grid;grid-template-columns:160px minmax(0,1fr);border:1px solid #CFCABA;border-radius:4px;height:380px;overflow:hidden;margin-top:8px;background:#F3F0E5}
+/* con una conversación, la caja tiene un alto fijo y solo se desplazan la lista y los mensajes: el campo para escribir siempre se ve */
+.pvBox:has(.pvMain){display:flex;flex-direction:column;height:min(640px,calc(100vh - 320px));min-height:360px}.pvBox>*{flex:none}
+.pvBox>.pvMain{flex:1}.pvMain{display:grid;grid-template-columns:minmax(150px,28%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;border:1px solid #CFCABA;border-radius:4px;overflow:hidden;margin-top:8px;background:#F3F0E5}
 .pvList{border-right:1px solid #CFCABA;overflow:auto;background:#E2DECF}
 .pvBox .pvItem{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #CFCABA;border-radius:0;background:transparent;color:#0A1A15;padding:8px 10px;font-weight:500}
 .pvBox .pvItem.on{background:#F3F0E5}.pvBox .pvItem small{display:block;color:#5E7168;font-size:12px;font-weight:400}
 .pvItem .n{float:right;min-width:18px;padding:0 5px;border-radius:9px;background:#C8A24A;color:#0A1A15;font:600 12px/18px "Barlow Condensed",sans-serif;text-align:center}
-.pvChat{display:flex;flex-direction:column;min-width:0}.pvHead{padding:8px 10px;border-bottom:1px solid #CFCABA;font:600 17px "Barlow Condensed",sans-serif}
-.pvMsgs{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
-.pvB{max-width:80%;padding:6px 10px 4px;border-radius:8px;background:#fff;border:1px solid #E0DCCE;overflow-wrap:anywhere;align-self:flex-start;white-space:pre-wrap;animation:pvIn .18s ease-out}
+.pvChat{display:flex;flex-direction:column;min-width:0;min-height:0}.pvHead{padding:8px 10px;border-bottom:1px solid #CFCABA;font:600 17px "Barlow Condensed",sans-serif}
+.pvMsgs{flex:1;min-height:0;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+.pvB{max-width:80%;padding:6px 10px 4px;border-radius:8px;background:#fff;border:1px solid #E0DCCE;overflow-wrap:anywhere;align-self:flex-start;white-space:pre-wrap}
 .pvB.yo{align-self:flex-end;background:#EADFB8;border-color:#D8C68C}.pvB time{display:block;font-size:11px;color:#5E7168;text-align:right;margin-top:2px}
-@keyframes pvIn{from{opacity:0;transform:translateY(4px)}}
 .pvChat form{margin:0;padding:8px;border-top:1px solid #CFCABA}.pvSol{padding:8px 10px;font-size:13px;border-bottom:1px solid #CFCABA;background:#F6EFD6}
 .pvBox .dn{color:#B0452C}.pvBox .up{color:#2B7A4B}
-@media (max-width:760px){.pvMain{grid-template-columns:1fr;height:auto}.pvList{max-height:130px;border-right:0;border-bottom:1px solid #CFCABA}.pvMsgs{height:300px;flex:none}.pvBox button,.pvBox input{min-height:42px}}
-@media (prefers-reduced-motion:reduce){.pvBox button{transition:none}.pvBox button:active{transform:none}.pvB{animation:none}}`;
+@media (max-width:760px){.pvMain{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.pvList{max-height:110px;border-right:0;border-bottom:1px solid #CFCABA}.pvBox button,.pvBox input{min-height:42px}}
+@media (prefers-reduced-motion:reduce){.pvBox button{transition:none}.pvBox button:active{transform:none}}`;
 
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), unb64 = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
 const SUB = crypto.subtle, TE = new TextEncoder(), TD = new TextDecoder();
@@ -149,7 +150,7 @@ export function crearPrivado(env) {
     if (!con) h += `<div class="pvMsgs"><p class="mu2">${t('pvElige')}</p></div>`;
     else {
       const M = PV.msgs[con] ||= [], desde = M.length ? M[M.length - 1].id : 0;
-      if (c && c.u > desde) try { for (const m of await env.get(`pmsgs&con=${encodeURIComponent(con)}&desde=${desde}`)) M.push({ ...m, x: await dec(con, m) }); } catch (_) {}
+      if (c && c.u > desde) try { for (const m of await env.get(`pmsgs&con=${encodeURIComponent(con)}&desde=${desde}`)) { const x = await dec(con, m); if (!M.some(y => y.id === m.id)) M.push({ ...m, x }); } } catch (_) {}
       if (!env.el()) return;
       const fin = c?.st === 'pend' && c.i === me ? 'pvEsperaNota' : c?.st === 'no' && c.por !== me ? 'pvRechNota' : '';
       h += `<div class="pvHead">${esc(name(con))}</div>` +
@@ -158,10 +159,12 @@ export function crearPrivado(env) {
         (!c && !env.amigos().includes(con) ? `<p class="mu2">${t('pvSolNota')}</p>` : '') + `</div>` +
         (fin ? `<p class="mu2" style="padding:8px">${t(fin)}</p>` : `<form id="pvSend" class="fila2"><input id="pvTxt" maxlength="1000" autocomplete="off" aria-label="${esc(t('pvPh'))}" placeholder="${esc(t('pvPh'))}"><button class="prim">${t('enviar')}</button></form>`);
     }
-    const foco = document.activeElement?.id === 'pvTxt', txt = $('pvTxt')?.value || '';
-    el.innerHTML = h + `</div></div>`; env.cambio();
-    if ($('pvMsgs')) $('pvMsgs').scrollTop = 1e9;
-    if ($('pvTxt')) { $('pvTxt').value = txt; if (foco) $('pvTxt').focus(); }
+    // al repintar se conserva lo que estás escribiendo, el cursor y, si has subido a leer, el punto por el que ibas
+    const v = $('pvTxt'), foco = document.activeElement === v, txt = v?.value || '', cur = [v?.selectionStart, v?.selectionEnd], a = $('pvMsgs'),
+      sube = a && PV.pint === con && a.scrollTop + a.clientHeight < a.scrollHeight - 8 ? a.scrollTop : 1e9;
+    el.innerHTML = h + `</div></div>`; PV.pint = con; env.cambio();
+    if ($('pvMsgs')) $('pvMsgs').scrollTop = sube;
+    if ($('pvTxt')) { $('pvTxt').value = txt; if (foco) { $('pvTxt').focus(); $('pvTxt').setSelectionRange(...cur); } }
     el.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { PV.con = b.dataset.pv; render(); });
     $('pvNew').onchange = e => { if (e.target.value) { PV.con = e.target.value; render(); } };
     $('pvLock').onclick = async () => { PV.priv = null; PV.keys = {}; PV.msgs = {}; await idb('readwrite', st => st.delete(me)).catch(() => {}); render(); };

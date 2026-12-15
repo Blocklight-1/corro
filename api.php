@@ -239,8 +239,8 @@ case 'pulso':
     // diario: cada minuto como mucho, la fecha del juego y el patrimonio de mi cartera; con menos de 30 min entre pulsos es la misma sesión
     $e = $_GET['e'] ?? null; $d = $_GET['d'] ?? null;
     if (is_numeric($e) && is_numeric($d)) editar("$dir/diario.php", function (array &$di) use ($uid, $sala, $e, $d) {
-        $i = count($di) - 1;
-        if ($i >= 0 && $di[$i]['uid'] === $uid && time() - $di[$i]['t1'] < 1800) {
+        for ($i = count($di) - 1; $i >= 0 && $di[$i]['uid'] !== $uid; $i--);      // mi última sesión: con varios jugando, la última fila suele ser de otro
+        if ($i >= 0 && time() - $di[$i]['t1'] < 1800) {
             if (time() - $di[$i]['t1'] >= 60) { $di[$i]['t1'] = time(); $di[$i]['d1'] = +$d; $di[$i]['e1'] = round(+$e, 2); }
             return;
         }

@@ -30,7 +30,8 @@
   --tiza:#E9E6DA; --gris:#8FA79C; --laton:#C8A24A; --sube:#7CC99B; --baja:#E8846F;
   --cond:"Barlow Condensed","Arial Narrow",sans-serif; --texto:"Barlow","Segoe UI",sans-serif;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--raya) transparent}
+.nota *{scrollbar-color:#B9B5A6 transparent}
 html,body{height:100%}
 body{margin:0;background:var(--tapete);color:var(--tiza);font:14px/1.45 var(--texto);display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
 .up{color:var(--sube)}.dn{color:var(--baja)}.mu{color:var(--gris)}.wa{color:var(--laton)}
@@ -62,7 +63,7 @@ header{display:grid;grid-template-columns:auto auto 1fr auto;align-items:end;gap
 .seg button:disabled:not(.on){opacity:.4}.seg button:disabled{cursor:default}
 /* lleno: la velocidad real de la partida; subrayado: tu voto, cuando no coincide */
 #spd button.voto{color:var(--laton);box-shadow:inset 0 -3px 0 var(--laton)}
-#velLin{display:flex;gap:10px;height:20px;margin-top:4px;font-size:13px;line-height:20px;color:var(--gris);white-space:nowrap}#velLin[hidden]{display:none}#velLin button{padding:0;border:0;background:none;font-size:13px;color:var(--laton);text-decoration:underline;text-underline-offset:2px}
+#velLin{display:flex;gap:10px;height:20px;margin-top:4px;font-size:13px;line-height:20px;color:var(--gris);white-space:nowrap}#velLin button{padding:0;border:0;background:none;font-size:13px;color:var(--laton);text-decoration:underline;text-underline-offset:2px}
 #velInfo b{color:var(--tiza);font-weight:500}
 #bNew,.sutil{background:transparent;color:var(--gris)}
 
@@ -135,9 +136,10 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 
 #lado{background:var(--hondo);border-left:1px solid var(--raya);display:flex;flex-direction:column;padding:0}
 #lado section{padding:16px 20px;border-bottom:1px solid var(--raya)}
-#lado section:last-child{flex:1;min-height:140px;overflow:auto;border:0}
+#lado section:last-child{overflow:auto;border:0}
 /* cada panel de la columna derecha tiene su propio scroll: la columna nunca crece */
 #lado section{flex:none}
+#lado #chatSec{display:flex;flex-direction:column}#lado #chatSec:has(#chatBody:not([hidden])){flex:1.5 0 190px;min-height:0}#lado section:last-child{flex:1 0 110px;min-height:0}
 #pfSec{max-height:31%;overflow:auto}
 #lado section:has(#ords){max-height:15%;overflow:auto}
 #calSec{max-height:27%;overflow:auto}
@@ -166,7 +168,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
   #lado{border-left:0;overflow:visible}
   main{overflow:visible}#centro{overflow:visible}
   #pfSec{max-height:460px}#lado section:has(#ords){max-height:260px}#calSec{max-height:none}
-  #lado section:last-child{flex:none}#news{max-height:420px;overflow:auto}
+  #lado section:last-child,#lado #chatSec:has(#chatBody:not([hidden])){flex:none}#chatList{max-height:300px}#news{max-height:420px;overflow:auto}
   #chartBox{min-height:420px}
 }
 @media (max-width:600px){.mandos .fila{flex-wrap:wrap}header{grid-template-columns:1fr 1fr;padding:14px 16px}.marca{grid-column:1/-1}.cuenta{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}body{overflow-x:hidden}.titulo>div:first-child{flex-basis:100%}#wl td:nth-child(4),#pizarra th:nth-child(4){display:none}.dato.grande{font-size:26px}
@@ -204,7 +206,7 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gris);cursor:pointer}
 .chk input{accent-color:var(--laton);width:16px;height:16px;margin:0}
 #hSeed{font-size:12px;color:var(--gris);user-select:all}
-#lado{overflow:hidden}
+#lado{overflow:hidden auto}
 #cal .ev{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:4px 0;font-size:13px;line-height:1.35}
 #cal .t{color:var(--gris);font-size:12px}
 #loading{position:fixed;inset:0;z-index:70;background:var(--tapete);display:flex;align-items:center;justify-content:center;font:600 28px var(--cond);color:var(--tiza)}
@@ -253,13 +255,17 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 :is(#sala,#inm) .ajSub{margin:0 0 6px 26px}:is(#sala,#inm) .ajSub input{flex:0 0 auto;min-width:0}
 :is(#sala,#inm) select{background:#fff;color:var(--pizarra);border-color:#B9B5A6}
 .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--laton);color:var(--pizarra);font:600 12px/18px var(--cond);text-align:center}
-:is(#sala,#inm) .nota{width:min(880px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px}
+/* alto fijo: al cambiar de pestaña o abrir una fila la ventana no salta; solo se desplaza lo de dentro */
+:is(#sala,#inm) .nota{width:min(880px,100%);height:min(780px,100%);display:flex;flex-direction:column;padding:20px 22px}
+:is(#sala,#inm) .nota>*{flex:none}:is(#sala,#inm) .nota>:is(#salaBody,#inmBody){flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable}
+/* chats: los mensajes ocupan el alto que haya y el campo para escribir queda siempre a la vista */
+#salaBody:has(>#msgList,>#pv){display:flex;flex-direction:column;overflow:hidden}#salaBody>#msgList{flex:1;min-height:0;max-height:none}#salaBody>#pv{flex:1;min-height:0;height:auto;padding:0}#salaBody>#pv>h4{display:none}
 :is(#sala,#inm) h3{font:700 28px/1.05 var(--cond);margin:0 0 2px}
 :is(#sala,#inm) h4{font:700 19px/1.1 var(--cond);margin:18px 0 6px}
 :is(#sala,#inm) h5{font:600 16px/1.1 var(--cond);margin:14px 0 6px}
 #salaTabs{margin:14px 0 10px}
 /* inmuebles: plano de la ciudad con los barrios coloreados por precio del m² */
-#inm .nota{width:min(980px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px}
+#inm .nota{width:min(980px,100%)}
 #inm h3{font:700 28px/1.05 var(--cond);margin:0 0 8px}
 .inmMapa{display:block;width:100%;max-width:560px;height:auto;margin:6px 0}
 .inmMapa g{cursor:pointer}.inmMapa g:focus-visible rect{stroke:#8A6A1E;stroke-width:3}
@@ -303,7 +309,7 @@ body.claro{--tapete:#EFEBDF;--pizarra:#F8F5EC;--hondo:#E6E1D3;--raya:#CFC9B8;--t
 body.claro #pizarra,body.claro #chartBox{--tapete:#10261F;--pizarra:#0A1A15;--hondo:#0D211B;--raya:#22433A;--tiza:#E9E6DA;--gris:#8FA79C;--laton:#C8A24A;--sube:#7CC99B;--baja:#E8846F;background:var(--tapete);color:var(--tiza)}
 body.claro .seg button.on,body.claro .badge{color:#F8F5EC}
 /* chat siempre visible y actividad de los demás */
-#chatSec{display:flex;flex-direction:column;max-height:24%}#chatSec[hidden],#chatBody[hidden]{display:none}
+#lado #chatSec[hidden],#chatBody[hidden]{display:none}
 #chatBody{display:flex;flex-direction:column;min-height:0;flex:1}
 #lado:has(#chatSec:not([hidden])) #pfSec{max-height:26%}#lado:has(#chatSec:not([hidden])) #calSec{max-height:17%}
 /* títulos que pliegan su panel: chat, calendario y «¿Se comporta como un valor real?» */
@@ -343,13 +349,13 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
 .pfLey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:0 0 10px}.pfLey span[style]::before{content:"";display:inline-block;width:14px;height:3px;background:var(--c);vertical-align:middle;margin-right:5px}
 .pfAcc{margin:6px 0 12px}.pfAcc button[aria-pressed="true"]{background:var(--pizarra);color:var(--tiza)}
 .mono svg{width:62%;height:62%}.jg>.mono{margin-right:0}.pfCab{display:flex;gap:14px;align-items:center;margin:4px 0 10px}.pfCab h4{margin:0}
-:is(#sala,#inm) button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+:is(#sala,#inm,#chatSec,#jug) button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 /* Mi cuenta: a la derecha, los mensajes privados (privado.js) */
 /* crédito */
 #pie{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;padding:3px 22px;font-size:12px;color:var(--gris);background:var(--pizarra);border-top:1px solid var(--raya)}
 #pie button{background:none;border:0;padding:0;font-size:12px;color:var(--gris);text-decoration:underline;text-underline-offset:2px}
 #pie button:hover{color:var(--tiza)}#pie a{color:var(--tiza)}
-#chatList{flex:1;min-height:40px;max-height:170px;overflow:auto;font-size:13px}
+#chatList{flex:1;min-height:40px;overflow:auto;font-size:13px}
 #chatSec .msg{margin:0;padding:5px 0;border-bottom:1px solid var(--raya);overflow-wrap:anywhere}
 #chatSec mark.men{background:rgba(200,162,74,.28);color:inherit;padding:0 2px;border-radius:2px}#chatSec mark.men.yo{background:rgba(232,132,111,.35);font-weight:600}
 #chatForm{margin:8px 0 0}#chatTxt{flex:1;min-width:0}
@@ -380,9 +386,9 @@ a.boton:hover{border-color:var(--gris);color:var(--tiza)}a.boton[hidden]{display
   </div>
 </header>
 <div class="mandos">
-  <div><div class="fila" style="margin:0"><span class="mu" id="hStat"></span><div class="seg" id="spd" role="group" data-ta="speedAria"></div>
+  <div><div class="fila" style="margin:0"><div class="seg" id="spd" role="group" data-ta="speedAria"></div>
     <label class="chk"><input type="checkbox" id="autoP"><span data-t="autoPause"></span></label></div>
-  <div id="velLin" hidden><span id="velInfo"></span><button id="velFija" class="txt" hidden></button></div></div>
+  <div id="velLin"><span class="mu" id="hStat"></span><span id="velInfo"></span><button id="velFija" class="txt" hidden></button></div></div>
   <div class="fila" style="margin:0">
     <span id="srvBar" hidden></span>
     <details class="desp" id="jug" hidden><summary id="jugSum"></summary><div class="menu" id="jugList"></div></details>
@@ -2140,7 +2146,7 @@ function renderVel(){
   for(const b of $('spd').children){const v=SPEEDS[b.dataset.i],voto=srv&&!FIJA&&v===miVel&&v!==real;
     b.classList.toggle('on',v===real);b.classList.toggle('voto',voto);b.setAttribute('aria-pressed',v===real);
     b.title=voto?t('velTuya'):'';b.disabled=v>vm||!!FIJA&&!ME.admin}
-  $('velLin').hidden=!srv;if(!srv)return;
+  if(!srv)return;
   const f=$('velFija'),quien=(u,k)=>u===ME.id?t(k+'Tu'):t(k+'Por',esc(accName(u)));f.hidden=!ME.admin;f.textContent=t(FIJA?'velSoltar':'velFijar');f.title=t('velFijarT');
   const L=FIJA?[quien(FIJA.u,'velFija')]:[VQ?.v===real&&(VQ.u?(VQ.u===ME.id?t('velPorTu'):t('velPor',esc(accName(VQ.u)))):t('velSale')),miVel===null?t('velNoVoto'):miVel!==real&&t('velVoto',esc(velLbl(miVel)))];
   const h=L.filter(Boolean).join('. ');if($('velInfo').innerHTML!==h)$('velInfo').innerHTML=h;
@@ -2268,15 +2274,20 @@ function renderSrvBar(){
 
 const velLbl=v=>v?$('spd').querySelector(`[data-i="${SPEEDS.indexOf(v)}"]`)?.textContent||v+'×':t('velPausa');
 
-// chat siempre visible: panel plegable en la columna derecha; la lista se carga solo cuando el pulso trae un mensaje nuevo
-let chatN=-1,chatLast=0,chatBusy=false,chatPleg=(()=>{try{return localStorage.getItem('corro.chatPleg')==='1'}catch(_){return false}})();
+// chat de la partida: el panel plegable de la columna derecha y Sala > Mensajes enseñan lo mismo; se carga solo cuando el pulso trae
+// un mensaje nuevo y únicamente se repinta la lista, así que lo que estés escribiendo no se toca
+let chatN=-1,MSGS=[],chatBusy=false,chatPleg=(()=>{try{return localStorage.getItem('corro.chatPleg')==='1'}catch(_){return false}})();
+function chatPinta(L,max=1e9){
+  const abajo=L.scrollTop+L.clientHeight>=L.scrollHeight-8;         // si has subido a leer, no te baja
+  L.innerHTML=MSGS.length?MSGS.slice(-max).map(msgP).join(''):`<p class="mu">${t('msgEmpty')}</p>`;if(abajo)L.scrollTop=1e9;
+}
 async function renderChat(){
-  const on=SRV&&!!ME&&AJ('chat');$('chatSec').hidden=!on;if(!on)return;
-  if(!chatPleg&&chatN!==lastMsg&&!chatBusy){chatBusy=true;const n=lastMsg;
-    try{const m=await srvGet('mensajes'),L=$('chatList'),abajo=L.scrollTop+L.clientHeight>=L.scrollHeight-8;
-      L.innerHTML=m.length?m.slice(-30).map(msgP).join(''):`<p class="mu">${t('msgEmpty')}</p>`;
-      if(abajo)L.scrollTop=1e9;chatN=n;chatLast=m.length?m[m.length-1].id:0}catch(_){}finally{chatBusy=false}}
-  if(!chatPleg&&!document.hidden&&chatLast>seenMsg()){try{localStorage.setItem(seenKey(),chatLast)}catch(_){}MENC=0;renderSrvBar()}
+  if(!SRV||!ME)return;
+  const on=AJ('chat'),sala=()=>!$('sala').hidden&&salaTab==='msg'&&$('msgList');$('chatSec').hidden=!on;
+  if((on&&!chatPleg||sala())&&chatN!==lastMsg&&!chatBusy){chatBusy=true;const n=lastMsg;
+    try{MSGS=await srvGet('mensajes');chatN=n;chatPinta($('chatList'),30);if(sala())chatPinta($('msgList'))}catch(_){}finally{chatBusy=false}}
+  if((on&&!chatPleg||sala())&&!document.hidden&&MSGS.length&&MSGS.at(-1).id>seenMsg()){try{localStorage.setItem(seenKey(),MSGS.at(-1).id)}catch(_){}MENC=0;renderSrvBar()}
+  if(!on)return;
   const u=Math.max(0,lastMsg-seenMsg()),ph=t(AJ('menciones')?'msgPhMen':'msgPh');
   $('chatBtn').setAttribute('aria-expanded',!chatPleg);$('chatBody').hidden=chatPleg;
   $('chatBadge').innerHTML=u?` <span class="badge" aria-label="${esc(t('unread',u))}">${u}</span>`:'';
@@ -2598,15 +2609,14 @@ async function renderSala(keepMsg){
   const B=$('salaBody'),tok=renderSala.tok={},load=async q=>{const o=await srvGet(q);if(renderSala.tok!==tok)throw 0;return o};
   try{
     if(salaTab==='msg'){
-      const m=await load('mensajes');
+      MSGS=await load('mensajes');chatN=-1;
       const ph=t(AJ('menciones')?'msgPhMen':'msgPh');
-      B.innerHTML=`<div class="tabla largo" id="msgList">${m.length?m.map(msgP).join(''):`<p class="mu">${t('msgEmpty')}</p>`}</div>
+      B.innerHTML=`<div class="tabla largo" id="msgList"></div>
         <form id="msgForm" class="fila2"><input id="msgTxt" maxlength="500" autocomplete="off" aria-label="${esc(ph)}" placeholder="${esc(ph)}"><button class="prim">${t('msgSend')}</button></form>`+
         (AJ('chatLento')?`<p class="mu2">${t(can('gestionar')?'lentoAdm':'lentoNota',SALA.ajustes.chatSeg)}</p>`:'');
-      $('msgList').scrollTop=1e9;
-      if(m.length){try{localStorage.setItem(seenKey(),m[m.length-1].id)}catch(_){}lastMsg=Math.max(lastMsg,m[m.length-1].id);MENC=0;renderSrvBar()}
+      chatPinta($('msgList'));renderChat();
       $('msgForm').onsubmit=async e=>{e.preventDefault();const x=$('msgTxt').value.trim();if(!x)return;
-        const r=await srvPost('mensaje',{texto:x});if(r.ok){await renderSala();$('msgTxt').focus()}else if(r.st===429)salaSay('wa','lentoEspera',r.espera);else errSay(r)};
+        const r=await srvPost('mensaje',{texto:x});if(r.ok){$('msgTxt').value='';salaSay();srvPulse()}else if(r.st===429)salaSay('wa','lentoEspera',r.espera);else errSay(r)};
     }else if(salaTab==='jug'){
       await perfLoad();if(renderSala.tok!==tok)return;
       if(perfVer){B.innerHTML=perfHtml(perfVer);$('pfBack').onclick=()=>{perfVer=null;renderSala()}}
